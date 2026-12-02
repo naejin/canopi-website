@@ -31,6 +31,7 @@ import * as store from '../../store.ts';
 import { buildMonthlyV07, buildTier1V07, buildTier2AV07, clearSiteV07Caches, loadSiteAnalogues, siteAnalogue } from '../../state/climate-v07.ts';
 import { pageLang, T } from '../../strings.ts';
 import type { LightKey } from './ns-helpers.ts';
+import type { LightboxPhoto } from './PhotoLightbox.tsx';
 import {
   ensureBeforeUnloadGuard,
   getFileSessionState,
@@ -209,7 +210,16 @@ export const nsScenario = signal<ReportHorizonId>(initialSession.scenario ?? 'to
 export const nsKidsPets = signal<boolean>(initialSession.kidsPets ?? false);
 export const nsLandOpen = signal<boolean>(false);
 export const nsMoreOpen = signal<boolean>(false);
+export interface NsLightboxState {
+  items: readonly LightboxPhoto[];
+  initialIdx: number;
+  taxonName: string;
+  canonicalName: string;
+  returnFocusTo: HTMLElement | null;
+}
+
 export const nsShareOpen = signal<boolean>(false);
+export const nsLightbox = signal<NsLightboxState | null>(null);
 export const nsDrawer = signal<NsDrawer>(initialDrawer);
 export const nsLastDossierId = signal<PlantId | null>(initialDrawer?.kind === 'dossier' ? initialDrawer.id : null);
 export const nsLastActiveWing = signal<'left' | 'right' | null>(initialDrawer ? 'right' : null);
@@ -855,6 +865,7 @@ export function launchWithStarter(): void {
     nsScenario.value = 'today';
     nsMoreOpen.value = false;
     nsShareOpen.value = false;
+    nsLightbox.value = null;
   });
 }
 
@@ -865,6 +876,7 @@ export function launchEmpty(): void {
     store.view.value = 'matrix';
     nsSurface.value = 'design';
     nsShareOpen.value = false;
+    nsLightbox.value = null;
     openRightWing({ kind: 'picker', job: 'all' });
   });
 }

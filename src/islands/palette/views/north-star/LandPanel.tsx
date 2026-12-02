@@ -29,6 +29,7 @@ import {
   nsLandMicroOpen,
   nsLandScrollTop,
   nsLandSoilOpen,
+  nsLastActiveWing,
   nsOverrides,
   nsSiteError,
   openRightWing,
@@ -159,6 +160,9 @@ export function LandPanel({ rep, returnFocusTo }: { rep: PaletteReport; returnFo
       role={isMobile ? 'dialog' : 'complementary'}
       aria-modal={isMobile ? 'true' : undefined}
       aria-label={T('ns.land.title')}
+      onFocusIn={() => { nsLastActiveWing.value = 'left'; }}
+      onPointerDownCapture={() => { nsLastActiveWing.value = 'left'; }}
+      onClickCapture={() => { nsLastActiveWing.value = 'left'; }}
     >
       <div class="land-drawer-head">
           <div class="land-head-main">

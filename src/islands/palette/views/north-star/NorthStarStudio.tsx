@@ -14,6 +14,7 @@ import { markFirstView } from '../kit/start-mark.ts';
 import { DesignBoard } from './DesignBoard.tsx';
 import { Drawers } from './Drawers.tsx';
 import { LandPanel } from './LandPanel.tsx';
+import { PhotoLightbox } from './PhotoLightbox.tsx';
 import { PlanSurface } from './PlanSurface.tsx';
 import { SharePopover } from './SharePopover.tsx';
 import { scenarioShort, shortSiteName } from './ns-helpers.ts';
@@ -31,8 +32,10 @@ import {
   closeRightWing,
   DUAL_WING_MIN_WIDTH,
   nsDrawer,
+  nsIsMobile,
   nsLandOpen,
   nsLastActiveWing,
+  nsLightbox,
   nsMoreOpen,
   nsOverrides,
   nsReport,
@@ -52,9 +55,18 @@ export function NorthStarStudio() {
   const studioRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
   const moreWrapRef = useRef<HTMLDivElement>(null);
+  const moreBtnRef = useRef<HTMLButtonElement>(null);
   const shareWrapRef = useRef<HTMLDivElement>(null);
   const shareBtnRef = useRef<HTMLButtonElement>(null);
   const placePillRef = useRef<HTMLButtonElement>(null);
+
+  const focusShareReturn = () => {
+    if (shareBtnRef.current && shareBtnRef.current.offsetParent !== null) {
+      shareBtnRef.current.focus();
+      return;
+    }
+    moreBtnRef.current?.focus();
+  };
 
   useEffect(() => {
     startNsWatchers();
@@ -106,6 +118,8 @@ export function NorthStarStudio() {
   const rightOpen = drawer !== null;
   const moreOpen = nsMoreOpen.value;
   const shareOpen = nsShareOpen.value;
+  const isMobile = nsIsMobile.value;
+  const lightbox = nsLightbox.value;
   const toast = nsToast.value;
   const dirty = nsDirty.value;
   const fileName = nsFileName.value;
@@ -144,11 +158,11 @@ export function NorthStarStudio() {
         return;
       }
       if (e.key !== 'Escape') return;
-      if (document.querySelector('.photo-lightbox-backdrop')) return;
+      if (nsLightbox.peek() || document.querySelector('.photo-lightbox-backdrop')) return;
       if (nsShareOpen.value) {
         e.preventDefault();
         nsShareOpen.value = false;
-        shareBtnRef.current?.focus();
+        focusShareReturn();
         return;
       }
       if (nsMoreOpen.value) {
@@ -199,9 +213,9 @@ export function NorthStarStudio() {
       }
       if (
         nsShareOpen.value
-        && shareWrapRef.current
         && target
-        && !shareWrapRef.current.contains(target)
+        && !shareWrapRef.current?.contains(target)
+        && !target.closest('.share-popover')
         && !target.closest('[data-share-trigger="true"]')
       ) {
         nsShareOpen.value = false;
@@ -334,7 +348,7 @@ export function NorthStarStudio() {
               >
                 {T('ns.share.btn')}
               </button>
-              {shareOpen && <SharePopover onClose={() => shareBtnRef.current?.focus()} />}
+              {shareOpen && !isMobile && <SharePopover onClose={focusShareReturn} />}
             </div>
             <button
               class={`bar-btn bar-desktop-only${dirty ? ' bar-btn-dirty' : ''}`}
@@ -360,6 +374,7 @@ export function NorthStarStudio() {
             </button>
             <div class="more-menu-wrap" ref={moreWrapRef}>
               <button
+                ref={moreBtnRef}
                 class="bar-btn"
                 type="button"
                 aria-expanded={moreOpen ? 'true' : 'false'}
@@ -479,6 +494,19 @@ export function NorthStarStudio() {
         </div>
         {rightOpen && <Drawers rep={rep} />}
       </div>
+
+      {shareOpen && isMobile && <SharePopover onClose={focusShareReturn} />}
+
+      {lightbox && (
+        <PhotoLightbox
+          items={lightbox.items}
+          initialIdx={lightbox.initialIdx}
+          taxonName={lightbox.taxonName}
+          canonicalName={lightbox.canonicalName}
+          onClose={() => { nsLightbox.value = null; }}
+          returnFocusTo={lightbox.returnFocusTo}
+        />
+      )}
 
       {toast && (
         <div class="ns-toast" role="status" aria-live="polite">

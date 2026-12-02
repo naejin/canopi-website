@@ -36,7 +36,7 @@ import { P, T } from '../../strings.ts';
 import { Glyph } from '../kit/Glyph.tsx';
 import { PlantThumb, ScaleRootSvg, WalterLiethSvg } from './GuildVisuals.tsx';
 import { computeTrackCaps, localizedMonthLabels, MiniYearRibbon } from './PhenologyRibbon.tsx';
-import { licenceUrlFor, PhotoLightbox, safeHttpHref, type LightboxPhoto } from './PhotoLightbox.tsx';
+import { licenceUrlFor, safeHttpHref, type LightboxPhoto } from './PhotoLightbox.tsx';
 import {
   doyToDateLabel,
   fmtNum,
@@ -85,8 +85,10 @@ import {
   nsDrawer,
   nsGuestZoneById,
   nsIsMobile,
+  nsLastActiveWing,
   nsLastDossierId,
   nsLayerValues,
+  nsLightbox,
   nsPickerFilters,
   nsPickerFocusId,
   nsPickerMoreOpen,
@@ -1350,8 +1352,10 @@ function DossierDrawer({ rep, id }: { rep: PaletteReport; id: PlantId }) {
   }, [taxon, activePool.value, rep.eff, rep.eff2050, rep.taxa, inPalette, store.interactionSets.value, store.climate.value, store.location.value?.lookup, ov]);
 
   // Photo gallery switcher (local-only URLs: zero third-party requests; Wave 5 N8-N9) + photo credit
-  const [lightboxOpen, setLightboxOpen] = useState(false);
   const zoomBtnRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => () => {
+    nsLightbox.value = null;
+  }, [id]);
   const galleryItems = useMemo(() => {
     const out: { role: string; url: string | null; credit: string | null; licence: string | null; sourcePageUrl: string | null }[] = [];
     if (taxon.image?.url && taxon.image.url.startsWith('/')) {
@@ -1484,7 +1488,16 @@ function DossierDrawer({ rep, id }: { rep: PaletteReport; id: PlantId }) {
                 type="button"
                 class="herbarium-zoom-btn"
                 aria-label={T('ns.lightbox.openAria', { plant: taxCommonName(taxon) })}
-                onClick={() => setLightboxOpen(true)}
+                onClick={() => {
+                  if (lightboxItems.length === 0) return;
+                  nsLightbox.value = {
+                    items: lightboxItems,
+                    initialIdx: Math.min(roleIdx, lightboxItems.length - 1),
+                    taxonName: taxCommonName(taxon),
+                    canonicalName: taxon.canonical_name,
+                    returnFocusTo: zoomBtnRef.current,
+                  };
+                }}
               >
                 <img class="dossier-img" src={activePhoto.url} width={112} height={112} alt={`${taxCommonName(taxon)} (${activePhoto.role})`} />
                 <span class="herbarium-zoom-cue" aria-hidden="true">⤢</span>
@@ -1524,16 +1537,6 @@ function DossierDrawer({ rep, id }: { rep: PaletteReport; id: PlantId }) {
             )}
           </figcaption>
         </figure>
-        {lightboxOpen && lightboxItems.length > 0 && (
-          <PhotoLightbox
-            items={lightboxItems}
-            initialIdx={Math.min(roleIdx, lightboxItems.length - 1)}
-            taxonName={taxCommonName(taxon)}
-            canonicalName={taxon.canonical_name}
-            onClose={() => setLightboxOpen(false)}
-            returnFocusTo={zoomBtnRef.current}
-          />
-        )}
         <div style={{ display: 'grid', gap: '8px', flex: 1, minWidth: '200px' }}>
           <div class="passport-dials">
             <div class="passport-dial" data-lvl={vToday.level}>
@@ -1935,10 +1938,11 @@ export function Drawers({ rep }: { rep: PaletteReport }) {
   useLayoutEffect(() => {
     if (!drawer) return;
     const prev = document.activeElement;
-    if (prev instanceof HTMLElement && !prev.closest('.right-wing')) {
+    const alreadyInside = prev instanceof HTMLElement && Boolean(prev.closest('.right-wing'));
+    if (prev instanceof HTMLElement && !alreadyInside) {
       openerRef.current = prev;
     }
-    if (isMobile) {
+    if (isMobile && !alreadyInside) {
       const restoredPickerRow =
         drawer.kind === 'picker'
         && (Boolean(nsPickerFocusId.peek()) || (prev instanceof HTMLElement && prev.hasAttribute('data-picker-plant-id')));
@@ -2019,6 +2023,9 @@ export function Drawers({ rep }: { rep: PaletteReport }) {
       role={isMobile ? 'dialog' : 'complementary'}
       aria-modal={isMobile ? 'true' : undefined}
       aria-label={title}
+      onFocusIn={() => { nsLastActiveWing.value = 'right'; }}
+      onPointerDownCapture={() => { nsLastActiveWing.value = 'right'; }}
+      onClickCapture={() => { nsLastActiveWing.value = 'right'; }}
     >
       <div class="drawer-handle" />
       <div class="wing-bar">
@@ -2033,10 +2040,12 @@ export function Drawers({ rep }: { rep: PaletteReport }) {
             return (
               <button
                 key={tab.id}
+                id={`ns-wing-tab-${tab.id}`}
                 type="button"
                 role="tab"
                 class="wing-tab"
                 aria-selected={active ? 'true' : 'false'}
+                aria-controls="ns-wing-panel"
                 tabIndex={active ? 0 : -1}
                 onClick={() => switchRightWingTab(tab.id)}
                 onKeyDown={(e) => onTabKeyDown(e, idx)}
@@ -2057,54 +2066,61 @@ export function Drawers({ rep }: { rep: PaletteReport }) {
         </button>
       </div>
 
-      <header class="drawer-head">
-        <div style={{ minWidth: 0 }}>
-          {drawer.kind === 'dossier' && drawer.returnTo && returnLabel && (
-            <button
-              type="button"
-              class="drawer-back-btn"
-              onClick={() => openRightWing(drawer.returnTo!)}
-            >
-              ← {returnLabel}
-            </button>
-          )}
-          {kicker && (
-            drawer.kind === 'dossier'
-              ? <p class="herbarium-label">{kicker}</p>
-              : <p class="pulse-kicker">{kicker}</p>
-          )}
-          <h2 class="wing-title">{title}</h2>
-          {dossierTaxon && <p class="muted" style={{ fontStyle: 'italic' }}>{dossierTaxon.canonical_name}</p>}
-        </div>
-        {drawer.kind === 'dossier' && dossierTaxon && (
-          <div class="drawer-head-acts">
-            <button
-              type="button"
-              class={dossierInPalette ? 'btn-ghost drawer-add-btn is-added' : 'btn-primary drawer-add-btn'}
-              aria-pressed={dossierInPalette ? 'true' : 'false'}
-              onClick={() => {
-                if (dossierInPalette) {
-                  const restoreId = dossierTaxon.id;
-                  const restoreZone = dossierGuestZone;
-                  removePlantFromPalette(restoreId);
-                  showNsToast(
-                    T('ns.dossier.removedToast', { plant: taxCommonName(dossierTaxon) }),
-                    () => addPlantToPalette(restoreId, restoreZone),
-                  );
-                } else {
-                  addPlantToPalette(dossierTaxon.id, dossierGuestZone);
-                  showNsToast(T('ns.dossier.addedToast', { plant: taxCommonName(dossierTaxon) }));
-                }
-              }}
-            >
-              {dossierInPalette ? `✓ ${T('ns.picker.inPalette')}` : `+ ${T('ns.picker.add')}`}
-            </button>
+      <div
+        id="ns-wing-panel"
+        class="wing-panel"
+        role="tabpanel"
+        aria-labelledby={`ns-wing-tab-${drawer.kind}`}
+      >
+        <header class="drawer-head">
+          <div style={{ minWidth: 0 }}>
+            {drawer.kind === 'dossier' && drawer.returnTo && returnLabel && (
+              <button
+                type="button"
+                class="drawer-back-btn"
+                onClick={() => openRightWing(drawer.returnTo!)}
+              >
+                ← {returnLabel}
+              </button>
+            )}
+            {kicker && (
+              drawer.kind === 'dossier'
+                ? <p class="herbarium-label">{kicker}</p>
+                : <p class="pulse-kicker">{kicker}</p>
+            )}
+            <h2 class="wing-title">{title}</h2>
+            {dossierTaxon && <p class="muted" style={{ fontStyle: 'italic' }}>{dossierTaxon.canonical_name}</p>}
           </div>
-        )}
-      </header>
-      {drawer.kind === 'picker' && <PickerDrawer rep={rep} initialJob={drawer.job} />}
-      {drawer.kind === 'atlas' && <AtlasDrawer rep={rep} swapFor={drawer.swapFor} />}
-      {drawer.kind === 'dossier' && <DossierDrawer rep={rep} id={drawer.id} />}
+          {drawer.kind === 'dossier' && dossierTaxon && (
+            <div class="drawer-head-acts">
+              <button
+                type="button"
+                class={dossierInPalette ? 'btn-ghost drawer-add-btn is-added' : 'btn-primary drawer-add-btn'}
+                aria-pressed={dossierInPalette ? 'true' : 'false'}
+                onClick={() => {
+                  if (dossierInPalette) {
+                    const restoreId = dossierTaxon.id;
+                    const restoreZone = dossierGuestZone;
+                    removePlantFromPalette(restoreId);
+                    showNsToast(
+                      T('ns.dossier.removedToast', { plant: taxCommonName(dossierTaxon) }),
+                      () => addPlantToPalette(restoreId, restoreZone),
+                    );
+                  } else {
+                    addPlantToPalette(dossierTaxon.id, dossierGuestZone);
+                    showNsToast(T('ns.dossier.addedToast', { plant: taxCommonName(dossierTaxon) }));
+                  }
+                }}
+              >
+                {dossierInPalette ? `✓ ${T('ns.picker.inPalette')}` : `+ ${T('ns.picker.add')}`}
+              </button>
+            </div>
+          )}
+        </header>
+        {drawer.kind === 'picker' && <PickerDrawer rep={rep} initialJob={drawer.job} />}
+        {drawer.kind === 'atlas' && <AtlasDrawer rep={rep} swapFor={drawer.swapFor} />}
+        {drawer.kind === 'dossier' && <DossierDrawer rep={rep} id={drawer.id} />}
+      </div>
     </div>
   );
 }

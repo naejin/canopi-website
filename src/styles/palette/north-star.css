@@ -188,7 +188,7 @@
 
 /* ---------- Sticky Studio Bar ---------- */
 .studio-bar {
-  position: sticky; top: 0; z-index: 15;
+  position: sticky; top: 0; z-index: 45;
   background: color-mix(in srgb, var(--bg) 95%, transparent);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--border);
@@ -893,6 +893,7 @@ input[type="range"] { accent-color: var(--accent); width: 100%; min-height: 44px
 }
 .wing-close:hover { border-color: var(--text); }
 .wing-title { font-size: 21px; line-height: 1.2; margin: 2px 0 0; }
+.wing-panel { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow: hidden; }
 .drawer-handle { display: none; }
 .drawer-head {
   display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
