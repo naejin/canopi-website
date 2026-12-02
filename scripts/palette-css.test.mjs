@@ -146,7 +146,7 @@ test('North Star stylesheet inventory and core surface selectors stay locked in'
   const required = [
     '.arrival-wrap', '.studio-bar', '.studio-shell', '.land-panel', '.pulse-card',
     '.job-strip', '.plant-row', '.photo-grid', '.pheno-bar', '.plan-grid',
-    '.drawer-backdrop', '.drawer', '.wl-svg', '.matrix-grid',
+    '.drawer', '.right-wing', '.wing-bar', '.share-popover', '.wl-svg', '.matrix-grid',
   ];
   for (const sel of required) {
     assert.ok(nsCss.includes(sel), `north-star.css defines ${sel}`);

@@ -28,7 +28,7 @@ import {
   taxCommonName,
   verdictSymbolLabel,
 } from './ns-helpers.ts';
-import { nsActivePairKey, nsDrawer, nsScenario } from './ns-state.ts';
+import { nsActivePairKey, nsScenario, openRightWing } from './ns-state.ts';
 
 function habitGlyphFor(taxon: Taxon): 'phase-canopy' | 'phase-shrub' | 'phase-seedling' {
   const h = (taxon.traits.habit ?? '').toLowerCase();
@@ -265,7 +265,7 @@ export function GuildProfileSvg({ rep }: { rep: PaletteReport }) {
     const rowShift = tier * tierStep;
     const baseY = soilY + 22 + rowShift;
     const afterNameY = baseY + (lines.length === 2 ? 25 : 13);
-    const open = () => { nsDrawer.value = { kind: 'dossier', id: p.id }; };
+    const open = () => openRightWing({ kind: 'dossier', id: p.id });
     return (
       <g key={p.id}>
         <g

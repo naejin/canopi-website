@@ -56,6 +56,7 @@ import {
   nsSearch,
   nsViewMode,
   openPickerForGenus,
+  openRightWing,
   removePlantFromPalette,
   showNsToast,
 } from './ns-state.ts';
@@ -96,14 +97,22 @@ function PlantRow({ taxon, rep, primaryJobId }: { taxon: Taxon; rep: PaletteRepo
   const fullName = taxCommonName(taxon);
   const vTone = v ? verdictStampTone(v.level) : 'unk';
   const v50Tone = v50 ? verdictStampTone(v50.level) : 'unk';
+  const isInspected = nsDrawer.value?.kind === 'dossier' && nsDrawer.value.id === taxon.id;
 
   if (isCompact) {
     return (
-      <div class="plant-row" data-compact="true" data-tox-focus={toxFocus} data-pair-hl={isPairHl ? 'true' : 'false'}>
+      <div
+        class="plant-row"
+        data-compact="true"
+        data-tox-focus={toxFocus}
+        data-pair-hl={isPairHl ? 'true' : 'false'}
+        data-inspected={isInspected ? 'true' : 'false'}
+      >
         <button
           class="plant-open"
           type="button"
-          onClick={() => { nsDrawer.value = { kind: 'dossier', id: taxon.id }; }}
+          aria-current={isInspected ? 'true' : undefined}
+          onClick={() => openRightWing({ kind: 'dossier', id: taxon.id })}
         >
           <PlantThumb taxon={taxon} size={32} />
           <div class="plant-main">
@@ -132,11 +141,18 @@ function PlantRow({ taxon, rep, primaryJobId }: { taxon: Taxon; rep: PaletteRepo
   }
 
   return (
-    <div class="plant-row" data-compact="false" data-tox-focus={toxFocus} data-pair-hl={isPairHl ? 'true' : 'false'}>
+    <div
+      class="plant-row"
+      data-compact="false"
+      data-tox-focus={toxFocus}
+      data-pair-hl={isPairHl ? 'true' : 'false'}
+      data-inspected={isInspected ? 'true' : 'false'}
+    >
       <button
         class="plant-open"
         type="button"
-        onClick={() => { nsDrawer.value = { kind: 'dossier', id: taxon.id }; }}
+        aria-current={isInspected ? 'true' : undefined}
+        onClick={() => openRightWing({ kind: 'dossier', id: taxon.id })}
       >
         <PlantThumb taxon={taxon} size={40} />
         <div class="plant-main">
@@ -265,7 +281,7 @@ function PulseCard({ rep }: { rep: PaletteReport }) {
         <button
           type="button"
           class={`pill pill-btn ${robustness.strongPillars < 4 ? 'pill-warn' : 'pill-ok'}`}
-          onClick={() => { nsDrawer.value = { kind: 'atlas', tab: 'climate' }; }}
+          onClick={() => openRightWing({ kind: 'atlas', tab: 'climate' })}
         >
           {T('ns.pulse.robustness', { strong: robustness.strongPillars })}
           {weakestLabel ? ` · ${T('ns.pulse.weakest', { what: weakestLabel })}` : ''} →
@@ -288,7 +304,7 @@ function PulseCard({ rep }: { rep: PaletteReport }) {
             key={j}
             type="button"
             class="pill pill-btn pill-warn"
-            onClick={() => { nsDrawer.value = { kind: 'picker', job: j }; }}
+            onClick={() => openRightWing({ kind: 'picker', job: j })}
           >
             {T('ns.pulse.gapCta', { job: jobLabel(j) })}
           </button>
@@ -298,7 +314,7 @@ function PulseCard({ rep }: { rep: PaletteReport }) {
             key={j}
             type="button"
             class="pill pill-btn pill-warn"
-            onClick={() => { nsDrawer.value = { kind: 'picker', job: j }; }}
+            onClick={() => openRightWing({ kind: 'picker', job: j })}
           >
             {T('ns.pulse.backupCta', { job: jobLabel(j) })}
           </button>
@@ -325,7 +341,7 @@ function PulseCard({ rep }: { rep: PaletteReport }) {
               type="button"
               class="job-cell"
               data-status={js.status === 'backed_up' ? 'ok' : 'gap'}
-              onClick={() => { nsDrawer.value = { kind: 'picker', job: js.job }; }}
+              onClick={() => openRightWing({ kind: 'picker', job: js.job })}
             >
               <span class="job-cell-name">{jobLabel(js.job)}</span>
               <span class="job-cell-count">{sub}</span>
@@ -703,7 +719,7 @@ export function DesignBoard({ rep }: { rep: PaletteReport }) {
       {rep.taxa.length === 0 ? (
         <div class="arrival-card" style={{ textAlign: 'center', justifyItems: 'center' }}>
           <p>{T('ns.emptyPalette')}</p>
-          <button type="button" class="btn-primary" onClick={() => { nsDrawer.value = { kind: 'picker', job: 'all' }; }}>
+          <button type="button" class="btn-primary" onClick={() => openRightWing({ kind: 'picker', job: 'all' })}>
             + {T('ns.addPlant')}
           </button>
         </div>
@@ -757,7 +773,7 @@ export function DesignBoard({ rep }: { rep: PaletteReport }) {
                     <button
                       type="button"
                       class="btn-ghost"
-                      onClick={() => { nsDrawer.value = { kind: 'picker', job: js.job }; }}
+                      onClick={() => openRightWing({ kind: 'picker', job: js.job })}
                     >
                       + {T('ns.add')} ({jobLabel(js.job)})
                     </button>
@@ -814,14 +830,17 @@ export function DesignBoard({ rep }: { rep: PaletteReport }) {
                         const spanStr = phaseSpanText(p);
                         const showPrefSun = prefersFullSunNote(p, l);
                         const vTone = v ? verdictStampTone(v.level) : 'unk';
+                        const isInspected = nsDrawer.value?.kind === 'dossier' && nsDrawer.value.id === p.id;
                         return (
                           <button
                             key={p.id}
                             type="button"
                             class="ribbon-btn"
+                            data-inspected={isInspected ? 'true' : 'false'}
+                            aria-current={isInspected ? 'true' : undefined}
                             style={{ gridColumn: `${cStart} / ${cEnd}`, gridRow: idx + 1 }}
                             aria-label={`${fullName} · ${spanStr} · ${v ? verdictStampText(v.level) : ''}`}
-                            onClick={() => { nsDrawer.value = { kind: 'dossier', id: p.id }; }}
+                            onClick={() => openRightWing({ kind: 'dossier', id: p.id })}
                           >
                             <div class="ribbon-head">
                               {v && v.level !== 'unknown' && (
@@ -860,7 +879,7 @@ export function DesignBoard({ rep }: { rep: PaletteReport }) {
                                 key={p.id}
                                 type="button"
                                 class="proto-btn"
-                                onClick={() => { nsDrawer.value = { kind: 'dossier', id: p.id }; }}
+                                onClick={() => openRightWing({ kind: 'dossier', id: p.id })}
                               >
                                 {taxCommonName(p)}{v ? ` · ${verdictStampText(v.level)}` : ''}
                               </button>
@@ -880,12 +899,15 @@ export function DesignBoard({ rep }: { rep: PaletteReport }) {
           {filtered.slice(0, 48).map((p) => {
             const v = rep.verdicts.get(p.id);
             const url = p.image?.url ?? null;
+            const isInspected = nsDrawer.value?.kind === 'dossier' && nsDrawer.value.id === p.id;
             return (
               <button
                 key={p.id}
                 type="button"
                 class="photo-card"
-                onClick={() => { nsDrawer.value = { kind: 'dossier', id: p.id }; }}
+                data-inspected={isInspected ? 'true' : 'false'}
+                aria-current={isInspected ? 'true' : undefined}
+                onClick={() => openRightWing({ kind: 'dossier', id: p.id })}
               >
                 {url ? (
                   <img src={url} width={200} height={150} alt="" loading="lazy" />

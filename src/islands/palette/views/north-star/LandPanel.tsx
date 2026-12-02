@@ -5,7 +5,7 @@
 // - 2x2 Site Snapshot cards (always localized "Unknown" when missing)
 // - Always-visible 3-way segmented controls for Watering ('rain' | 'first-years' | 'all-year'), Space/Room + plot m², Sun, Wind
 // - Organized Soil & Microclimate fine-tune sections with "Reset all edits (N)"
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type {
   InputWind,
   PaletteReport,
@@ -23,11 +23,15 @@ import { NumericField } from './NumericField.tsx';
 import { PlaceSearchBox } from './PlaceSearchBox.tsx';
 import { fmtNum, freezeText, heatText, roomOptions } from './ns-helpers.ts';
 import {
+  closeLeftWing,
   effectiveOverrides,
-  nsDrawer,
-  nsLandOpen,
+  nsIsMobile,
+  nsLandMicroOpen,
+  nsLandScrollTop,
+  nsLandSoilOpen,
   nsOverrides,
   nsSiteError,
+  openRightWing,
   resetAllSiteOverrides,
   setRoomChoice,
   updateOverrides,
@@ -66,10 +70,15 @@ function phPlainLabel(ph: number | null): string {
 
 export function LandPanel({ rep, returnFocusTo }: { rep: PaletteReport; returnFocusTo?: HTMLElement | null }) {
   const [changePlaceOpen, setChangePlaceOpen] = useState(false);
-  const [soilOpen, setSoilOpen] = useState(false);
-  const [microOpen, setMicroOpen] = useState(false);
   const [resetSeq, setResetSeq] = useState(0);
+  const isMobile = nsIsMobile.value;
   const panelRef = useRef<HTMLDivElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+
+  const soilOpen = nsLandSoilOpen.value;
+  const microOpen = nsLandMicroOpen.value;
+  const setSoilOpen = (v: boolean) => { nsLandSoilOpen.value = v; };
+  const setMicroOpen = (v: boolean) => { nsLandMicroOpen.value = v; };
 
   const ov = effectiveOverrides.value;
   const rawOv = nsOverrides.value;
@@ -123,25 +132,19 @@ export function LandPanel({ rep, returnFocusTo }: { rep: PaletteReport; returnFo
   ].filter(Boolean);
 
   function closePanel() {
-    nsLandOpen.value = false;
+    closeLeftWing();
     returnFocusTo?.focus?.();
   }
 
   useLayoutEffect(() => {
-    const closeBtn = panelRef.current?.querySelector<HTMLElement>('.land-close-btn');
-    closeBtn?.focus?.();
-  }, []);
-
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        closePanel();
-      }
+    if (bodyRef.current && nsLandScrollTop.peek() > 0) {
+      bodyRef.current.scrollTop = nsLandScrollTop.peek();
     }
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, []);
+    if (isMobile) {
+      const closeBtn = panelRef.current?.querySelector<HTMLElement>('.land-close-btn');
+      closeBtn?.focus?.();
+    }
+  }, [isMobile]);
 
   const soilValueParts = [
     eff.soilPh != null ? `pH ${fmtNum(eff.soilPh)}` : null,
@@ -150,16 +153,14 @@ export function LandPanel({ rep, returnFocusTo }: { rep: PaletteReport; returnFo
   ].filter(Boolean);
 
   return (
-    <>
-      <div class="land-panel-backdrop" onClick={closePanel} aria-hidden="true" />
-      <div
-        ref={panelRef}
-        class="land-panel"
-        role="dialog"
-        aria-modal="true"
-        aria-label={T('ns.land.title')}
-      >
-        <div class="land-drawer-head">
+    <div
+      ref={panelRef}
+      class="land-panel"
+      role={isMobile ? 'dialog' : 'complementary'}
+      aria-modal={isMobile ? 'true' : undefined}
+      aria-label={T('ns.land.title')}
+    >
+      <div class="land-drawer-head">
           <div class="land-head-main">
             <p class="pulse-kicker">{T('ns.land.title')}</p>
             <h2>{siteLabel}</h2>
@@ -188,7 +189,11 @@ export function LandPanel({ rep, returnFocusTo }: { rep: PaletteReport; returnFo
           </div>
         </div>
 
-        <div class="land-drawer-body">
+      <div
+        ref={bodyRef}
+        class="land-drawer-body"
+        onScroll={(e) => { nsLandScrollTop.value = (e.currentTarget as HTMLDivElement).scrollTop; }}
+      >
           {nsSiteError.value && (
             <p class="ns-err" role="alert">{nsSiteError.value}</p>
           )}
@@ -203,7 +208,7 @@ export function LandPanel({ rep, returnFocusTo }: { rep: PaletteReport; returnFo
                 type="button"
                 class="link-button small tap-link"
                 onClick={() => {
-                  nsLandOpen.value = false;
+                  closeLeftWing();
                   store.view.value = 'start';
                 }}
               >
@@ -604,8 +609,7 @@ export function LandPanel({ rep, returnFocusTo }: { rep: PaletteReport; returnFo
             class="btn-ghost"
             type="button"
             onClick={() => {
-              nsLandOpen.value = false;
-              nsDrawer.value = { kind: 'atlas', tab: 'climate' };
+              openRightWing({ kind: 'atlas', tab: 'climate' });
             }}
           >
             {T('ns.why')} {T('ns.atlas.title')} →
@@ -614,7 +618,6 @@ export function LandPanel({ rep, returnFocusTo }: { rep: PaletteReport; returnFo
             {T('ns.land.done')}
           </button>
         </div>
-      </div>
-    </>
+    </div>
   );
 }

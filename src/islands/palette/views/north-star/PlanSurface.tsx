@@ -27,7 +27,9 @@ import {
   nsDrawer,
   nsPathPct,
   nsQtyById,
+  nsShareOpen,
   openCanopiAndToast,
+  openRightWing,
   saveCanopiAndToast,
   setPathPct,
   stepQty,
@@ -252,7 +254,7 @@ export function PlanSurface({ rep }: { rep: PaletteReport }) {
                               <button
                                 type="button"
                                 class="tl-name-btn"
-                                onClick={() => { nsDrawer.value = { kind: 'dossier', id: x.p.id }; }}
+                                onClick={() => openRightWing({ kind: 'dossier', id: x.p.id })}
                               >
                                 <span class="tl-sp-name">{taxCommonName(x.p)}</span>
                                 <span class="tl-sp-age tnum">{x.label}</span>
@@ -323,7 +325,12 @@ export function PlanSurface({ rep }: { rep: PaletteReport }) {
           <button class="btn-ghost" type="button" onClick={() => void onPlanOpen()}>
             {T('ns.file.openCanopi')}
           </button>
-          <button class="btn-ghost" type="button" onClick={() => { nsDrawer.value = { kind: 'share' }; }}>
+          <button
+            class="btn-ghost"
+            type="button"
+            data-share-trigger="true"
+            onClick={() => { nsShareOpen.value = true; }}
+          >
             {T('ns.plan.share')}
           </button>
         </div>
@@ -346,8 +353,9 @@ export function PlanSurface({ rep }: { rep: PaletteReport }) {
                   })
                 : T('ns.plan.spacingUnknown');
               const fullName = taxCommonName(p);
+              const isInspected = nsDrawer.value?.kind === 'dossier' && nsDrawer.value.id === p.id;
               return (
-                <div key={p.id} class="nursery-item">
+                <div key={p.id} class="nursery-item" data-inspected={isInspected ? 'true' : 'false'}>
                   <label class="nursery-check-wrap" for={`nursery-ck-${p.id}`}>
                     <input
                       id={`nursery-ck-${p.id}`}
@@ -385,7 +393,7 @@ export function PlanSurface({ rep }: { rep: PaletteReport }) {
                       <button
                         type="button"
                         class="link-button small tap-link"
-                        onClick={() => { nsDrawer.value = { kind: 'dossier', id: p.id }; }}
+                        onClick={() => openRightWing({ kind: 'dossier', id: p.id })}
                       >
                         {T('ns.dossier.title')}
                       </button>

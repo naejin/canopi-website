@@ -64,7 +64,6 @@ export type NsDrawer =
   | { kind: 'picker'; job: JobId | 'all' }
   | { kind: 'atlas'; tab?: 'climate' | 'swaps'; swapFor?: PlantId }
   | { kind: 'dossier'; id: PlantId; returnTo?: NsReturnTarget }
-  | { kind: 'share' }
   | null;
 
 export interface PickerFilterState {
@@ -187,13 +186,121 @@ function idSetFromSession(ids: readonly PlantId[] | undefined): ReadonlySet<Plan
   return new Set(Array.isArray(ids) ? ids.filter((x): x is PlantId => typeof x === 'string') : []);
 }
 
+const initialDrawer: NsDrawer =
+  initialSession.drawer && (initialSession.drawer as { kind?: string }).kind !== 'share'
+    ? initialSession.drawer
+    : null;
+
+export const DUAL_WING_MIN_WIDTH = 1360;
+const MOBILE_MAX_WIDTH = 639;
+export const nsIsMobile = signal<boolean>(typeof window !== 'undefined' ? window.innerWidth <= MOBILE_MAX_WIDTH : false);
+
+export function syncViewportSignals(): void {
+  if (typeof window === 'undefined') return;
+  nsIsMobile.value = typeof window.matchMedia === 'function'
+    ? window.matchMedia(`(max-width: ${MOBILE_MAX_WIDTH}px)`).matches
+    : window.innerWidth <= MOBILE_MAX_WIDTH;
+  enforceWingWidthCoexistence();
+}
+
 export const nsSurface = signal<NsSurface>(initialSession.surface ?? 'design');
 export const nsViewMode = signal<NsViewMode>(initialSession.viewMode ?? 'job');
 export const nsScenario = signal<ReportHorizonId>(initialSession.scenario ?? 'today');
 export const nsKidsPets = signal<boolean>(initialSession.kidsPets ?? false);
 export const nsLandOpen = signal<boolean>(false);
 export const nsMoreOpen = signal<boolean>(false);
-export const nsDrawer = signal<NsDrawer>(initialSession.drawer ?? null);
+export const nsShareOpen = signal<boolean>(false);
+export const nsDrawer = signal<NsDrawer>(initialDrawer);
+export const nsLastDossierId = signal<PlantId | null>(initialDrawer?.kind === 'dossier' ? initialDrawer.id : null);
+export const nsLastActiveWing = signal<'left' | 'right' | null>(initialDrawer ? 'right' : null);
+export const nsLandSoilOpen = signal<boolean>(false);
+export const nsLandMicroOpen = signal<boolean>(false);
+export const nsLandScrollTop = signal<number>(0);
+export const nsAtlasTargetId = signal<PlantId | null>(null);
+export const nsAtlasCompareId = signal<PlantId | null>(null);
+export const nsAtlasScrollTop = signal<number>(0);
+export const nsDossierScrollById = new Map<PlantId, number>();
+
+function canCoexistWings(): boolean {
+  if (typeof window === 'undefined') return false;
+  if (typeof window.matchMedia === 'function') {
+    return window.matchMedia(`(min-width: ${DUAL_WING_MIN_WIDTH}px)`).matches;
+  }
+  return window.innerWidth >= DUAL_WING_MIN_WIDTH;
+}
+
+function openLeftWing(): void {
+  batch(() => {
+    if (!canCoexistWings() && nsDrawer.peek() !== null) {
+      nsDrawer.value = null;
+    }
+    nsLandOpen.value = true;
+    nsLastActiveWing.value = 'left';
+  });
+}
+
+export function closeLeftWing(): void {
+  batch(() => {
+    nsLandOpen.value = false;
+    if (nsLastActiveWing.peek() === 'left') {
+      nsLastActiveWing.value = nsDrawer.peek() ? 'right' : null;
+    }
+  });
+}
+
+export function toggleLeftWing(): void {
+  if (nsLandOpen.peek()) {
+    closeLeftWing();
+  } else {
+    openLeftWing();
+  }
+}
+
+export function openRightWing(next: Exclude<NsDrawer, null>): void {
+  batch(() => {
+    if (!canCoexistWings() && nsLandOpen.peek()) {
+      nsLandOpen.value = false;
+    }
+    if (next.kind === 'dossier') {
+      nsLastDossierId.value = next.id;
+    }
+    nsDrawer.value = next;
+    nsLastActiveWing.value = 'right';
+  });
+}
+
+export function closeRightWing(): void {
+  batch(() => {
+    nsDrawer.value = null;
+    if (nsLastActiveWing.peek() === 'right') {
+      nsLastActiveWing.value = nsLandOpen.peek() ? 'left' : null;
+    }
+  });
+}
+
+export function switchRightWingTab(tab: 'picker' | 'atlas' | 'dossier'): void {
+  if (tab === 'picker') {
+    openRightWing({ kind: 'picker', job: nsPickerFilters.peek().job });
+  } else if (tab === 'atlas') {
+    openRightWing({ kind: 'atlas', tab: 'climate' });
+  } else {
+    const id = nsLastDossierId.peek();
+    if (id) openRightWing({ kind: 'dossier', id });
+  }
+}
+
+function enforceWingWidthCoexistence(): void {
+  if (canCoexistWings()) return;
+  if (nsLandOpen.peek() && nsDrawer.peek() !== null) {
+    batch(() => {
+      if (nsLastActiveWing.peek() === 'left') {
+        nsDrawer.value = null;
+      } else {
+        nsLandOpen.value = false;
+      }
+    });
+  }
+}
 export const nsPickerNotice = signal<string | null>(null);
 export const nsActivePairKey = signal<string | null>(null);
 export const nsSearch = signal<string>('');
@@ -747,6 +854,7 @@ export function launchWithStarter(): void {
     nsSurface.value = 'design';
     nsScenario.value = 'today';
     nsMoreOpen.value = false;
+    nsShareOpen.value = false;
   });
 }
 
@@ -756,7 +864,8 @@ export function launchEmpty(): void {
     store.members.value = [];
     store.view.value = 'matrix';
     nsSurface.value = 'design';
-    nsDrawer.value = { kind: 'picker', job: 'all' };
+    nsShareOpen.value = false;
+    openRightWing({ kind: 'picker', job: 'all' });
   });
 }
 
@@ -780,7 +889,7 @@ export function removePlantFromPalette(id: PlantId): void {
 export function swapPlantInPalette(oldId: PlantId, newId: PlantId): void {
   const cur = store.members.peek();
   store.members.value = cur.map((x) => (x === oldId ? newId : x));
-  nsDrawer.value = null;
+  closeRightWing();
   markNsDirty();
 }
 
@@ -802,6 +911,6 @@ export async function openPickerForGenus(canonicalName: string): Promise<void> {
       nsPickerQuery.value = '';
       nsPickerNotice.value = T('ns.unrec.noGenusMatch', { genus: genus || canonicalName });
     }
-    nsDrawer.value = { kind: 'picker', job: 'all' };
+    openRightWing({ kind: 'picker', job: 'all' });
   });
 }
