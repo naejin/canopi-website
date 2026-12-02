@@ -2955,6 +2955,7 @@
   "consortium.ns.arrival.tooDryRainFed": "Demasiado seco solo con lluvia aquí — activa «{toggle}» para ver una paleta inicial con riego.",
   "consortium.ns.arrival.desertEstablishNote": "Clima desértico: incluso las plantas de secano necesitan riego sus primeros años.",
   "consortium.ns.bar.moreOptions": "Más opciones",
+  "consortium.ns.bar.siteMenu": "Menú de Canopi",
   "consortium.ns.bar.scenarioSwitch": "Escenario: {scen} (toca para cambiar)",
   "consortium.ns.file.save": "Guardar",
   "consortium.ns.file.saveUnsavedAria": "Guardar .canopi (cambios sin guardar)",

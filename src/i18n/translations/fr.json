@@ -2955,6 +2955,7 @@
   "consortium.ns.arrival.tooDryRainFed": "Trop sec pour la pluie seule ici — activez « {toggle} » pour voir une palette de départ irriguée.",
   "consortium.ns.arrival.desertEstablishNote": "Climat désertique : même les plantes de milieu sec ont besoin d’arrosage les premières années.",
   "consortium.ns.bar.moreOptions": "Plus d’options",
+  "consortium.ns.bar.siteMenu": "Menu Canopi",
   "consortium.ns.bar.scenarioSwitch": "Scénario : {scen} (appuyer pour changer)",
   "consortium.ns.file.save": "Enregistrer",
   "consortium.ns.file.saveUnsavedAria": "Enregistrer .canopi (modifications non enregistrées)",

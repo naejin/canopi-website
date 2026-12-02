@@ -2955,6 +2955,7 @@
   "consortium.ns.arrival.tooDryRainFed": "此处仅靠降雨过于干旱——开启“{toggle}”以查看灌溉起步组合。",
   "consortium.ns.arrival.desertEstablishNote": "沙漠气候：即使是耐旱植物在定植初期也需要浇水。",
   "consortium.ns.bar.moreOptions": "更多选项",
+  "consortium.ns.bar.siteMenu": "Canopi 菜单",
   "consortium.ns.bar.scenarioSwitch": "情景：{scen}（点击切换）",
   "consortium.ns.file.save": "保存",
   "consortium.ns.file.saveUnsavedAria": "保存 .canopi（有未保存的更改）",

@@ -2955,6 +2955,7 @@
   "consortium.ns.arrival.tooDryRainFed": "Te droog voor alleen regen hier — zet “{toggle}” aan voor een geïrrigeerd startpalet.",
   "consortium.ns.arrival.desertEstablishNote": "Woestijnklimaat: zelfs droogtebestendige planten hebben in de eerste jaren water nodig.",
   "consortium.ns.bar.moreOptions": "Meer opties",
+  "consortium.ns.bar.siteMenu": "Canopi-menu",
   "consortium.ns.bar.scenarioSwitch": "Scenario: {scen} (tik om te wisselen)",
   "consortium.ns.file.save": "Opslaan",
   "consortium.ns.file.saveUnsavedAria": ".canopi opslaan (niet-opgeslagen wijzigingen)",

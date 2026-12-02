@@ -2955,6 +2955,7 @@
   "consortium.ns.arrival.tooDryRainFed": "Für reinen Regen zu trocken — aktiviere „{toggle}“, um eine bewässerte Startpalette zu sehen.",
   "consortium.ns.arrival.desertEstablishNote": "Wüstenklima: Selbst Trockenpflanzen brauchen in den ersten Jahren Bewässerung.",
   "consortium.ns.bar.moreOptions": "Weitere Optionen",
+  "consortium.ns.bar.siteMenu": "Canopi-Menü",
   "consortium.ns.bar.scenarioSwitch": "Szenario: {scen} (tippen zum Wechseln)",
   "consortium.ns.file.save": "Speichern",
   "consortium.ns.file.saveUnsavedAria": ".canopi speichern (ungespeicherte Änderungen)",

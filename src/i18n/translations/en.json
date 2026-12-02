@@ -2955,6 +2955,7 @@
   "consortium.ns.arrival.tooDryRainFed": "Too dry for rain alone here — turn on \"{toggle}\" to see an irrigated starter palette.",
   "consortium.ns.arrival.desertEstablishNote": "Desert climate: even dry-land plants need watering for their first years.",
   "consortium.ns.bar.moreOptions": "More options",
+  "consortium.ns.bar.siteMenu": "Canopi menu",
   "consortium.ns.bar.scenarioSwitch": "Scenario: {scen} (tap to switch)",
   "consortium.ns.file.save": "Save",
   "consortium.ns.file.saveUnsavedAria": "Save .canopi (unsaved changes)",

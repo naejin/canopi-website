@@ -2955,6 +2955,7 @@
   "consortium.ns.arrival.tooDryRainFed": "Troppo secco solo con la pioggia qui — attiva «{toggle}» per vedere una palette iniziale irrigata.",
   "consortium.ns.arrival.desertEstablishNote": "Clima desertico: anche le piante di terreni aridi richiedono irrigazione nei primi anni.",
   "consortium.ns.bar.moreOptions": "Altre opzioni",
+  "consortium.ns.bar.siteMenu": "Menu Canopi",
   "consortium.ns.bar.scenarioSwitch": "Scenario: {scen} (tocca per cambiare)",
   "consortium.ns.file.save": "Salva",
   "consortium.ns.file.saveUnsavedAria": "Salva .canopi (modifiche non salvate)",

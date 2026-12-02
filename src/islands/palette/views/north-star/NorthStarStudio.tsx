@@ -1,15 +1,17 @@
 /** @jsxImportSource preact */
 // Wave 7 North Star Studio Shell:
-// - Single-line non-wrapping Studio Bar at 960–1100 px: [place][Design|Plan] … [Scenario][Why?][Share][Save][+ Add][⋯]
-// - Left slide-over Your Land drawer (default closed) + Share/Picker/Atlas/Dossier drawers
+// - Unified ~52px full-bleed Studio Top Bar:
+//   Left: [Canopi leaf menu] · [Place ▾]
+//   Center: [Design|Plan] · [Today / 2050s]
+//   Right: [Why?][+ Add plant][Save][Share][⋯ (incl. theme & language)]
+// - Left docked Your Land wing + Right docked desk wing (zero dimming, 0px bar shift)
 // - Canonical .canopi v9 Save/Open + linked debounced auto-save + Ctrl/Cmd+S
-// - Print removed cleanly (minimal @media print kept in print.css)
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { ReportHorizonId } from '../../../../lib/palette/index.ts';
 import { CANOPI_FILE_VERSION, REPORT_SCENARIOS } from '../../../../lib/palette/index.ts';
 import * as store from '../../store.ts';
 import { notices } from '../../state/restore.ts';
-import { P, T } from '../../strings.ts';
+import { P, pageLang, T } from '../../strings.ts';
 import { markFirstView } from '../kit/start-mark.ts';
 import { DesignBoard } from './DesignBoard.tsx';
 import { Drawers } from './Drawers.tsx';
@@ -17,6 +19,7 @@ import { LandPanel } from './LandPanel.tsx';
 import { PhotoLightbox } from './PhotoLightbox.tsx';
 import { PlanSurface } from './PlanSurface.tsx';
 import { SharePopover } from './SharePopover.tsx';
+import { readIsDark, readSiteChrome, subscribeThemeChange, toggleSiteTheme } from './ns-chrome.ts';
 import { scenarioShort, shortSiteName } from './ns-helpers.ts';
 import {
   nsDirty,
@@ -54,11 +57,20 @@ import {
 export function NorthStarStudio() {
   const studioRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
+  const brandWrapRef = useRef<HTMLDivElement>(null);
+  const brandBtnRef = useRef<HTMLButtonElement>(null);
   const moreWrapRef = useRef<HTMLDivElement>(null);
   const moreBtnRef = useRef<HTMLButtonElement>(null);
   const shareWrapRef = useRef<HTMLDivElement>(null);
   const shareBtnRef = useRef<HTMLButtonElement>(null);
   const placePillRef = useRef<HTMLButtonElement>(null);
+
+  const [siteMenuOpen, setSiteMenuOpen] = useState(false);
+  const siteMenuOpenRef = useRef(false);
+  siteMenuOpenRef.current = siteMenuOpen;
+  const [isDark, setIsDark] = useState(readIsDark);
+  const chrome = useMemo(() => readSiteChrome(), []);
+  const currentLangCode = (chrome.languages.find((l) => l.current)?.lang || pageLang() || 'en').toUpperCase();
 
   const focusShareReturn = () => {
     if (shareBtnRef.current && shareBtnRef.current.offsetParent !== null) {
@@ -72,6 +84,12 @@ export function NorthStarStudio() {
     startNsWatchers();
     markFirstView();
     if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'instant' });
+    if (typeof document !== 'undefined') document.body.dataset.studioActive = 'true';
+    const unsubTheme = subscribeThemeChange(setIsDark);
+    return () => {
+      unsubTheme();
+      if (typeof document !== 'undefined') delete document.body.dataset.studioActive;
+    };
   }, []);
 
   useEffect(() => {
@@ -165,6 +183,12 @@ export function NorthStarStudio() {
         focusShareReturn();
         return;
       }
+      if (siteMenuOpenRef.current) {
+        e.preventDefault();
+        setSiteMenuOpen(false);
+        brandBtnRef.current?.focus();
+        return;
+      }
       if (nsMoreOpen.value) {
         e.preventDefault();
         nsMoreOpen.value = false;
@@ -208,6 +232,9 @@ export function NorthStarStudio() {
     }
     function onPointer(e: MouseEvent) {
       const target = e.target as HTMLElement | null;
+      if (siteMenuOpenRef.current && brandWrapRef.current && target && !brandWrapRef.current.contains(target)) {
+        setSiteMenuOpen(false);
+      }
       if (nsMoreOpen.value && moreWrapRef.current && target && !moreWrapRef.current.contains(target)) {
         nsMoreOpen.value = false;
       }
@@ -265,9 +292,21 @@ export function NorthStarStudio() {
                 ? T('ns.file.savedTo', { name: fileName })
                 : null;
 
+  function handleOpenDonate() {
+    setSiteMenuOpen(false);
+    const dialog = document.querySelector<HTMLDialogElement>('[data-donate-dialog]');
+    if (dialog) {
+      dialog.addEventListener('close', () => { brandBtnRef.current?.focus({ preventScroll: true }); }, { once: true });
+    }
+  }
+
+  function handleToggleTheme() {
+    setIsDark(toggleSiteTheme());
+  }
+
   return (
     <div class="ns-studio" ref={studioRef}>
-      {/* Sticky Studio Bar — single-line at 960–1100 px */}
+      {/* Unified ~52px full-bleed Studio Top Bar (0px button shift when wings open/close) */}
       <div
         ref={barRef}
         class="studio-bar"
@@ -275,8 +314,61 @@ export function NorthStarStudio() {
         role="region"
         aria-label={T('ns.bar.aria')}
       >
-        <div class="wrap studio-bar-in">
+        <div class="studio-bar-in">
           <div class="studio-left">
+            <div class="studio-brand-wrap" ref={brandWrapRef}>
+              <button
+                ref={brandBtnRef}
+                class="studio-brand-btn"
+                type="button"
+                aria-expanded={siteMenuOpen ? 'true' : 'false'}
+                aria-haspopup="menu"
+                aria-label={T('ns.bar.siteMenu')}
+                onClick={() => {
+                  nsMoreOpen.value = false;
+                  nsShareOpen.value = false;
+                  setSiteMenuOpen((open) => !open);
+                }}
+              >
+                <img src="/canopi-logo.svg" width="22" height="22" alt="" />
+                <span class="studio-brand-caret" aria-hidden="true">▾</span>
+              </button>
+              {siteMenuOpen && (
+                <div class="studio-site-menu" role="menu">
+                  <a
+                    class="studio-site-home"
+                    role="menuitem"
+                    href={chrome.home.href}
+                    onClick={() => setSiteMenuOpen(false)}
+                  >
+                    <img src="/canopi-logo.svg" width="18" height="18" alt="" />
+                    <span>{chrome.home.label}</span>
+                  </a>
+                  {chrome.navLinks.length > 0 && <hr class="more-menu-sep" />}
+                  {chrome.navLinks.map((link) => (
+                    <a
+                      key={link.href}
+                      role="menuitem"
+                      href={link.href}
+                      onClick={() => setSiteMenuOpen(false)}
+                    >
+                      {link.label}
+                    </a>
+                  ))}
+                  {chrome.donateLabel && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      data-open-donate
+                      onClick={handleOpenDonate}
+                    >
+                      {chrome.donateLabel}
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+            <span class="studio-bar-sep" aria-hidden="true" />
             <button
               ref={placePillRef}
               class="place-pill"
@@ -289,6 +381,9 @@ export function NorthStarStudio() {
               {editCount > 0 && <span class="place-edit-count tnum">{editCount}</span>}
               <span aria-hidden="true">{landOpen ? '▾' : '▸'}</span>
             </button>
+          </div>
+
+          <div class="studio-center">
             <div class="seg" role="group" aria-label={T('ns.bar.surfacesAria')}>
               <button
                 type="button"
@@ -305,9 +400,6 @@ export function NorthStarStudio() {
                 {T('ns.bar.plan')}
               </button>
             </div>
-          </div>
-
-          <div class="studio-right">
             <label class="sr-only" for="bar-scenario">{T('ns.bar.scenarioAria')}</label>
             <select
               id="bar-scenario"
@@ -320,6 +412,9 @@ export function NorthStarStudio() {
                 <option key={sc.id} value={sc.id}>{scenarioShort(sc.id)}</option>
               ))}
             </select>
+          </div>
+
+          <div class="studio-right">
             <button
               class="bar-btn bar-desktop-only"
               type="button"
@@ -333,30 +428,6 @@ export function NorthStarStudio() {
               }}
             >
               {T('ns.why')}
-            </button>
-            <div class="share-popover-wrap" ref={shareWrapRef}>
-              <button
-                ref={shareBtnRef}
-                class="bar-btn bar-desktop-only"
-                type="button"
-                aria-expanded={shareOpen ? 'true' : 'false'}
-                aria-haspopup="dialog"
-                onClick={() => {
-                  nsMoreOpen.value = false;
-                  nsShareOpen.value = !shareOpen;
-                }}
-              >
-                {T('ns.share.btn')}
-              </button>
-              {shareOpen && !isMobile && <SharePopover onClose={focusShareReturn} />}
-            </div>
-            <button
-              class={`bar-btn bar-desktop-only${dirty ? ' bar-btn-dirty' : ''}`}
-              type="button"
-              aria-label={dirty ? T('ns.file.saveUnsavedAria') : T('ns.file.save')}
-              onClick={() => void handleSave(false)}
-            >
-              {T('ns.file.save')}{dirty ? ' •' : ''}
             </button>
             <button
               class="bar-btn bar-btn-add bar-desktop-only"
@@ -372,14 +443,41 @@ export function NorthStarStudio() {
             >
               + {T('ns.addPlant')}
             </button>
+            <button
+              class={`bar-btn bar-desktop-only${dirty ? ' bar-btn-dirty' : ''}`}
+              type="button"
+              aria-label={dirty ? T('ns.file.saveUnsavedAria') : T('ns.file.save')}
+              onClick={() => void handleSave(false)}
+            >
+              {T('ns.file.save')}{dirty ? ' •' : ''}
+            </button>
+            <div class="share-popover-wrap" ref={shareWrapRef}>
+              <button
+                ref={shareBtnRef}
+                class="bar-btn bar-desktop-only"
+                type="button"
+                aria-expanded={shareOpen ? 'true' : 'false'}
+                aria-haspopup="dialog"
+                onClick={() => {
+                  setSiteMenuOpen(false);
+                  nsMoreOpen.value = false;
+                  nsShareOpen.value = !shareOpen;
+                }}
+              >
+                {T('ns.share.btn')}
+              </button>
+              {shareOpen && !isMobile && <SharePopover onClose={focusShareReturn} />}
+            </div>
             <div class="more-menu-wrap" ref={moreWrapRef}>
               <button
                 ref={moreBtnRef}
-                class="bar-btn"
+                class="bar-btn bar-btn-more"
                 type="button"
                 aria-expanded={moreOpen ? 'true' : 'false'}
+                aria-haspopup="menu"
                 aria-label={T('ns.bar.moreOptions')}
                 onClick={() => {
+                  setSiteMenuOpen(false);
                   nsShareOpen.value = false;
                   nsMoreOpen.value = !moreOpen;
                 }}
@@ -442,13 +540,55 @@ export function NorthStarStudio() {
                   >
                     {T('ns.land.changePlace')}
                   </button>
+                  <hr class="more-menu-sep" />
+                  <button
+                    type="button"
+                    role="menuitem"
+                    class="more-menu-theme"
+                    onClick={handleToggleTheme}
+                  >
+                    {isDark ? (
+                      <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                        <circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.5" />
+                        <path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                      </svg>
+                    ) : (
+                      <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+                        <path d="M15.5 12.6A6.5 6.5 0 0 1 7.4 4.5a6.5 6.5 0 1 0 8.1 8.1Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+                      </svg>
+                    )}
+                    <span>{isDark ? chrome.themeLabels.light : chrome.themeLabels.dark}</span>
+                  </button>
+                  {chrome.languages.length > 0 && (
+                    <details class="more-lang-details" data-lang-menu>
+                      <summary class="more-lang-summary">
+                        <span>{chrome.langHeading}</span>
+                        <span class="more-lang-code">{currentLangCode}</span>
+                      </summary>
+                      <ul class="more-lang-grid" role="list">
+                        {chrome.languages.map((item) => (
+                          <li key={item.lang}>
+                            <a
+                              href={item.href}
+                              lang={item.lang}
+                              hreflang={item.hreflang}
+                              aria-current={item.current ? 'true' : undefined}
+                              onClick={() => { nsMoreOpen.value = false; }}
+                            >
+                              {item.label}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                  )}
                 </div>
               )}
             </div>
           </div>
         </div>
         {saveStatusText && (
-          <div class="wrap studio-file-status" role="status" aria-live="polite">
+          <div class="studio-file-status" role="status" aria-live="polite">
             {saveStatusText}
           </div>
         )}

@@ -2955,6 +2955,7 @@
   "consortium.ns.arrival.tooDryRainFed": "ここでは雨水だけでは乾燥しすぎます —「{toggle}」をオンにすると灌水スターター候補を表示できます。",
   "consortium.ns.arrival.desertEstablishNote": "砂漠気候：乾燥地植物でも定着初期の数年間は水やりが必要です。",
   "consortium.ns.bar.moreOptions": "その他のオプション",
+  "consortium.ns.bar.siteMenu": "Canopi メニュー",
   "consortium.ns.bar.scenarioSwitch": "シナリオ: {scen}（タップで切替）",
   "consortium.ns.file.save": "保存",
   "consortium.ns.file.saveUnsavedAria": ".canopiを保存（未保存の変更あり）",

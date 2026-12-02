@@ -2955,6 +2955,7 @@
   "consortium.ns.arrival.tooDryRainFed": "Слишком сухо только для осадков — включите «{toggle}», чтобы увидеть стартовую палитру с поливом.",
   "consortium.ns.arrival.desertEstablishNote": "Пустынный климат: даже засухоустойчивым растениям нужен полив в первые годы.",
   "consortium.ns.bar.moreOptions": "Ещё опции",
+  "consortium.ns.bar.siteMenu": "Меню Canopi",
   "consortium.ns.bar.scenarioSwitch": "Сценарий: {scen} (нажмите для смены)",
   "consortium.ns.file.save": "Сохранить",
   "consortium.ns.file.saveUnsavedAria": "Сохранить .canopi (есть несохранённые изменения)",
