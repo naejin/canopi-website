@@ -68,6 +68,7 @@ export function NorthStarStudio() {
   const [siteMenuOpen, setSiteMenuOpen] = useState(false);
   const siteMenuOpenRef = useRef(false);
   siteMenuOpenRef.current = siteMenuOpen;
+  const [langMenuOpen, setLangMenuOpen] = useState(false);
   const [isDark, setIsDark] = useState(readIsDark);
   const chrome = useMemo(() => readSiteChrome(), []);
   const currentLangCode = (chrome.languages.find((l) => l.current)?.lang || pageLang() || 'en').toUpperCase();
@@ -135,6 +136,9 @@ export function NorthStarStudio() {
   const drawer = nsDrawer.value;
   const rightOpen = drawer !== null;
   const moreOpen = nsMoreOpen.value;
+  useEffect(() => {
+    if (!moreOpen) setLangMenuOpen(false);
+  }, [moreOpen]);
   const shareOpen = nsShareOpen.value;
   const isMobile = nsIsMobile.value;
   const lightbox = nsLightbox.value;
@@ -176,7 +180,11 @@ export function NorthStarStudio() {
         return;
       }
       if (e.key !== 'Escape') return;
-      if (nsLightbox.peek() || document.querySelector('.photo-lightbox-backdrop')) return;
+      if (
+        nsLightbox.peek()
+        || document.querySelector('.photo-lightbox-backdrop')
+        || document.querySelector('dialog[open]')
+      ) return;
       if (nsShareOpen.value) {
         e.preventDefault();
         nsShareOpen.value = false;
@@ -192,7 +200,7 @@ export function NorthStarStudio() {
       if (nsMoreOpen.value) {
         e.preventDefault();
         nsMoreOpen.value = false;
-        moreWrapRef.current?.querySelector('button')?.focus();
+        moreBtnRef.current?.focus();
         return;
       }
       const active = document.activeElement;
@@ -560,15 +568,23 @@ export function NorthStarStudio() {
                     <span>{isDark ? chrome.themeLabels.light : chrome.themeLabels.dark}</span>
                   </button>
                   {chrome.languages.length > 0 && (
-                    <details class="more-lang-details" data-lang-menu>
-                      <summary class="more-lang-summary">
+                    <div class="more-lang-wrap" role="group" aria-label={chrome.langHeading} data-lang-menu>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        class="more-lang-summary"
+                        aria-expanded={langMenuOpen ? 'true' : 'false'}
+                        onClick={() => setLangMenuOpen((open) => !open)}
+                      >
                         <span>{chrome.langHeading}</span>
                         <span class="more-lang-code">{currentLangCode}</span>
-                      </summary>
-                      <ul class="more-lang-grid" role="list">
-                        {chrome.languages.map((item) => (
-                          <li key={item.lang}>
+                      </button>
+                      {langMenuOpen && (
+                        <div class="more-lang-grid" role="group" aria-label={chrome.langHeading}>
+                          {chrome.languages.map((item) => (
                             <a
+                              key={item.lang}
+                              role="menuitem"
                               href={item.href}
                               lang={item.lang}
                               hreflang={item.hreflang}
@@ -577,10 +593,10 @@ export function NorthStarStudio() {
                             >
                               {item.label}
                             </a>
-                          </li>
-                        ))}
-                      </ul>
-                    </details>
+                          ))}
+                        </div>
+                      )}
+                    </div>
                   )}
                 </div>
               )}

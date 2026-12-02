@@ -25,12 +25,10 @@ body:has(.ns-studio) > .site-header { display: none; }
 .more-menu button:hover { background: var(--surface-alt); }
 .more-menu-sep { border: 0; border-top: 1px solid var(--border); margin: 4px 2px; }
 .more-menu-theme { display: flex; align-items: center; gap: 8px; }
-.more-lang-details { border-radius: 5px; }
-.more-lang-summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; padding: 6px 12px; border-radius: 5px; font-size: 14px; font-weight: 600; color: var(--text); cursor: pointer; list-style: none; }
-.more-lang-summary::-webkit-details-marker { display: none; }
-.more-lang-summary:hover { background: var(--surface-alt); }
+.more-lang-wrap { display: grid; gap: 2px; }
+.more-lang-summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .more-lang-code { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: var(--text-secondary); padding: 2px 6px; border: 1px solid var(--border-strong); border-radius: 4px; background: var(--bg); }
-.more-lang-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; list-style: none; margin: 4px 0 2px; padding: 6px 0 0; border-top: 1px solid var(--border); }
+.more-lang-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; margin: 4px 0 2px; padding: 6px 0 0; border-top: 1px solid var(--border); }
 .more-lang-grid a { display: flex; align-items: center; min-height: 36px; padding: 4px 10px; border-radius: 5px; font-size: 13.5px; color: var(--text-secondary); text-decoration: none; }
 .more-lang-grid a:hover { background: var(--surface-alt); color: var(--text); }
 .more-lang-grid a[aria-current="true"] { font-weight: 600; color: var(--accent-ink); background: var(--ochre-tint); }
@@ -1714,7 +1712,7 @@ input[type="range"] { accent-color: var(--accent); width: 100%; min-height: 44px
 .unrec-bot { font-style: italic; font-weight: 600; font-size: 14px; color: var(--text); }
 .unrec-acts { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 .unrec-nonspecies { margin: 0; }
-.share-popover-wrap { position: relative; display: inline-flex; align-items: center; }
+.share-popover-wrap { position: relative; display: inline-flex; align-items: center; align-self: stretch; }
 .share-popover {
   position: absolute; right: 0; top: calc(100% + 6px);
   width: min(390px, calc(100vw - 24px));
