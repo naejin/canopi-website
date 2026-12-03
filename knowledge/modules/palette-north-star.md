@@ -4,7 +4,7 @@ title: Plant Palette North Star UI
 description: Clean-sheet North Star Plant Palette Builder UI (Arrival, 3-zone docked workbench with unified Studio Top Bar, Design Board, Plan Surface, Left/Right wings, Share popover, and PhotoLightbox) wired to computeReport() and Schema 4.11 across 11 locales.
 generated: { by: antigravity/deepcoder, at: 2026-12-03T12:53:18Z }
 verified:
-  - { by: antigravity/deepcoder, at: 2026-12-03T19:11:27Z }
+  - { by: antigravity/deepcoder, at: 2026-12-03T19:30:28Z }
 sources:
   - id: report-ts
     resource: ../../src/lib/palette/report.ts
@@ -25,7 +25,7 @@ sources:
     resource: ../../src/islands/palette/views/north-star/DesignBoard.tsx
     title: src/islands/palette/views/north-star/DesignBoard.tsx
     digest: sha256:920ddd54182c3147
-    last_modified: 2026-12-03T18:58:20Z
+    last_modified: 2026-12-03T19:13:13Z
   - id: plansurface-tsx
     resource: ../../src/islands/palette/views/north-star/PlanSurface.tsx
     title: src/islands/palette/views/north-star/PlanSurface.tsx
@@ -34,8 +34,8 @@ sources:
   - id: drawers-tsx
     resource: ../../src/islands/palette/views/north-star/Drawers.tsx
     title: src/islands/palette/views/north-star/Drawers.tsx
-    digest: sha256:077efd01d79b6b6f
-    last_modified: 2026-12-03T18:58:21Z
+    digest: sha256:5adea4d6a4b62d25
+    last_modified: 2026-12-03T19:21:40Z
   - id: north-star-css
     resource: ../../src/styles/palette/north-star.css
     title: src/styles/palette/north-star.css

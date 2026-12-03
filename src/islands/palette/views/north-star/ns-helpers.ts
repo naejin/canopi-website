@@ -503,7 +503,7 @@ function calibratedPillarScale(ok: boolean, progress01: number): number {
 
 export function computeQuatrefoilPillars(rep: PaletteReport): QuatrefoilSummary {
   const rob = rep.robustness;
-  const backedUpJobs = 6 - rep.missingJobs.length - rep.noBackupJobs.length;
+  const backedUpJobs = Math.max(0, 6 - rep.missingJobs.length - rep.noBackupJobs.length);
 
   const jobsProgress = rob.redundancyOk ? 1 : (rep.coveredJobs + backedUpJobs) / 12;
   const famProgress = rep.taxa.length === 0

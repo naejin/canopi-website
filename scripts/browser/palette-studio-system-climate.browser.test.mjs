@@ -292,6 +292,7 @@ test('Climate Quatrefoil sync: petal colours, Design Board weakest-pillar agreem
       scale: Number(el.getAttribute('data-qf-scale')),
       stroke: el.getAttribute('stroke'),
       strokeWidth: Number(el.getAttribute('stroke-width')),
+      vectorEffect: el.getAttribute('vector-effect') ?? '',
     }));
     const markers = [...document.querySelectorAll('.drawer .qf-svg .qf-marker')].map((g) => {
       const r = g.getBoundingClientRect();
@@ -322,6 +323,10 @@ test('Climate Quatrefoil sync: petal colours, Design Board weakest-pillar agreem
     assert.equal(failPetals.length, 4 - info.strongCount, `${label}: 4 - strongCount ochre petals`);
     assert.ok(okPetals.every((p) => p.stroke === 'var(--plant-green)'), `${label}: every Fits petal uses --plant-green`);
     assert.ok(failPetals.every((p) => p.stroke === 'var(--accent)'), `${label}: every Check petal uses --accent (ochre)`);
+    assert.ok(
+      info.petals.filter((p) => p.scale > 0).every((p) => p.vectorEffect === 'non-scaling-stroke'),
+      `${label}: scaled petals preserve stroke weight via non-scaling-stroke`,
+    );
     if (failPetals.length > 0) {
       const weakOnes = failPetals.filter((p) => p.weakest);
       assert.equal(weakOnes.length, 1, `${label}: exactly 1 weakest failing petal`);
@@ -349,7 +354,7 @@ test('Climate Quatrefoil sync: petal colours, Design Board weakest-pillar agreem
     );
   };
 
-  // 1. Desktop (1280px, docked 480px Right Wing where .qf-leader is hidden)
+  // 1. Desktop (1280px, docked Right Wing)
   const desktop = await openSuggestedPalette({ width: 1280, theme: 'light' });
   await clickNth(desktop, '.studio-right .bar-btn:not(.bar-btn-add)', 0);
   assert.ok(await has(desktop, '.drawer .qf-svg', 8_000), 'Quatrefoil SVG renders in desktop Atlas wing');
@@ -373,7 +378,7 @@ test('Climate Quatrefoil sync: petal colours, Design Board weakest-pillar agreem
 
   // 2. Mobile (390px, full-screen Atlas drawer where .qf-leader is hidden)
   const mobile = await openSuggestedPalette({ width: 390, theme: 'dark' });
-  await mobile.click('.pulse-chips button[data-weakest-pillar]');
+  await clickNth(mobile, '.pulse-chips button[data-weakest-pillar]', 0);
   assert.ok(await has(mobile, '.drawer .qf-svg', 8_000), 'Quatrefoil SVG renders on mobile Atlas');
   assertQuatrefoilInvariants(await inspectQuatrefoil(mobile), 'mobile-390-dark');
   assert.ok((await horizontalOverflow(mobile)) <= 1, 'zero horizontal overflow on mobile Atlas');

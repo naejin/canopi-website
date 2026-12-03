@@ -1419,6 +1419,7 @@ function AtlasDrawer({ rep, swapFor }: { rep: PaletteReport; swapFor?: PlantId }
                       fill-opacity={p.ok ? '0.24' : isWeak ? '0.32' : '0.22'}
                       stroke={tone}
                       stroke-width={p.ok ? '1.8' : isWeak ? '2.4' : '1.6'}
+                      vector-effect="non-scaling-stroke"
                       data-qf-petal={p.key}
                       data-qf-status={p.ok ? 'ok' : 'check'}
                       data-qf-weakest={isWeak ? 'true' : 'false'}
