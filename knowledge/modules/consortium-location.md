@@ -2,32 +2,14 @@
 type: Module
 title: Consortium location step
 description: The consortium's optional site location (geolocation, Nominatim search, MapLibre map) that suggests a climate card and a country from the climate tiles, kept on the device and put in a link only on request.
-generated: { by: antigravity/gemini-4-neon, at: 2026-11-25T11:09:42Z }
+status: deprecated
+superseded_by: /modules/palette-north-star.md
+generated: { by: antigravity/deepcoder, at: 2026-12-03T12:52:35Z }
 verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-19T13:01:18Z }
   - { by: antigravity/gemini, at: 2026-11-23T18:52:39Z }
   - { by: antigravity/gemini-3-pro, at: 2026-11-23T22:35:59Z }
 sources:
-  - id: location-privacy-tsx
-    resource: ../../src/islands/palette/views/location/privacy.tsx
-    title: src/islands/palette/views/location/privacy.tsx
-    digest: sha256:cd3c9e941a9646eb
-    last_modified: 2026-11-23T21:07:43Z
-  - id: locationslot-tsx
-    resource: ../../src/islands/palette/views/LocationSlot.tsx
-    title: src/islands/palette/views/LocationSlot.tsx
-    digest: sha256:fa8ea75f87d7fccb
-    last_modified: 2026-11-23T23:58:53Z
-  - id: location-tsx
-    resource: ../../src/islands/palette/views/location/location.tsx
-    title: src/islands/palette/views/location/location.tsx
-    digest: sha256:4a3aaec54728bcfd
-    last_modified: 2026-11-23T21:07:43Z
-  - id: load-ts
-    resource: ../../src/islands/palette/views/location/load.ts
-    title: src/islands/palette/views/location/load.ts
-    digest: sha256:5229676dcc8299b6
-    last_modified: 2026-11-23T21:07:43Z
   - id: site-climate-ts
     resource: ../../src/lib/palette/site-climate.ts
     title: src/lib/palette/site-climate.ts
@@ -36,8 +18,8 @@ sources:
   - id: state-ts
     resource: ../../src/lib/palette/state.ts
     title: src/lib/palette/state.ts
-    digest: sha256:023783ecbccd0096
-    last_modified: 2026-11-23T21:07:43Z
+    digest: sha256:06a83ad33407a2ff
+    last_modified: 2026-11-26T20:27:44Z
   - id: registry-ts
     resource: ../../src/lib/location/registry.ts
     title: src/lib/location/registry.ts
@@ -53,36 +35,11 @@ sources:
     title: src/lib/location/geolocation.ts
     digest: sha256:052230d0cde4bb32
     last_modified: 2026-11-11T20:54:26Z
-  - id: maplibre-ts
-    resource: ../../src/lib/location/maplibre.ts
-    title: src/lib/location/maplibre.ts
-    digest: sha256:5d74cb8f32ef1e1a
-    last_modified: 2026-11-11T18:00:01Z
-  - id: maplibre-entry-ts
-    resource: ../../src/lib/location/maplibre-entry.ts
-    title: src/lib/location/maplibre-entry.ts
-    digest: sha256:da3a0c205f99a418
-    last_modified: 2026-11-11T19:25:16Z
-  - id: maplibre-worker-ts
-    resource: ../../src/lib/location/maplibre-worker.ts
-    title: src/lib/location/maplibre-worker.ts
-    digest: sha256:0ea12cf3eed423f3
-    last_modified: 2026-11-11T18:00:01Z
-  - id: share-tsx
-    resource: ../../src/islands/palette/views/Share.tsx
-    title: src/islands/palette/views/Share.tsx
-    digest: sha256:df3879a82655959b
-    last_modified: 2026-11-23T21:07:43Z
-  - id: field-studio-css
-    resource: ../../src/styles/palette/field-studio.css
-    title: src/styles/palette/field-studio.css
-    digest: sha256:1f58100c121aa18c
-    last_modified: 2026-11-23T21:58:22Z
   - id: start-tsx
     resource: ../../src/islands/palette/views/place/Place.tsx
     title: src/islands/palette/views/place/Place.tsx
-    digest: sha256:70d05d76fdfcd22c
-    last_modified: 2026-11-25T00:34:20Z
+    digest: sha256:2e55419aeca189f6
+    last_modified: 2026-11-26T21:35:42Z
   - id: transport-ts
     resource: ../../src/lib/location/transport.ts
     title: src/lib/location/transport.ts
@@ -91,8 +48,8 @@ sources:
   - id: location-ts
     resource: ../../src/islands/palette/state/location.ts
     title: src/islands/palette/state/location.ts
-    digest: sha256:86dd45160353ac46
-    last_modified: 2026-11-25T11:09:08Z
+    digest: sha256:9c90d0469f9bf6fa
+    last_modified: 2026-11-26T21:35:42Z
   - id: lookups-ts
     resource: ../../src/islands/palette/state/lookups.ts
     title: src/islands/palette/state/lookups.ts
@@ -101,8 +58,8 @@ sources:
   - id: restore-ts
     resource: ../../src/islands/palette/state/restore.ts
     title: src/islands/palette/state/restore.ts
-    digest: sha256:030d6d5d5be6780b
-    last_modified: 2026-11-23T21:07:43Z
+    digest: sha256:d97b2ef25115ad95
+    last_modified: 2026-11-26T21:35:42Z
   - id: index-ts
     resource: ../../src/lib/climate/index.ts
     title: src/lib/climate/index.ts
@@ -112,6 +69,8 @@ enforced_by:
   - scripts/palette-p5-seams-s5b.test.mjs
   - scripts/browser/palette-studio-onboarding.browser.test.mjs
 ---
+
+> **Deprecated.** Superseded by [Plant Palette North Star UI](/modules/palette-north-star.md). Replaced by NorthStarArrival, LandPanel, and PlaceSearchBox in the North Star Plant Palette UI (Wave 7).
 
 # Consortium location step ("Where is your site?")
 

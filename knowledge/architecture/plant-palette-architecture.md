@@ -4,7 +4,7 @@ title: Plant palette architecture
 description: "Target architecture of the Plant palette redesign: layers and modules, one owner per concept (place, verdict, holes, pictures, colour tokens), data flow, what is computed where, reuse and deletions, link v5 and storage, failure states, and the formats that outlive the code."
 tags: [consortium, architecture]
 status: draft
-generated: { by: antigravity/gemini-4-neon, at: 2026-11-25T11:39:46Z }
+generated: { by: antigravity/deepcoder, at: 2026-12-03T12:52:44Z }
 verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-19T13:01:20Z }
   - { by: antigravity/gemini, at: 2026-11-23T18:52:34Z }
@@ -19,8 +19,8 @@ sources:
   - id: dependency-cruiser-cjs
     resource: ../../.dependency-cruiser.cjs
     title: .dependency-cruiser.cjs
-    digest: sha256:91ca040088fb4842
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:c22450049dd6a36e
+    last_modified: 2026-11-25T23:58:13Z
   - id: redirects
     resource: ../../public/_redirects
     title: public/_redirects
@@ -44,18 +44,18 @@ sources:
   - id: built-modules-mjs
     resource: ../../scripts/built-modules.mjs
     title: scripts/built-modules.mjs
-    digest: sha256:2fe92fff56d143ac
-    last_modified: 2026-11-25T02:05:24Z
+    digest: sha256:e5aca459b2295b60
+    last_modified: 2026-11-26T21:35:42Z
   - id: check-built-site-mjs
     resource: ../../scripts/check-built-site.mjs
     title: scripts/check-built-site.mjs
-    digest: sha256:26ec9eb01fbd7a27
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:81df0add3e5a1aa4
+    last_modified: 2026-12-03T11:38:39Z
   - id: consortium-boundary-test-mjs
     resource: ../../scripts/palette-boundary.test.mjs
     title: scripts/palette-boundary.test.mjs
-    digest: sha256:a3995b1e88daada2
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:8c3554ec3cf2484d
+    last_modified: 2026-11-26T21:35:42Z
   - id: guides-consortium-test-mjs
     resource: ../../scripts/guides-palette.test.mjs
     title: scripts/guides-palette.test.mjs
@@ -80,12 +80,12 @@ sources:
     resource: ../../src/i18n/palette-path.js
     title: src/i18n/palette-path.js
     digest: sha256:c0385885f55b05a2
-    last_modified: 2026-11-25T11:39:35Z
+    last_modified: 2026-11-25T11:43:47Z
   - id: app-tsx
     resource: ../../src/islands/palette/App.tsx
     title: src/islands/palette/App.tsx
-    digest: sha256:685ec7e12121c7e4
-    last_modified: 2026-11-23T21:07:43Z
+    digest: sha256:9c27ab0e23b77533
+    last_modified: 2026-11-26T21:35:42Z
   - id: load-ts
     resource: ../../src/islands/palette/data/load.ts
     title: src/islands/palette/data/load.ts
@@ -94,33 +94,28 @@ sources:
   - id: search-ts
     resource: ../../src/islands/palette/data/search.ts
     title: src/islands/palette/data/search.ts
-    digest: sha256:286bf7b5a040d571
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:d3112cd1caaf286b
+    last_modified: 2026-11-26T21:35:42Z
   - id: sqlite-source-ts
     resource: ../../src/islands/palette/data/sqlite-source.ts
     title: src/islands/palette/data/sqlite-source.ts
-    digest: sha256:a58999987775c520
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:7652e7b2b17cc95d
+    last_modified: 2026-12-03T11:38:39Z
   - id: focus-ts
     resource: ../../src/islands/palette/focus.ts
     title: src/islands/palette/focus.ts
-    digest: sha256:b817636ccebcdd3e
-    last_modified: 2026-11-25T02:05:24Z
+    digest: sha256:5f6f4d275ebc7849
+    last_modified: 2026-11-26T21:35:42Z
   - id: format-ts
     resource: ../../src/islands/palette/format.ts
     title: src/islands/palette/format.ts
-    digest: sha256:6db091bc1135adfd
-    last_modified: 2026-11-25T11:39:24Z
+    digest: sha256:2d7a82fb09b56909
+    last_modified: 2026-11-26T21:35:42Z
   - id: main-ts
     resource: ../../src/islands/palette/main.ts
     title: src/islands/palette/main.ts
-    digest: sha256:9847778fd30d00b1
-    last_modified: 2026-11-25T11:27:38Z
-  - id: site-fit-ts
-    resource: ../../src/islands/palette/rules/site-fit.ts
-    title: src/islands/palette/rules/site-fit.ts
-    digest: sha256:cc3b45174c87f0b4
-    last_modified: 2026-11-23T21:07:43Z
+    digest: sha256:a0446db727e61f46
+    last_modified: 2026-12-03T11:38:39Z
   - id: suggest-block-ts
     resource: ../../src/islands/palette/rules/suggest-block.ts
     title: src/islands/palette/rules/suggest-block.ts
@@ -129,28 +124,28 @@ sources:
   - id: arrival-ts
     resource: ../../src/islands/palette/state/arrival.ts
     title: src/islands/palette/state/arrival.ts
-    digest: sha256:06b523117639a398
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:2a69af1ed1de89c0
+    last_modified: 2026-11-26T08:32:52Z
   - id: draft-ts
     resource: ../../src/islands/palette/state/draft.ts
     title: src/islands/palette/state/draft.ts
-    digest: sha256:ea0e524d1cd90f7b
-    last_modified: 2026-11-23T21:07:43Z
+    digest: sha256:2c5170fd83209cea
+    last_modified: 2026-11-26T21:35:42Z
   - id: location-ts
     resource: ../../src/islands/palette/state/location.ts
     title: src/islands/palette/state/location.ts
-    digest: sha256:86dd45160353ac46
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:9c90d0469f9bf6fa
+    last_modified: 2026-11-26T21:35:42Z
   - id: persist-ts
     resource: ../../src/islands/palette/state/persist.ts
     title: src/islands/palette/state/persist.ts
-    digest: sha256:abaa195b434f5099
-    last_modified: 2026-11-23T21:07:43Z
+    digest: sha256:30680221c11d1eed
+    last_modified: 2026-11-26T08:32:52Z
   - id: restore-ts
     resource: ../../src/islands/palette/state/restore.ts
     title: src/islands/palette/state/restore.ts
-    digest: sha256:030d6d5d5be6780b
-    last_modified: 2026-11-23T21:07:43Z
+    digest: sha256:d97b2ef25115ad95
+    last_modified: 2026-11-26T21:35:42Z
   - id: schema-ts
     resource: ../../src/islands/palette/state/schema.ts
     title: src/islands/palette/state/schema.ts
@@ -159,93 +154,33 @@ sources:
   - id: suggest-wait-ts
     resource: ../../src/islands/palette/state/suggest-wait.ts
     title: src/islands/palette/state/suggest-wait.ts
-    digest: sha256:ad330f5c00ac2504
-    last_modified: 2026-11-23T21:07:43Z
+    digest: sha256:9013e8e5981b9bfd
+    last_modified: 2026-11-26T21:35:42Z
   - id: store-ts
     resource: ../../src/islands/palette/store.ts
     title: src/islands/palette/store.ts
-    digest: sha256:2db1720b440cca21
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:0bb7b8ef1fb9ed6e
+    last_modified: 2026-11-26T21:35:42Z
   - id: strings-ts
     resource: ../../src/islands/palette/strings.ts
     title: src/islands/palette/strings.ts
     digest: sha256:c88a1a97eadc670a
     last_modified: 2026-11-25T11:27:38Z
-  - id: actions-tsx
-    resource: ../../src/islands/palette/views/Actions.tsx
-    title: src/islands/palette/views/Actions.tsx
-    digest: sha256:554bc62276690579
-    last_modified: 2026-11-23T21:07:43Z
-  - id: correction-tsx
-    resource: ../../src/islands/palette/views/Correction.tsx
-    title: src/islands/palette/views/Correction.tsx
-    digest: sha256:6ce20d305fc65484
-    last_modified: 2026-11-25T11:27:38Z
-  - id: futureslot-tsx
-    resource: ../../src/islands/palette/views/FutureSlot.tsx
-    title: src/islands/palette/views/FutureSlot.tsx
-    digest: sha256:6f3324fce10a0c9b
-    last_modified: 2026-11-23T21:07:43Z
-  - id: locationslot-tsx
-    resource: ../../src/islands/palette/views/LocationSlot.tsx
-    title: src/islands/palette/views/LocationSlot.tsx
-    digest: sha256:fa8ea75f87d7fccb
-    last_modified: 2026-11-23T23:58:53Z
-  - id: poolslot-tsx
-    resource: ../../src/islands/palette/views/PoolSlot.tsx
-    title: src/islands/palette/views/PoolSlot.tsx
-    digest: sha256:4db3fccf4d5fef14
-    last_modified: 2026-11-23T21:07:43Z
-  - id: sideview-tsx
-    resource: ../../src/islands/palette/views/SideView.tsx
-    title: src/islands/palette/views/SideView.tsx
-    digest: sha256:3f6ac881e374bec9
-    last_modified: 2026-11-23T21:07:43Z
-  - id: stagebar-tsx
-    resource: ../../src/islands/palette/views/StageBar.tsx
-    title: src/islands/palette/views/StageBar.tsx
-    digest: sha256:8fb3588aeca54223
-    last_modified: 2026-11-23T21:07:43Z
   - id: toast-tsx
     resource: ../../src/islands/palette/views/Toast.tsx
     title: src/islands/palette/views/Toast.tsx
-    digest: sha256:86cdcc6fd7c86414
-    last_modified: 2026-11-23T21:07:43Z
-  - id: flags-ts
-    resource: ../../src/islands/palette/views/kit/flags.ts
-    title: src/islands/palette/views/kit/flags.ts
-    digest: sha256:11c68d787431cee5
-    last_modified: 2026-11-25T02:05:24Z
+    digest: sha256:ac29d91d13d63974
+    last_modified: 2026-11-26T21:35:42Z
   - id: names-ts
     resource: ../../src/islands/palette/views/kit/names.ts
     title: src/islands/palette/views/kit/names.ts
-    digest: sha256:ace99fa6a4571d8b
-    last_modified: 2026-11-25T11:27:38Z
-  - id: later-ts
-    resource: ../../src/islands/palette/views/later.ts
-    title: src/islands/palette/views/later.ts
-    digest: sha256:fb713ad123fb3bbc
-    last_modified: 2026-11-23T21:07:43Z
-  - id: layers-ts
-    resource: ../../src/islands/palette/views/layers.ts
-    title: src/islands/palette/views/layers.ts
-    digest: sha256:cdfda5e04372b771
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:7b80d7c4cb9947ce
+    last_modified: 2026-11-26T21:35:42Z
   - id: lazy-tsx
     resource: ../../src/islands/palette/views/lazy.tsx
     title: src/islands/palette/views/lazy.tsx
-    digest: sha256:344fe88870182c63
-    last_modified: 2026-11-25T02:05:24Z
-  - id: pool-tsx
-    resource: ../../src/islands/palette/views/pool/pool.tsx
-    title: src/islands/palette/views/pool/pool.tsx
-    digest: sha256:b36c528b19920022
-    last_modified: 2026-11-23T21:07:43Z
-  - id: side-ts
-    resource: ../../src/islands/palette/views/side.ts
-    title: src/islands/palette/views/side.ts
-    digest: sha256:1de8040e9b608b78
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:640a257abc85192c
+    last_modified: 2026-11-26T21:35:42Z
   - id: lookup-ts
     resource: ../../src/lib/climate/lookup.ts
     title: src/lib/climate/lookup.ts
@@ -259,8 +194,8 @@ sources:
   - id: canopi-file-ts
     resource: ../../src/lib/palette/canopi-file.ts
     title: src/lib/palette/canopi-file.ts
-    digest: sha256:96c2533671b8b111
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:85b1321f06c8b5b5
+    last_modified: 2026-11-26T20:27:44Z
   - id: conflicts-ts
     resource: ../../src/lib/palette/conflicts.ts
     title: src/lib/palette/conflicts.ts
@@ -279,8 +214,8 @@ sources:
   - id: index-ts
     resource: ../../src/lib/palette/index.ts
     title: src/lib/palette/index.ts
-    digest: sha256:0d25a6b89828a55e
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:0260187c34a6c707
+    last_modified: 2026-11-26T21:35:42Z
   - id: jobs-ts
     resource: ../../src/lib/palette/jobs.ts
     title: src/lib/palette/jobs.ts
@@ -319,8 +254,8 @@ sources:
   - id: site-ts
     resource: ../../src/lib/palette/site.ts
     title: src/lib/palette/site.ts
-    digest: sha256:323fb9b1c48bc193
-    last_modified: 2026-11-23T21:07:43Z
+    digest: sha256:655857df7a4fe0db
+    last_modified: 2026-11-26T20:27:44Z
   - id: source-ts
     resource: ../../src/lib/palette/source.ts
     title: src/lib/palette/source.ts
@@ -329,18 +264,18 @@ sources:
   - id: state-ts
     resource: ../../src/lib/palette/state.ts
     title: src/lib/palette/state.ts
-    digest: sha256:2e0eca30c5b18733
-    last_modified: 2026-11-25T11:39:24Z
+    digest: sha256:06a83ad33407a2ff
+    last_modified: 2026-11-26T20:27:44Z
   - id: suggest-ts
     resource: ../../src/lib/palette/suggest.ts
     title: src/lib/palette/suggest.ts
-    digest: sha256:15f1a3ec8774ad24
-    last_modified: 2026-11-23T21:07:43Z
+    digest: sha256:60deb9da86ed52be
+    last_modified: 2026-11-25T23:58:13Z
   - id: types-ts
     resource: ../../src/lib/palette/types.ts
     title: src/lib/palette/types.ts
-    digest: sha256:442b3a87d9b94d8f
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:a577518860c292d6
+    last_modified: 2026-11-26T22:28:02Z
   - id: zones-ts
     resource: ../../src/lib/palette/zones.ts
     title: src/lib/palette/zones.ts
@@ -354,28 +289,18 @@ sources:
   - id: tokens-css
     resource: ../../src/styles/tokens.css
     title: src/styles/tokens.css
-    digest: sha256:f456eb36dd7851bb
-    last_modified: 2026-11-23T17:15:38Z
-  - id: swap-tsx
-    resource: ../../src/islands/palette/views/Swap.tsx
-    title: src/islands/palette/views/Swap.tsx
-    digest: sha256:ed02a27cceea1426
-    last_modified: 2026-11-23T21:07:43Z
-  - id: nextstep-tsx
-    resource: ../../src/islands/palette/views/palette/NextStep.tsx
-    title: src/islands/palette/views/palette/NextStep.tsx
-    digest: sha256:7c310360252cce4b
-    last_modified: 2026-11-23T21:07:43Z
+    digest: sha256:5904dfe7a22498b0
+    last_modified: 2026-11-25T18:47:20Z
   - id: palette-tsx
     resource: ../../src/islands/palette/views/palette/Palette.tsx
     title: src/islands/palette/views/palette/Palette.tsx
-    digest: sha256:2d7ef4aa4d340fcb
-    last_modified: 2026-11-25T02:23:53Z
+    digest: sha256:614d25536a30b13f
+    last_modified: 2026-11-26T18:57:08Z
   - id: save-ts
     resource: ../../src/islands/palette/state/save.ts
     title: src/islands/palette/state/save.ts
-    digest: sha256:c8b55124c1b5eb75
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:db5b010cd7930ee0
+    last_modified: 2026-11-26T08:32:52Z
 ---
 
 **State (2026-11-19):** PP-B and PP-C are built and live (master 398558aa); the module concepts ([page](/modules/consortium-page.md), [palette page](/modules/consortium-palette-page.md), [state](/modules/consortium-state.md), [core](/modules/consortium-core.md)) describe the code as it is. The owner's island architecture of 2026-11-19 ([user decisions](/decisions/consortium-user-decisions.md) "Owner decisions, 2026-11-19") changes this target in the coming commit 0 and one-pool stream: two stored records with one owner each (link as an overlay until "Use it"), the store split by domain, thin views over view models, one pool (a climate list is a label, never a scope; the guest path deleted) and no browser country guess. Until those land, the sections on storage, the store and guests describe the current code.

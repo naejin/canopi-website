@@ -5,15 +5,16 @@ description: Vanilla browser modules for the site's pages (chrome, climate, hero
 resource: ../../src/scripts
 tags: [module, frontend]
 status: stable
-generated: { by: antigravity/gemini-3-pro, at: 2026-11-23T21:06:36Z }
+generated: { by: antigravity/deepcoder, at: 2026-12-03T12:53:19Z }
 verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-11T10:05:33Z }
+  - { by: antigravity/deepcoder, at: 2026-12-03T12:53:15Z }
 sources:
   - id: scripts
     resource: ../../src/scripts
     title: src/scripts/
-    digest: sha256:35549cdec25c922e
-    last_modified: 2026-11-11T09:00:47Z
+    digest: sha256:658363b17eb08814
+    last_modified: 2026-11-25T19:21:25Z
 ---
 
 # Responsibility

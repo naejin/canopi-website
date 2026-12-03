@@ -4,17 +4,18 @@ title: Build and test
 description: How to install, build, test, and verify the marketing site before pushing to master.
 tags: [runbook, build, test]
 status: stable
-generated: { by: antigravity/gemini-4-neon, at: 2026-11-25T11:09:59Z }
+generated: { by: antigravity/deepcoder, at: 2026-12-03T12:53:20Z }
 verified:
   - { by: claude/opus-5.5, at: 2026-11-06T00:33:36Z }
   - { by: claude-code/claude-opus-5-5, at: 2026-11-18T04:53:14Z }
   - { by: antigravity/gemini, at: 2026-11-23T13:34:45Z }
+  - { by: antigravity/deepcoder, at: 2026-12-03T12:53:08Z }
 sources:
   - id: package-json
     resource: ../../package.json
     title: package.json
-    digest: sha256:aaa701d6aea28428
-    last_modified: 2026-11-25T11:09:08Z
+    digest: sha256:8b05da751edfdf0c
+    last_modified: 2026-11-26T21:35:42Z
   - id: readme
     resource: ../../README.md
     title: README.md
@@ -23,8 +24,8 @@ sources:
   - id: check-built-site
     resource: ../../scripts/check-built-site.mjs
     title: scripts/check-built-site.mjs
-    digest: sha256:26ec9eb01fbd7a27
-    last_modified: 2026-11-25T11:09:08Z
+    digest: sha256:81df0add3e5a1aa4
+    last_modified: 2026-12-03T11:38:39Z
   - id: tsconfig-json
     resource: ../../tsconfig.json
     title: tsconfig.json
@@ -68,8 +69,8 @@ sources:
   - id: climate-vectors-test-mjs
     resource: ../../scripts/climate-vectors.test.mjs
     title: scripts/climate-vectors.test.mjs
-    digest: sha256:36da1c81c30ca6b4
-    last_modified: 2026-11-24T18:04:54Z
+    digest: sha256:acd2937003b5564f
+    last_modified: 2026-11-26T21:35:42Z
   - id: version-json-ts
     resource: ../../src/pages/version.json.ts
     title: src/pages/version.json.ts
@@ -94,22 +95,22 @@ sources:
     resource: ../../scripts/browser/timing.json
     title: scripts/browser/timing.json
     digest: sha256:74244c42c704d685
-    last_modified: 2026-11-25T11:09:08Z
+    last_modified: 2026-11-25T11:27:38Z
   - id: consortium-timing-mjs
     resource: ../../scripts/browser/palette-timing.mjs
     title: scripts/browser/palette-timing.mjs
     digest: sha256:52fa4275f4ecd4aa
-    last_modified: 2026-11-25T11:09:08Z
+    last_modified: 2026-11-25T11:27:38Z
   - id: dependency-cruiser-cjs
     resource: ../../.dependency-cruiser.cjs
     title: .dependency-cruiser.cjs
-    digest: sha256:91ca040088fb4842
-    last_modified: 2026-11-25T11:09:08Z
+    digest: sha256:c22450049dd6a36e
+    last_modified: 2026-11-25T23:58:13Z
   - id: shards-json
     resource: ../../scripts/browser/shards.json
     title: scripts/browser/shards.json
     digest: sha256:31db1c4d104ea305
-    last_modified: 2026-11-25T11:09:08Z
+    last_modified: 2026-11-25T11:27:38Z
 enforced_by:
   - scripts/package.test.mjs
   - sgconfig.yml

@@ -4,7 +4,7 @@ title: Plant palette slices
 description: "Pushes PP-B to PP-G of the Plant palette redesign: common rules, the 39 F1a markers re-owned and the parking rule, the tests each push breaks, and per push the outcome, boards, commit 0, streams with owned files and tests first, probes, budgets, risks and deletions."
 tags: [consortium]
 status: draft
-generated: { by: antigravity/gemini-4-neon, at: 2026-11-25T11:40:03Z }
+generated: { by: antigravity/deepcoder, at: 2026-12-03T12:52:37Z }
 verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-19T13:01:19Z }
   - { by: antigravity/gemini, at: 2026-11-23T18:53:14Z }
@@ -38,8 +38,8 @@ sources:
   - id: dependency-cruiser-cjs
     resource: ../../.dependency-cruiser.cjs
     title: .dependency-cruiser.cjs
-    digest: sha256:91ca040088fb4842
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:c22450049dd6a36e
+    last_modified: 2026-11-25T23:58:13Z
   - id: zero-markers
     resource: ../../.githooks/zero-markers
     title: .githooks/zero-markers
@@ -53,8 +53,8 @@ sources:
   - id: package-json
     resource: ../../package.json
     title: package.json
-    digest: sha256:aaa701d6aea28428
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:8b05da751edfdf0c
+    last_modified: 2026-11-26T21:35:42Z
   - id: browser-tests-test-mjs
     resource: ../../scripts/browser-tests.test.mjs
     title: scripts/browser-tests.test.mjs
@@ -68,33 +68,28 @@ sources:
   - id: built-modules-mjs
     resource: ../../scripts/built-modules.mjs
     title: scripts/built-modules.mjs
-    digest: sha256:2fe92fff56d143ac
-    last_modified: 2026-11-25T02:05:24Z
+    digest: sha256:e5aca459b2295b60
+    last_modified: 2026-11-26T21:35:42Z
   - id: built-modules-test-mjs
     resource: ../../scripts/built-modules.test.mjs
     title: scripts/built-modules.test.mjs
-    digest: sha256:fc4cd3e20ef7ce9d
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:1be5b9c21d463857
+    last_modified: 2026-11-26T21:35:42Z
   - id: check-built-site-mjs
     resource: ../../scripts/check-built-site.mjs
     title: scripts/check-built-site.mjs
-    digest: sha256:26ec9eb01fbd7a27
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:81df0add3e5a1aa4
+    last_modified: 2026-12-03T11:38:39Z
   - id: consortium-canopi-file-test-mjs
     resource: ../../scripts/palette-canopi-file.test.mjs
     title: scripts/palette-canopi-file.test.mjs
-    digest: sha256:bcdcab2cd288bb15
-    last_modified: 2026-11-25T11:27:38Z
-  - id: consortium-p5-seams-test-mjs
-    resource: ../../scripts/palette-p5-seams.test.mjs
-    title: scripts/palette-p5-seams.test.mjs
-    digest: sha256:c63e1f82e71f2354
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:a9b67cdb946d452e
+    last_modified: 2026-11-26T20:27:44Z
   - id: plan-owners-test-mjs
     resource: ../../scripts/plan-owners.test.mjs
     title: scripts/plan-owners.test.mjs
-    digest: sha256:2d77716f5ab3df83
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:75721bed46f499d0
+    last_modified: 2026-11-26T21:35:42Z
   - id: e6-owners-json
     resource: ../../scripts/plan/e6-owners.json
     title: scripts/plan/e6-owners.json
@@ -113,18 +108,18 @@ sources:
   - id: axe-json
     resource: ../../scripts/quality/baselines/axe.json
     title: scripts/quality/baselines/axe.json
-    digest: sha256:7635d798061b43a6
-    last_modified: 2026-11-16T23:20:48Z
+    digest: sha256:7262cafbcc481c1a
+    last_modified: 2026-12-03T12:09:04Z
   - id: datasourcespage-astro
     resource: ../../src/components/DataSourcesPage.astro
     title: src/components/DataSourcesPage.astro
-    digest: sha256:faeee5017da6b50f
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:b66c56571c531244
+    last_modified: 2026-11-25T18:47:20Z
   - id: privacypage-astro
     resource: ../../src/components/PrivacyPage.astro
     title: src/components/PrivacyPage.astro
-    digest: sha256:1a2cf7d7db89b2b7
-    last_modified: 2026-11-23T21:07:43Z
+    digest: sha256:9332b762997ea24c
+    last_modified: 2026-11-26T07:19:35Z
   - id: climate-release-json
     resource: ../../src/data/climate-release.json
     title: src/data/climate-release.json
@@ -133,8 +128,8 @@ sources:
   - id: app-tsx
     resource: ../../src/islands/palette/App.tsx
     title: src/islands/palette/App.tsx
-    digest: sha256:685ec7e12121c7e4
-    last_modified: 2026-11-23T21:07:43Z
+    digest: sha256:9c27ab0e23b77533
+    last_modified: 2026-11-26T21:35:42Z
   - id: load-ts
     resource: ../../src/islands/palette/data/load.ts
     title: src/islands/palette/data/load.ts
@@ -143,28 +138,23 @@ sources:
   - id: search-ts
     resource: ../../src/islands/palette/data/search.ts
     title: src/islands/palette/data/search.ts
-    digest: sha256:286bf7b5a040d571
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:d3112cd1caaf286b
+    last_modified: 2026-11-26T21:35:42Z
   - id: sqlite-source-ts
     resource: ../../src/islands/palette/data/sqlite-source.ts
     title: src/islands/palette/data/sqlite-source.ts
-    digest: sha256:a58999987775c520
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:7652e7b2b17cc95d
+    last_modified: 2026-12-03T11:38:39Z
   - id: focus-ts
     resource: ../../src/islands/palette/focus.ts
     title: src/islands/palette/focus.ts
-    digest: sha256:b817636ccebcdd3e
-    last_modified: 2026-11-25T02:05:24Z
+    digest: sha256:5f6f4d275ebc7849
+    last_modified: 2026-11-26T21:35:42Z
   - id: main-ts
     resource: ../../src/islands/palette/main.ts
     title: src/islands/palette/main.ts
-    digest: sha256:9847778fd30d00b1
-    last_modified: 2026-11-25T11:27:38Z
-  - id: site-fit-ts
-    resource: ../../src/islands/palette/rules/site-fit.ts
-    title: src/islands/palette/rules/site-fit.ts
-    digest: sha256:cc3b45174c87f0b4
-    last_modified: 2026-11-23T21:07:43Z
+    digest: sha256:a0446db727e61f46
+    last_modified: 2026-12-03T11:38:39Z
   - id: suggest-block-ts
     resource: ../../src/islands/palette/rules/suggest-block.ts
     title: src/islands/palette/rules/suggest-block.ts
@@ -173,48 +163,13 @@ sources:
   - id: location-ts
     resource: ../../src/islands/palette/state/location.ts
     title: src/islands/palette/state/location.ts
-    digest: sha256:86dd45160353ac46
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:9c90d0469f9bf6fa
+    last_modified: 2026-11-26T21:35:42Z
   - id: store-ts
     resource: ../../src/islands/palette/store.ts
     title: src/islands/palette/store.ts
-    digest: sha256:2db1720b440cca21
-    last_modified: 2026-11-25T11:27:38Z
-  - id: correction-tsx
-    resource: ../../src/islands/palette/views/Correction.tsx
-    title: src/islands/palette/views/Correction.tsx
-    digest: sha256:6ce20d305fc65484
-    last_modified: 2026-11-25T11:27:38Z
-  - id: futureslot-tsx
-    resource: ../../src/islands/palette/views/FutureSlot.tsx
-    title: src/islands/palette/views/FutureSlot.tsx
-    digest: sha256:6f3324fce10a0c9b
-    last_modified: 2026-11-23T21:07:43Z
-  - id: sheets-tsx
-    resource: ../../src/islands/palette/views/Sheets.tsx
-    title: src/islands/palette/views/Sheets.tsx
-    digest: sha256:ef008491be8016f4
-    last_modified: 2026-11-25T02:05:24Z
-  - id: flags-ts
-    resource: ../../src/islands/palette/views/kit/flags.ts
-    title: src/islands/palette/views/kit/flags.ts
-    digest: sha256:11c68d787431cee5
-    last_modified: 2026-11-25T02:05:24Z
-  - id: sheet-tsx
-    resource: ../../src/islands/palette/views/kit/sheet.tsx
-    title: src/islands/palette/views/kit/sheet.tsx
-    digest: sha256:79cc5bbaf0b55518
-    last_modified: 2026-11-23T21:07:43Z
-  - id: later-ts
-    resource: ../../src/islands/palette/views/later.ts
-    title: src/islands/palette/views/later.ts
-    digest: sha256:fb713ad123fb3bbc
-    last_modified: 2026-11-23T21:07:43Z
-  - id: layers-ts
-    resource: ../../src/islands/palette/views/layers.ts
-    title: src/islands/palette/views/layers.ts
-    digest: sha256:cdfda5e04372b771
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:0bb7b8ef1fb9ed6e
+    last_modified: 2026-11-26T21:35:42Z
   - id: index-ts
     resource: ../../src/lib/climate/index.ts
     title: src/lib/climate/index.ts
@@ -223,8 +178,8 @@ sources:
   - id: model-js
     resource: ../../src/lib/climate/model.js
     title: src/lib/climate/model.js
-    digest: sha256:a35b63c1697d865d
-    last_modified: 2026-11-24T18:04:54Z
+    digest: sha256:a74e6e46152d0a81
+    last_modified: 2026-11-26T21:35:42Z
   - id: soil-ts
     resource: ../../src/lib/climate/soil.ts
     title: src/lib/climate/soil.ts
@@ -233,8 +188,8 @@ sources:
   - id: canopi-file-ts
     resource: ../../src/lib/palette/canopi-file.ts
     title: src/lib/palette/canopi-file.ts
-    digest: sha256:96c2533671b8b111
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:85b1321f06c8b5b5
+    last_modified: 2026-11-26T20:27:44Z
   - id: conflicts-ts
     resource: ../../src/lib/palette/conflicts.ts
     title: src/lib/palette/conflicts.ts
@@ -243,8 +198,8 @@ sources:
   - id: index-ts-2
     resource: ../../src/lib/palette/index.ts
     title: src/lib/palette/index.ts
-    digest: sha256:0d25a6b89828a55e
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:0260187c34a6c707
+    last_modified: 2026-11-26T21:35:42Z
   - id: jobs-ts
     resource: ../../src/lib/palette/jobs.ts
     title: src/lib/palette/jobs.ts
@@ -263,8 +218,8 @@ sources:
   - id: site-ts
     resource: ../../src/lib/palette/site.ts
     title: src/lib/palette/site.ts
-    digest: sha256:323fb9b1c48bc193
-    last_modified: 2026-11-23T21:07:43Z
+    digest: sha256:655857df7a4fe0db
+    last_modified: 2026-11-26T20:27:44Z
   - id: source-ts
     resource: ../../src/lib/palette/source.ts
     title: src/lib/palette/source.ts
@@ -273,8 +228,8 @@ sources:
   - id: suggest-ts
     resource: ../../src/lib/palette/suggest.ts
     title: src/lib/palette/suggest.ts
-    digest: sha256:15f1a3ec8774ad24
-    last_modified: 2026-11-23T21:07:43Z
+    digest: sha256:60deb9da86ed52be
+    last_modified: 2026-11-25T23:58:13Z
   - id: parked-markers-json
     resource: ../../scripts/plan/parked-markers.json
     title: scripts/plan/parked-markers.json

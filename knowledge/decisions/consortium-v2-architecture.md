@@ -3,15 +3,16 @@ type: Architecture Decision
 title: Consortium v2 architecture
 description: "How consortium v2 is built: a storage-independent TypeScript core, Preact islands, a gzipped SQLite export read with SQLite-WASM, per-climate placements, and climate matching on one shared grid from canopi-climate."
 tags: [consortium, architecture]
-generated: { by: antigravity/gemini-3-pro, at: 2026-11-23T21:06:26Z }
+generated: { by: antigravity/deepcoder, at: 2026-12-03T12:53:17Z }
 verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-13T03:47:09Z }
+  - { by: antigravity/deepcoder, at: 2026-12-03T12:53:16Z }
 sources:
   - id: climates-ts
     resource: ../../src/data/climates.ts
     title: src/data/climates.ts
-    digest: sha256:c22dc51d073203d2
-    last_modified: 2026-11-23T20:58:01Z
+    digest: sha256:5d9d2c7d3e6a7d53
+    last_modified: 2026-11-25T11:27:38Z
   - id: decisions-consortium-user-decisions
     resource: /decisions/consortium-user-decisions.md
   - id: wrangler-jsonc

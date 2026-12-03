@@ -3,7 +3,7 @@ type: Architecture Decision
 title: Consortium per-chunk caps and first-view ratchet (ADR-2)
 description: The consortium page caps each built chunk by role and the first run, keeps no total cap, and ratchets time to first view from nightly runner medians.
 tags: [consortium, performance]
-generated: { by: antigravity/gemini-4-neon, at: 2026-11-25T11:39:49Z }
+generated: { by: antigravity/deepcoder, at: 2026-12-03T12:52:34Z }
 verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-18T04:53:14Z }
   - { by: antigravity/gemini, at: 2026-11-23T12:36:25Z }
@@ -12,28 +12,23 @@ sources:
   - id: built-modules-mjs
     resource: ../../scripts/built-modules.mjs
     title: scripts/built-modules.mjs
-    digest: sha256:2fe92fff56d143ac
-    last_modified: 2026-11-25T02:05:24Z
+    digest: sha256:e5aca459b2295b60
+    last_modified: 2026-11-26T21:35:42Z
   - id: check-built-site-mjs
     resource: ../../scripts/check-built-site.mjs
     title: scripts/check-built-site.mjs
-    digest: sha256:26ec9eb01fbd7a27
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:81df0add3e5a1aa4
+    last_modified: 2026-12-03T11:38:39Z
   - id: consortium-timing-mjs
     resource: ../../scripts/browser/palette-timing.mjs
     title: scripts/browser/palette-timing.mjs
     digest: sha256:52fa4275f4ecd4aa
     last_modified: 2026-11-25T11:27:38Z
-  - id: sheet-tsx
-    resource: ../../src/islands/palette/views/kit/sheet.tsx
-    title: src/islands/palette/views/kit/sheet.tsx
-    digest: sha256:79cc5bbaf0b55518
-    last_modified: 2026-11-23T21:07:43Z
   - id: astro-config-mjs
     resource: ../../astro.config.mjs
     title: astro.config.mjs
-    digest: sha256:85453d34141dd7db
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:3d6f36ed83f14a26
+    last_modified: 2026-11-26T21:35:42Z
   - id: timing-json
     resource: ../../scripts/browser/timing.json
     title: scripts/browser/timing.json
@@ -47,8 +42,8 @@ sources:
   - id: app-tsx
     resource: ../../src/islands/palette/App.tsx
     title: src/islands/palette/App.tsx
-    digest: sha256:685ec7e12121c7e4
-    last_modified: 2026-11-23T21:07:43Z
+    digest: sha256:9c27ab0e23b77533
+    last_modified: 2026-11-26T21:35:42Z
 enforced_by: [scripts/check-built-site.mjs, scripts/built-modules.test.mjs]
 ---
 

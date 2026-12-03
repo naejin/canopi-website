@@ -4,12 +4,13 @@ title: Field Guides
 description: "The English and French Field Guides: MDX content, the shared guide layout, components and build-time diagrams, and their data."
 resource: ../../src/components/guides
 tags: [module, guides]
-generated: { by: antigravity/gemini-4-neon, at: 2026-11-25T11:39:59Z }
+generated: { by: antigravity/deepcoder, at: 2026-12-03T12:53:18Z }
 verified:
   - { by: claude/opus-5.5, at: 2026-11-06T00:33:34Z }
   - { by: claude-code/claude-opus-5-5, at: 2026-11-18T04:53:12Z }
   - { by: antigravity/gemini, at: 2026-11-23T17:14:41Z }
   - { by: antigravity/gemini-3-pro, at: 2026-11-23T22:36:03Z }
+  - { by: antigravity/deepcoder, at: 2026-12-03T12:53:09Z }
 sources:
   - id: guides
     resource: ../../src/content/guides
@@ -19,13 +20,13 @@ sources:
   - id: guides-2
     resource: ../../src/components/guides
     title: src/components/guides/
-    digest: sha256:b144048944d9150c
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:4f99027cf5ed8a67
+    last_modified: 2026-11-25T18:47:20Z
   - id: guides-css
     resource: ../../src/styles/guides.css
     title: src/styles/guides.css
-    digest: sha256:9eedb10c80527e89
-    last_modified: 2026-10-27T09:09:35Z
+    digest: sha256:08712faba296049b
+    last_modified: 2026-11-25T18:47:20Z
   - id: guides-ts
     resource: ../../src/lib/guides.ts
     title: src/lib/guides.ts
@@ -59,8 +60,8 @@ sources:
   - id: tokens-css
     resource: ../../src/styles/tokens.css
     title: src/styles/tokens.css
-    digest: sha256:f456eb36dd7851bb
-    last_modified: 2026-11-23T17:15:38Z
+    digest: sha256:5904dfe7a22498b0
+    last_modified: 2026-11-25T18:47:20Z
   - id: tryconsortium-astro
     resource: ../../src/components/guides/TryPalette.astro
     title: src/components/guides/TryPalette.astro
@@ -79,8 +80,8 @@ sources:
   - id: check-built-site-mjs
     resource: ../../scripts/check-built-site.mjs
     title: scripts/check-built-site.mjs
-    digest: sha256:26ec9eb01fbd7a27
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:81df0add3e5a1aa4
+    last_modified: 2026-12-03T11:38:39Z
 ---
 
 # Responsibility

@@ -5,7 +5,7 @@ description: Framework-free logic shared by the Worker endpoints, the page scrip
 resource: ../../src/lib
 tags: [module]
 status: stable
-generated: { by: antigravity/gemini-4-neon, at: 2026-11-25T11:40:02Z }
+generated: { by: antigravity/deepcoder, at: 2026-12-03T12:52:37Z }
 verified:
   - { by: claude/opus-5.5, at: 2026-11-06T00:33:36Z }
   - { by: claude-code/claude-opus-5-5, at: 2026-11-19T12:21:18Z }
@@ -14,8 +14,8 @@ sources:
   - id: lib
     resource: ../../src/lib
     title: src/lib/
-    digest: sha256:0089c771d9e397cb
-    last_modified: 2026-11-25T11:39:24Z
+    digest: sha256:af15a1043bbf16a9
+    last_modified: 2026-11-26T22:28:02Z
   - id: contact-api
     resource: ../../src/pages/api/contact.ts
     title: src/pages/api/contact.ts
@@ -26,11 +26,6 @@ sources:
     title: src/lib/location/registry.ts
     digest: sha256:74e29a7ac1a27d34
     last_modified: 2026-11-18T17:37:33Z
-  - id: maplibre-ts
-    resource: ../../src/lib/location/maplibre.ts
-    title: src/lib/location/maplibre.ts
-    digest: sha256:5d74cb8f32ef1e1a
-    last_modified: 2026-11-11T18:00:01Z
   - id: place-search-ts
     resource: ../../src/lib/location/place-search.ts
     title: src/lib/location/place-search.ts
@@ -39,8 +34,8 @@ sources:
   - id: index-ts
     resource: ../../src/lib/palette/index.ts
     title: src/lib/palette/index.ts
-    digest: sha256:0d25a6b89828a55e
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:0260187c34a6c707
+    last_modified: 2026-11-26T21:35:42Z
   - id: site-change-ts
     resource: ../../src/lib/palette/site-change.ts
     title: src/lib/palette/site-change.ts
@@ -49,8 +44,8 @@ sources:
   - id: site-inputs-ts
     resource: ../../src/lib/palette/site-inputs.ts
     title: src/lib/palette/site-inputs.ts
-    digest: sha256:579c7c0952cb3f5c
-    last_modified: 2026-11-23T21:07:43Z
+    digest: sha256:f0a6da530fcf8f34
+    last_modified: 2026-11-26T20:27:44Z
 ---
 
 # Responsibility

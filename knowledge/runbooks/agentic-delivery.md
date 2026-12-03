@@ -4,15 +4,16 @@ title: Agentic delivery adapter
 description: Commands, worktree rules, and handoff gates for running Coral + Antigravity multi-agent work on canopi-website.
 tags: [process, coral]
 status: stable
-generated: { by: antigravity/gemini-3-pro, at: 2026-11-23T21:06:39Z }
+generated: { by: antigravity/deepcoder, at: 2026-12-03T12:53:20Z }
 verified:
   - { by: antigravity/gemini, at: 2026-11-23T14:27:46Z }
+  - { by: antigravity/deepcoder, at: 2026-12-03T12:53:13Z }
 sources:
   - id: agents-md
     resource: ../../AGENTS.md
     title: AGENTS.md
-    digest: sha256:fe6d888a975358e9
-    last_modified: 2026-11-23T20:58:48Z
+    digest: sha256:a8020645aeaac3c1
+    last_modified: 2026-12-03T11:38:39Z
   - id: githooks-lib
     resource: ../../.githooks/lib.sh
     title: .githooks/lib.sh

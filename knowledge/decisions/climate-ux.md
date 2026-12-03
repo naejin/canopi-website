@@ -3,16 +3,17 @@ type: Architecture Decision
 title: Climate UX
 description: Every page that changes with the climate uses the app's seven zones, one stored choice set from an on-page chip, and one badge, and it reorders and marks content but never hides it.
 tags: [decision, climate, i18n]
-generated: { by: antigravity/gemini-3-pro, at: 2026-11-23T22:36:08Z }
+generated: { by: antigravity/deepcoder, at: 2026-12-03T12:53:17Z }
 verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-17T07:52:36Z }
   - { by: antigravity/gemini-3-pro, at: 2026-11-23T22:35:50Z }
+  - { by: antigravity/deepcoder, at: 2026-12-03T12:53:11Z }
 sources:
   - id: climates-ts
     resource: ../../src/data/climates.ts
     title: src/data/climates.ts
-    digest: sha256:c22dc51d073203d2
-    last_modified: 2026-11-23T21:07:43Z
+    digest: sha256:5d9d2c7d3e6a7d53
+    last_modified: 2026-11-25T11:27:38Z
   - id: climate-js
     resource: ../../src/scripts/climate.js
     title: src/scripts/climate.js
@@ -41,13 +42,13 @@ sources:
   - id: global-css
     resource: ../../src/styles/global.css
     title: src/styles/global.css
-    digest: sha256:47c585d78f6c50ca
-    last_modified: 2026-10-26T23:34:11Z
+    digest: sha256:e943dc966bfa866d
+    last_modified: 2026-11-25T18:47:20Z
   - id: homepage-test-mjs
     resource: ../../scripts/homepage.test.mjs
     title: scripts/homepage.test.mjs
-    digest: sha256:b5a0b6f5170d13bc
-    last_modified: 2026-11-23T21:07:43Z
+    digest: sha256:0e56345cbcdaf5ac
+    last_modified: 2026-11-25T18:47:20Z
   - id: guides-test-mjs
     resource: ../../scripts/guides.test.mjs
     title: scripts/guides.test.mjs

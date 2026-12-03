@@ -4,7 +4,7 @@ title: Consortium core
 description: Consortium v2 core seams (types, PlantSource, load failures, the P5 range rule and nearest-list placements, the future check, the verdict engine and its words; native and soil moved to P5.2), the rules S1 ported, and the format 4 installer for schema 4.7 (no older schema or minor) that writes the gzipped SQLite export, its photos and src/data/palette-index.json.
 resource: ../../src/lib/palette
 tags: [module, consortium]
-generated: { by: antigravity/gemini-3-pro, at: 2026-11-26T21:30:29Z }
+generated: { by: antigravity/deepcoder, at: 2026-12-03T12:52:35Z }
 verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-19T12:21:11Z }
   - { by: antigravity/gemini, at: 2026-11-23T15:46:10Z }
@@ -40,7 +40,7 @@ sources:
     resource: ../../scripts/install-consortium.mjs
     title: scripts/install-consortium.mjs
     digest: sha256:a21ce56e4d36f7cb
-    last_modified: 2026-12-03T10:20:26Z
+    last_modified: 2026-12-03T11:38:39Z
   - id: consortium-schema-mjs
     resource: ../../scripts/palette-schema.mjs
     title: scripts/palette-schema.mjs
@@ -60,7 +60,7 @@ sources:
     resource: ../../src/data/palette-index.json
     title: src/data/palette-index.json
     digest: sha256:664cb53aedd79d6c
-    last_modified: 2026-12-03T10:20:26Z
+    last_modified: 2026-12-03T11:38:39Z
   - id: site-ts
     resource: ../../src/lib/palette/site.ts
     title: src/lib/palette/site.ts
@@ -106,11 +106,6 @@ sources:
     title: src/lib/palette/future.ts
     digest: sha256:788e3562bea607f1
     last_modified: 2026-11-23T21:07:43Z
-  - id: consortium-p5-seams-test-mjs
-    resource: ../../scripts/palette-p5-seams.test.mjs
-    title: scripts/palette-p5-seams.test.mjs
-    digest: sha256:c63e1f82e71f2354
-    last_modified: 2026-11-25T11:27:38Z
   - id: consortium-p5-seams-s5b-test-mjs
     resource: ../../scripts/palette-p5-seams-s5b.test.mjs
     title: scripts/palette-p5-seams-s5b.test.mjs
@@ -180,7 +175,7 @@ sources:
     resource: ../../src/islands/palette/data/sqlite-source.ts
     title: src/islands/palette/data/sqlite-source.ts
     digest: sha256:7652e7b2b17cc95d
-    last_modified: 2026-12-03T10:20:26Z
+    last_modified: 2026-12-03T11:38:39Z
   - id: placed-ts
     resource: ../../src/lib/palette/placed.ts
     title: src/lib/palette/placed.ts
@@ -216,30 +211,15 @@ sources:
     title: src/lib/palette/retry-import.ts
     digest: sha256:ae0ed9a2fe3bc1c3
     last_modified: 2026-11-23T21:07:43Z
-  - id: verdict-ts
-    resource: ../../src/lib/palette/verdict.ts
-    title: src/lib/palette/verdict.ts
-    digest: sha256:659d609a57947882
-    last_modified: 2026-11-23T21:07:43Z
   - id: verdict-line-ts
     resource: ../../src/lib/palette/verdict-line.ts
     title: src/lib/palette/verdict-line.ts
     digest: sha256:f6bfc753a983b589
     last_modified: 2026-11-26T21:35:42Z
-  - id: verdict-load-ts
-    resource: ../../src/lib/palette/verdict-load.ts
-    title: src/lib/palette/verdict-load.ts
-    digest: sha256:ff57adaa6726ccbb
-    last_modified: 2026-11-23T21:07:43Z
   - id: site-change-ts
     resource: ../../src/lib/palette/site-change.ts
     title: src/lib/palette/site-change.ts
     digest: sha256:77188e48536af621
-    last_modified: 2026-11-23T21:07:43Z
-  - id: site-change-line-ts
-    resource: ../../src/lib/palette/site-change-line.ts
-    title: src/lib/palette/site-change-line.ts
-    digest: sha256:af099a0b86672327
     last_modified: 2026-11-23T21:07:43Z
   - id: consortium-said-mjs
     resource: ../../scripts/palette-said.mjs

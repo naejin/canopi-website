@@ -5,13 +5,13 @@ description: Node build helpers, tests, post-build checks, the legacy Web Editio
 resource: ../../scripts
 tags: [module, tooling]
 status: stable
-generated: { by: antigravity/gemini-4-neon, at: 2026-11-25T11:40:00Z }
+generated: { by: antigravity/deepcoder, at: 2026-12-03T12:53:18Z }
 verified:
   - { by: claude/opus-5.5, at: 2026-11-06T00:26:58Z }
   - { by: claude-code/claude-opus-5-5, at: 2026-11-19T18:52:54Z }
   - { by: antigravity/gemini, at: 2026-11-23T14:27:44Z }
   - { by: antigravity/gemini-3-pro, at: 2026-11-23T22:36:04Z }
-  - { by: antigravity/deepcoder, at: 2026-12-03T01:00:11Z }
+  - { by: antigravity/deepcoder, at: 2026-12-03T12:53:12Z }
 sources:
   - id: consortium-boundary-test-mjs
     resource: ../../scripts/palette-boundary.test.mjs
@@ -22,12 +22,12 @@ sources:
     resource: ../../scripts/browser/palette-studio-onboarding.browser.test.mjs
     title: scripts/browser/palette-studio-onboarding.browser.test.mjs
     digest: sha256:423b25c8d58bbcbd
-    last_modified: 2026-12-03T00:56:16Z
+    last_modified: 2026-12-03T01:00:54Z
   - id: scripts
     resource: ../../scripts
     title: scripts/
-    digest: sha256:642b34d9e1a007c8
-    last_modified: 2026-12-03T00:56:42Z
+    digest: sha256:d16c76674af5b4c4
+    last_modified: 2026-12-03T12:52:03Z
   - id: package-json
     resource: ../../package.json
     title: package.json
@@ -76,8 +76,8 @@ sources:
   - id: check-built-site-mjs
     resource: ../../scripts/check-built-site.mjs
     title: scripts/check-built-site.mjs
-    digest: sha256:abed5e69703b0bb3
-    last_modified: 2026-11-26T21:35:42Z
+    digest: sha256:81df0add3e5a1aa4
+    last_modified: 2026-12-03T11:38:39Z
   - id: rules-test-mjs
     resource: ../../scripts/quality/ast-grep/rules.test.mjs
     title: scripts/quality/ast-grep/rules.test.mjs

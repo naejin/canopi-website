@@ -2,27 +2,27 @@
 type: Convention
 title: Palette language-robust layout
 description: "The Plant palette's parts (.ct) lay out in any face and all 11 locales: a one-line step bar, CJK breaking and system faces, long-word hyphenation, checked at 320-1280 px."
-generated: { by: antigravity/gemini-4-neon, at: 2026-11-25T11:39:49Z }
+generated: { by: antigravity/deepcoder, at: 2026-12-03T12:52:34Z }
 verified:
   - { by: antigravity/gemini, at: 2026-11-23T15:45:59Z }
   - { by: antigravity/gemini-3-pro, at: 2026-11-23T22:35:48Z }
   - { by: antigravity/deepcoder, at: 2026-12-03T00:48:49Z }
 sources:
-  - id: field-studio-css
-    resource: ../../src/styles/palette/field-studio.css
-    title: src/styles/palette/field-studio.css
-    digest: sha256:1f58100c121aa18c
-    last_modified: 2026-11-23T21:58:22Z
+  - id: north-star-css
+    resource: ../../src/styles/palette/north-star.css
+    title: src/styles/palette/north-star.css
+    digest: sha256:90a9a2c35c0bb2a6
+    last_modified: 2026-12-03T12:40:16Z
   - id: consortiumpage-astro
     resource: ../../src/components/palette/PalettePage.astro
     title: src/components/palette/PalettePage.astro
-    digest: sha256:2566ac25b99f8aa9
-    last_modified: 2026-11-26T07:19:35Z
+    digest: sha256:d12d50ed84deab90
+    last_modified: 2026-12-03T11:38:39Z
   - id: consortium-seams-layout-browser-test-mjs
     resource: ../../scripts/browser/palette-studio-plan-i18n.browser.test.mjs
     title: scripts/browser/palette-studio-plan-i18n.browser.test.mjs
-    digest: sha256:84ac0cc470e484f0
-    last_modified: 2026-12-03T00:46:47Z
+    digest: sha256:a1ce17ee87f0bcc4
+    last_modified: 2026-12-03T12:45:45Z
 enforced_by: [scripts/browser/palette-studio-plan-i18n.browser.test.mjs]
 ---
 

@@ -4,9 +4,10 @@ title: Consortium tool plan (beta)
 description: Scope, user paths, data path, scoring contract, states and tests for the beta consortium design tool.
 status: deprecated
 superseded_by: /project/consortium-v2-plan.md
-generated: { by: antigravity/gemini-4-neon, at: 2026-11-25T11:09:54Z }
+generated: { by: antigravity/deepcoder, at: 2026-12-03T12:53:19Z }
 verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-19T10:15:36Z }
+  - { by: antigravity/deepcoder, at: 2026-12-03T12:53:15Z }
 sources:
   - id: decisions-consortium-user-decisions
     resource: /decisions/consortium-user-decisions.md
@@ -19,12 +20,12 @@ sources:
     resource: ../../src/data/climates.ts
     title: src/data/climates.ts
     digest: sha256:5d9d2c7d3e6a7d53
-    last_modified: 2026-11-25T11:09:08Z
+    last_modified: 2026-11-25T11:27:38Z
   - id: suggest-ts
     resource: ../../src/lib/palette/suggest.ts
     title: src/lib/palette/suggest.ts
-    digest: sha256:15f1a3ec8774ad24
-    last_modified: 2026-11-23T21:07:43Z
+    digest: sha256:60deb9da86ed52be
+    last_modified: 2026-11-25T23:58:13Z
 ---
 
 > **Deprecated.** Superseded by [Consortium v2 plan](/project/consortium-v2-plan.md). P2 commit 0 (consortium/integration) replaced the v1 tool and its format 3 data path; the v2 plan keeps this one for history

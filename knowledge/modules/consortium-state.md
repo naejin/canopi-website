@@ -3,10 +3,11 @@ type: Module
 title: Consortium state (schema and state/ modules)
 description: "The consortium island's state layer under src/islands/palette/state/: the schema that declares each field once (Undo, save, #v=4 link, watchers), and the modules E6 S2 split out of the old memory.ts (deleted in E6 chunk 5) for storage, restore, arrival, Start's draft, the waiting Suggest, the location lookups and the location step."
 tags: [consortium, state]
-generated: { by: antigravity/gemini, at: 2026-11-26T08:21:35Z }
+generated: { by: antigravity/deepcoder, at: 2026-12-03T12:53:18Z }
 verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-17T07:28:39Z }
   - { by: antigravity/gemini, at: 2026-11-23T18:52:44Z }
+  - { by: antigravity/deepcoder, at: 2026-12-03T12:53:07Z }
 sources:
   - id: schema-ts
     resource: ../../src/islands/palette/state/schema.ts
@@ -16,38 +17,38 @@ sources:
   - id: store-ts
     resource: ../../src/islands/palette/store.ts
     title: src/islands/palette/store.ts
-    digest: sha256:dc0e5c97f4cb15ce
-    last_modified: 2026-11-26T08:18:12Z
+    digest: sha256:0bb7b8ef1fb9ed6e
+    last_modified: 2026-11-26T21:35:42Z
   - id: consortium-memory-test-mjs
     resource: ../../scripts/palette-memory.test.mjs
     title: scripts/palette-memory.test.mjs
-    digest: sha256:35192235b7e64f3a
-    last_modified: 2026-11-26T08:21:12Z
+    digest: sha256:7a8f40ec05964240
+    last_modified: 2026-11-26T08:32:52Z
   - id: persist-ts
     resource: ../../src/islands/palette/state/persist.ts
     title: src/islands/palette/state/persist.ts
     digest: sha256:30680221c11d1eed
-    last_modified: 2026-11-26T08:14:40Z
+    last_modified: 2026-11-26T08:32:52Z
   - id: restore-ts
     resource: ../../src/islands/palette/state/restore.ts
     title: src/islands/palette/state/restore.ts
-    digest: sha256:4848f9e07c787510
-    last_modified: 2026-11-26T08:14:56Z
+    digest: sha256:d97b2ef25115ad95
+    last_modified: 2026-11-26T21:35:42Z
   - id: arrival-ts
     resource: ../../src/islands/palette/state/arrival.ts
     title: src/islands/palette/state/arrival.ts
     digest: sha256:2a69af1ed1de89c0
-    last_modified: 2026-11-26T08:17:03Z
+    last_modified: 2026-11-26T08:32:52Z
   - id: draft-ts
     resource: ../../src/islands/palette/state/draft.ts
     title: src/islands/palette/state/draft.ts
-    digest: sha256:73537e90dc28bfe9
-    last_modified: 2026-11-26T08:17:52Z
+    digest: sha256:2c5170fd83209cea
+    last_modified: 2026-11-26T21:35:42Z
   - id: suggest-wait-ts
     resource: ../../src/islands/palette/state/suggest-wait.ts
     title: src/islands/palette/state/suggest-wait.ts
-    digest: sha256:ad330f5c00ac2504
-    last_modified: 2026-11-23T21:07:43Z
+    digest: sha256:9013e8e5981b9bfd
+    last_modified: 2026-11-26T21:35:42Z
   - id: lookups-ts
     resource: ../../src/islands/palette/state/lookups.ts
     title: src/islands/palette/state/lookups.ts
@@ -56,33 +57,33 @@ sources:
   - id: location-ts
     resource: ../../src/islands/palette/state/location.ts
     title: src/islands/palette/state/location.ts
-    digest: sha256:b83aef806bdf626b
-    last_modified: 2026-11-26T07:19:35Z
+    digest: sha256:9c90d0469f9bf6fa
+    last_modified: 2026-11-26T21:35:42Z
   - id: main-ts
     resource: ../../src/islands/palette/main.ts
     title: src/islands/palette/main.ts
-    digest: sha256:6fa3fd8cd20d742e
-    last_modified: 2026-11-26T02:46:12Z
+    digest: sha256:a0446db727e61f46
+    last_modified: 2026-12-03T11:38:39Z
   - id: consortium-start-test-mjs
     resource: ../../scripts/palette-start.test.mjs
     title: scripts/palette-start.test.mjs
-    digest: sha256:80c893a30ef7f7e3
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:7df52f8354cbfc59
+    last_modified: 2026-11-26T21:35:42Z
   - id: index-ts
     resource: ../../src/lib/palette/index.ts
     title: src/lib/palette/index.ts
-    digest: sha256:c8d1de742ea80d37
-    last_modified: 2026-11-25T23:58:13Z
+    digest: sha256:0260187c34a6c707
+    last_modified: 2026-11-26T21:35:42Z
   - id: save-ts
     resource: ../../src/islands/palette/state/save.ts
     title: src/islands/palette/state/save.ts
     digest: sha256:db5b010cd7930ee0
-    last_modified: 2026-11-26T08:13:22Z
+    last_modified: 2026-11-26T08:32:52Z
   - id: place-tsx
     resource: ../../src/islands/palette/views/place/Place.tsx
     title: src/islands/palette/views/place/Place.tsx
-    digest: sha256:e1f879b0dd99c2ff
-    last_modified: 2026-11-26T08:17:07Z
+    digest: sha256:2e55419aeca189f6
+    last_modified: 2026-11-26T21:35:42Z
 enforced_by: [scripts/palette-memory.test.mjs, scripts/palette-start.test.mjs]
 ---
 

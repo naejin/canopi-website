@@ -3,15 +3,17 @@ type: Architecture Decision
 title: Consortium tool — user decisions
 description: Dated decisions the project owner made about the consortium design tool; they change only when the owner changes them.
 tags: [consortium, decisions]
-generated: { by: antigravity/gemini-2.5-pro, at: 2026-11-25T23:10:07Z }
+generated: { by: antigravity/deepcoder, at: 2026-12-03T12:53:17Z }
+verified:
+  - { by: antigravity/deepcoder, at: 2026-12-03T12:53:13Z }
 sources:
   - id: project-consortium-v2-plan
     resource: /project/consortium-v2-plan.md
   - id: arrival-ts
     resource: ../../src/islands/palette/state/arrival.ts
     title: src/islands/palette/state/arrival.ts
-    digest: sha256:960dbafd1da6abbc
-    last_modified: 2026-11-25T20:38:13Z
+    digest: sha256:2a69af1ed1de89c0
+    last_modified: 2026-11-26T08:32:52Z
   - id: country-zones-ts
     resource: ../../src/lib/palette/country-zones.ts
     title: src/lib/palette/country-zones.ts
@@ -20,8 +22,8 @@ sources:
   - id: store-ts
     resource: ../../src/islands/palette/store.ts
     title: src/islands/palette/store.ts
-    digest: sha256:2db1720b440cca21
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:0bb7b8ef1fb9ed6e
+    last_modified: 2026-11-26T21:35:42Z
 ---
 
 # Consortium tool — user decisions

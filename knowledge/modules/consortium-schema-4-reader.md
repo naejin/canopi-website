@@ -2,7 +2,7 @@
 type: Module
 title: Consortium schema 4 reader and installer
 description: "How the installer and the island read canopi-data schema 4.7 exports and nothing older: additive-tier checks, the required 4.2 to 4.7 additions (plant_aliases accepted, never read), the light span columns, the AI-estimate kinds on jobs and primary names, and the search names file."
-generated: { by: antigravity/gemini-4-neon, at: 2026-11-25T11:39:57Z }
+generated: { by: antigravity/deepcoder, at: 2026-12-03T12:52:36Z }
 verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-19T12:21:16Z }
   - { by: antigravity/gemini, at: 2026-11-23T12:36:36Z }
@@ -15,13 +15,13 @@ sources:
   - id: install-consortium-mjs
     resource: ../../scripts/install-consortium.mjs
     title: scripts/install-consortium.mjs
-    digest: sha256:b6e8c815ec671b44
-    last_modified: 2026-11-25T11:39:24Z
+    digest: sha256:a21ce56e4d36f7cb
+    last_modified: 2026-12-03T11:38:39Z
   - id: sqlite-source-ts
     resource: ../../src/islands/palette/data/sqlite-source.ts
     title: src/islands/palette/data/sqlite-source.ts
-    digest: sha256:a58999987775c520
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:7652e7b2b17cc95d
+    last_modified: 2026-12-03T11:38:39Z
   - id: source-ts
     resource: ../../src/lib/palette/source.ts
     title: src/lib/palette/source.ts
@@ -30,33 +30,23 @@ sources:
   - id: types-ts
     resource: ../../src/lib/palette/types.ts
     title: src/lib/palette/types.ts
-    digest: sha256:442b3a87d9b94d8f
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:a577518860c292d6
+    last_modified: 2026-11-26T22:28:02Z
   - id: make-fixture-mjs
     resource: ../../scripts/fixtures/consortium-v2/make-fixture.mjs
     title: scripts/fixtures/consortium-v2/make-fixture.mjs
     digest: sha256:d3fe80958cfa6d3c
-    last_modified: 2026-11-25T11:39:24Z
+    last_modified: 2026-11-25T11:43:47Z
   - id: state-ts
     resource: ../../src/lib/palette/state.ts
     title: src/lib/palette/state.ts
-    digest: sha256:2e0eca30c5b18733
-    last_modified: 2026-11-25T11:39:24Z
+    digest: sha256:06a83ad33407a2ff
+    last_modified: 2026-11-26T20:27:44Z
   - id: consortium-source-test-mjs
     resource: ../../scripts/palette-source.test.mjs
     title: scripts/palette-source.test.mjs
-    digest: sha256:b7fcd95308207758
-    last_modified: 2026-11-25T11:27:38Z
-  - id: names-ts
-    resource: ../../src/islands/palette/views/find/names.ts
-    title: src/islands/palette/views/find/names.ts
-    digest: sha256:dd99c7e5ca8e8a82
-    last_modified: 2026-11-23T21:07:43Z
-  - id: names-file-ts
-    resource: ../../src/islands/palette/data/names-file.ts
-    title: src/islands/palette/data/names-file.ts
-    digest: sha256:a6d9f0e270c94cbf
-    last_modified: 2026-11-23T21:07:43Z
+    digest: sha256:efda2d1ec478ac84
+    last_modified: 2026-12-03T11:38:39Z
 enforced_by:
   - scripts/install-consortium.test.mjs
   - scripts/palette-source.test.mjs

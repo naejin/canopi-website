@@ -5,27 +5,28 @@ description: The 11-locale translation tables and the t() lookup used by every c
 resource: ../../src/i18n
 tags: [module, i18n]
 status: stable
-generated: { by: antigravity/gemini-4-neon, at: 2026-11-25T11:40:01Z }
+generated: { by: antigravity/deepcoder, at: 2026-12-03T12:53:19Z }
 verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-19T12:29:18Z }
   - { by: antigravity/gemini, at: 2026-11-23T12:42:17Z }
   - { by: antigravity/gemini-3-pro, at: 2026-11-23T22:36:04Z }
+  - { by: antigravity/deepcoder, at: 2026-12-03T12:53:10Z }
 sources:
   - id: i18n
     resource: ../../src/i18n
     title: src/i18n/
-    digest: sha256:e5697c03af6ac387
-    last_modified: 2026-11-25T11:39:35Z
+    digest: sha256:d36925c528ec25ed
+    last_modified: 2026-12-03T12:42:49Z
   - id: homepage-test
     resource: ../../scripts/homepage.test.mjs
     title: scripts/homepage.test.mjs
-    digest: sha256:4cf5de5ee8de56e8
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:0e56345cbcdaf5ac
+    last_modified: 2026-11-25T18:47:20Z
   - id: consortium-keys-test-mjs
     resource: ../../scripts/palette-keys.test.mjs
     title: scripts/palette-keys.test.mjs
-    digest: sha256:cbc3eab53fde286a
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:be775ef102d47860
+    last_modified: 2026-11-26T21:35:42Z
 ---
 
 # Responsibility

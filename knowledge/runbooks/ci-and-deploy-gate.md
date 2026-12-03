@@ -2,9 +2,10 @@
 type: Runbook
 title: CI, hooks and the deploy gate
 description: How the website's tiered hooks, GitHub Actions CI and the deploy branch gate production deploys on Cloudflare Workers Builds, and what to do when something fails.
-generated: { by: antigravity/gemini, at: 2026-11-22T22:36:07Z }
+generated: { by: antigravity/deepcoder, at: 2026-12-03T12:53:20Z }
 verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-19T18:52:56Z }
+  - { by: antigravity/deepcoder, at: 2026-12-03T12:53:10Z }
 sources:
   - id: ci-yml
     resource: ../../.github/workflows/ci.yml
@@ -14,13 +15,13 @@ sources:
   - id: nightly-yml
     resource: ../../.github/workflows/nightly.yml
     title: .github/workflows/nightly.yml
-    digest: sha256:f461e1c971e04d97
-    last_modified: 2026-11-13T03:21:28Z
+    digest: sha256:090b52cf5ef033d3
+    last_modified: 2026-11-25T11:27:38Z
   - id: lib-sh
     resource: ../../.githooks/lib.sh
     title: .githooks/lib.sh
     digest: sha256:f65bdfdd2055c69d
-    last_modified: 2026-11-22T22:35:08Z
+    last_modified: 2026-11-22T22:39:24Z
   - id: pre-commit
     resource: ../../.githooks/pre-commit
     title: .githooks/pre-commit
@@ -30,7 +31,7 @@ sources:
     resource: ../../.githooks/pre-push
     title: .githooks/pre-push
     digest: sha256:3b29819f5fff8205
-    last_modified: 2026-11-22T22:35:16Z
+    last_modified: 2026-11-22T22:39:24Z
   - id: zero-markers
     resource: ../../.githooks/zero-markers
     title: .githooks/zero-markers
@@ -54,13 +55,13 @@ sources:
   - id: serve-mjs
     resource: ../../scripts/browser/serve.mjs
     title: scripts/browser/serve.mjs
-    digest: sha256:2fbd78dfb558f1ec
-    last_modified: 2026-11-12T22:04:52Z
+    digest: sha256:97b1665139099464
+    last_modified: 2026-11-25T11:27:38Z
   - id: harness-mjs
     resource: ../../scripts/browser/harness.mjs
     title: scripts/browser/harness.mjs
-    digest: sha256:f02082c9d31d1f5a
-    last_modified: 2026-11-19T18:24:56Z
+    digest: sha256:b8cbb2e5aa5ee385
+    last_modified: 2026-11-25T11:27:38Z
 enforced_by: [.github/workflows/ci.yml, scripts/ci-deploy.test.mjs]
 ---
 

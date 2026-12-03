@@ -3,9 +3,10 @@ type: Reference
 title: Field Guide components
 description: Every component, prop, allowed value and limit a Field Guide's MDX can use, and what fails the build or the tests.
 tags: [guides, reference]
-generated: { by: antigravity/gemini-4-neon, at: 2026-11-25T11:40:04Z }
+generated: { by: antigravity/deepcoder, at: 2026-12-03T12:53:20Z }
 verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-10-28T09:55:54Z }
+  - { by: antigravity/deepcoder, at: 2026-12-03T12:53:14Z }
 sources:
   - id: index-ts
     resource: ../../src/components/guides/index.ts
@@ -15,8 +16,8 @@ sources:
   - id: guides
     resource: ../../src/components/guides
     title: src/components/guides/
-    digest: sha256:b144048944d9150c
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:4f99027cf5ed8a67
+    last_modified: 2026-11-25T18:47:20Z
   - id: content-config-ts
     resource: ../../src/content.config.ts
     title: src/content.config.ts

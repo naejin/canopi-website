@@ -3,7 +3,7 @@ type: Architecture Decision
 title: Consortium placement origin and factAt (ADR-6)
 description: One placement origin on guest and borrowed plants replaces three fields, and views read four site- and period-dependent facts through factAt in the core's source.ts instead of raw traits.
 tags: [consortium, architecture]
-generated: { by: antigravity/gemini-4-neon, at: 2026-11-25T11:09:35Z }
+generated: { by: antigravity/deepcoder, at: 2026-12-03T12:52:34Z }
 verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-19T10:15:34Z }
   - { by: antigravity/gemini, at: 2026-11-23T12:36:26Z }
@@ -11,8 +11,8 @@ sources:
   - id: types-ts
     resource: ../../src/lib/palette/types.ts
     title: src/lib/palette/types.ts
-    digest: sha256:442b3a87d9b94d8f
-    last_modified: 2026-11-25T11:09:08Z
+    digest: sha256:a577518860c292d6
+    last_modified: 2026-11-26T22:28:02Z
   - id: placement-ts
     resource: ../../src/lib/palette/placement.ts
     title: src/lib/palette/placement.ts
@@ -23,11 +23,6 @@ sources:
     title: src/lib/palette/source.ts
     digest: sha256:9efeeffb336dec8a
     last_modified: 2026-11-23T21:07:43Z
-  - id: details-tsx
-    resource: ../../src/islands/palette/views/details/Details.tsx
-    title: src/islands/palette/views/details/Details.tsx
-    digest: sha256:c47f1dba61f69e0f
-    last_modified: 2026-11-25T11:09:08Z
   - id: placed-ts
     resource: ../../src/lib/palette/placed.ts
     title: src/lib/palette/placed.ts
@@ -36,18 +31,18 @@ sources:
   - id: store-ts
     resource: ../../src/islands/palette/store.ts
     title: src/islands/palette/store.ts
-    digest: sha256:2db1720b440cca21
-    last_modified: 2026-11-25T11:09:08Z
+    digest: sha256:0bb7b8ef1fb9ed6e
+    last_modified: 2026-11-26T21:35:42Z
   - id: taxon-of-test
     resource: ../../scripts/palette-taxon-of.test.mjs
     title: scripts/palette-taxon-of.test.mjs
-    digest: sha256:f0946f5f762740ad
-    last_modified: 2026-11-25T11:07:24Z
+    digest: sha256:1f00e5ca0982cb8e
+    last_modified: 2026-11-26T21:35:42Z
   - id: verdict-line-ts
     resource: ../../src/lib/palette/verdict-line.ts
     title: src/lib/palette/verdict-line.ts
-    digest: sha256:04919c4bfa32e1c8
-    last_modified: 2026-11-25T11:09:08Z
+    digest: sha256:f6bfc753a983b589
+    last_modified: 2026-11-26T21:35:42Z
 ---
 
 ADR-6 of the [Consortium v2 plan](/project/consortium-v2-plan.md) (step E6, written in commit 0, 2026-11-13). Commit 0 added the types only (`src/lib/palette/types.ts`); stream R4 implemented and wired them, merged in chunk 4 (coordinator row "E6 R4 merge choices" in [the decisions](/decisions/consortium-user-decisions.md)). Core: [Consortium core](/modules/consortium-core.md).

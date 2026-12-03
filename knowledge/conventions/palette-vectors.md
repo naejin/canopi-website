@@ -3,10 +3,11 @@ type: Convention
 title: Palette vector files
 description: Every JSON vector file of the Plant palette under scripts/vectors/ uses one envelope, modelled on canopi-data's range-verdict vectors, so the app's Rust code and canopi-data can run the same cases.
 tags: [consortium, tests, vectors]
-generated: { by: antigravity/gemini-4-neon, at: 2026-11-25T11:09:34Z }
+generated: { by: antigravity/deepcoder, at: 2026-12-03T12:53:17Z }
 verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-19T12:21:11Z }
   - { by: antigravity/gemini-3-pro, at: 2026-11-23T22:35:49Z }
+  - { by: antigravity/deepcoder, at: 2026-12-03T12:53:16Z }
 sources:
   - id: architecture-plant-palette-architecture
     resource: /architecture/plant-palette-architecture.md
@@ -25,8 +26,8 @@ sources:
   - id: consortium-link-v5-test-mjs
     resource: ../../scripts/palette-link-v5.test.mjs
     title: scripts/palette-link-v5.test.mjs
-    digest: sha256:9a547d687e28acc4
-    last_modified: 2026-11-25T11:07:24Z
+    digest: sha256:3dbff32069664dff
+    last_modified: 2026-11-26T08:32:52Z
 ---
 
 # Palette vector files

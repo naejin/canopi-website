@@ -3,57 +3,31 @@ type: Module
 title: Plant palette figures panel
 description: The PP-C pf-d panel that shows every site input the Plant palette checks read, what limits plants at a place, and the summary of what an edit changed.
 tags: [consortium, module]
-generated: { by: antigravity/gemini-4-neon, at: 2026-11-25T11:39:54Z }
+status: deprecated
+superseded_by: /modules/palette-north-star.md
+generated: { by: antigravity/deepcoder, at: 2026-12-03T12:52:35Z }
 verified:
   - { by: antigravity/gemini, at: 2026-11-23T15:46:00Z }
   - { by: antigravity/gemini-3-pro, at: 2026-11-23T22:35:59Z }
 sources:
-  - id: figures-tsx
-    resource: ../../src/islands/palette/views/figures/Figures.tsx
-    title: src/islands/palette/views/figures/Figures.tsx
-    digest: sha256:38c8bb6f863e1613
-    last_modified: 2026-11-23T21:07:43Z
-  - id: slots-tsx
-    resource: ../../src/islands/palette/views/figures/slots.tsx
-    title: src/islands/palette/views/figures/slots.tsx
-    digest: sha256:ae4b8bbf3eb488d9
-    last_modified: 2026-11-23T21:07:43Z
   - id: site-change-ts
     resource: ../../src/lib/palette/site-change.ts
     title: src/lib/palette/site-change.ts
     digest: sha256:77188e48536af621
     last_modified: 2026-11-23T21:07:43Z
-  - id: site-change-line-ts
-    resource: ../../src/lib/palette/site-change-line.ts
-    title: src/lib/palette/site-change-line.ts
-    digest: sha256:af099a0b86672327
-    last_modified: 2026-11-23T21:07:43Z
   - id: site-inputs-ts
     resource: ../../src/lib/palette/site-inputs.ts
     title: src/lib/palette/site-inputs.ts
-    digest: sha256:579c7c0952cb3f5c
-    last_modified: 2026-11-23T21:07:43Z
-  - id: sitetuner-tsx
-    resource: ../../src/islands/palette/views/place/SiteTuner.tsx
-    title: src/islands/palette/views/place/SiteTuner.tsx
-    digest: sha256:bb409dc60fee9561
-    last_modified: 2026-11-24T18:31:15Z
-  - id: field-studio-css
-    resource: ../../src/styles/palette/field-studio.css
-    title: src/styles/palette/field-studio.css
-    digest: sha256:1f58100c121aa18c
-    last_modified: 2026-11-23T21:58:22Z
+    digest: sha256:f0a6da530fcf8f34
+    last_modified: 2026-11-26T20:27:44Z
   - id: consortiumpage-astro
     resource: ../../src/components/palette/PalettePage.astro
     title: src/components/palette/PalettePage.astro
-    digest: sha256:8d5b992f4939045d
-    last_modified: 2026-11-25T11:27:38Z
-  - id: consortium-pf-d-test-mjs
-    resource: ../../scripts/palette-pf-d.test.mjs
-    title: scripts/palette-pf-d.test.mjs
-    digest: sha256:26e78ce0fec33c37
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:d12d50ed84deab90
+    last_modified: 2026-12-03T11:38:39Z
 ---
+
+> **Deprecated.** Superseded by [Plant Palette North Star UI](/modules/palette-north-star.md). Replaced by LandPanel and AtlasDrawer in the North Star Plant Palette UI (Wave 7).
 
 # Plant palette figures panel (PP-C pf-d)
 

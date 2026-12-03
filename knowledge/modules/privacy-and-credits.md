@@ -2,7 +2,7 @@
 type: Module
 title: Privacy page and tool credits
 description: The /privacy/ page in 11 locales, its footer link, and the consortium tool's climate, occurrence, map and search credits on /data-sources/.
-generated: { by: antigravity/gemini, at: 2026-11-26T07:09:54Z }
+generated: { by: antigravity/deepcoder, at: 2026-12-03T12:52:37Z }
 verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-19T13:01:18Z }
   - { by: antigravity/gemini, at: 2026-11-23T12:36:40Z }
@@ -11,7 +11,7 @@ sources:
     resource: ../../src/components/PrivacyPage.astro
     title: src/components/PrivacyPage.astro
     digest: sha256:9332b762997ea24c
-    last_modified: 2026-11-26T07:01:35Z
+    last_modified: 2026-11-26T07:19:35Z
   - id: consortium-credits-ts
     resource: ../../src/data/palette-credits.ts
     title: src/data/palette-credits.ts
@@ -30,8 +30,8 @@ sources:
   - id: third-party-notices-md
     resource: ../../THIRD_PARTY_NOTICES.md
     title: THIRD_PARTY_NOTICES.md
-    digest: sha256:40e3be67f9c7c6bf
-    last_modified: 2026-11-24T18:04:54Z
+    digest: sha256:f5a29efd004243d6
+    last_modified: 2026-11-26T21:35:42Z
   - id: wrangler-jsonc
     resource: ../../wrangler.jsonc
     title: wrangler.jsonc
@@ -60,25 +60,20 @@ sources:
   - id: consortium-state-ts
     resource: ../../src/lib/palette/state.ts
     title: src/lib/palette/state.ts
-    digest: sha256:2e0eca30c5b18733
-    last_modified: 2026-11-25T11:43:47Z
-  - id: location-tsx
-    resource: ../../src/islands/palette/views/location/location.tsx
-    title: src/islands/palette/views/location/location.tsx
-    digest: sha256:4a3aaec54728bcfd
-    last_modified: 2026-11-23T21:07:43Z
+    digest: sha256:06a83ad33407a2ff
+    last_modified: 2026-11-26T20:27:44Z
   - id: developers-cloudflare-com-workers-observ
     resource: https://developers.cloudflare.com/workers/observability/logs/workers-logs/
   - id: persist-ts
     resource: ../../src/islands/palette/state/persist.ts
     title: src/islands/palette/state/persist.ts
-    digest: sha256:2a890a1f06c18c50
-    last_modified: 2026-11-26T07:01:15Z
+    digest: sha256:30680221c11d1eed
+    last_modified: 2026-11-26T08:32:52Z
   - id: location-ts
     resource: ../../src/islands/palette/state/location.ts
     title: src/islands/palette/state/location.ts
-    digest: sha256:b83aef806bdf626b
-    last_modified: 2026-11-26T07:04:30Z
+    digest: sha256:9c90d0469f9bf6fa
+    last_modified: 2026-11-26T21:35:42Z
 enforced_by:
   - scripts/palette-p5-seams-s5f.test.mjs
   - scripts/check-built-site.mjs

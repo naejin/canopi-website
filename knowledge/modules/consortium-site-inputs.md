@@ -2,7 +2,7 @@
 type: Module
 title: Consortium site inputs
 description: The core module that owns every site input the Plant palette engine reads, merged from the climate grid and soil map with the grower's edits as shifts, plus the palette goals read beside them.
-generated: { by: antigravity/gemini-3-pro, at: 2026-11-26T21:30:32Z }
+generated: { by: antigravity/deepcoder, at: 2026-12-03T12:52:36Z }
 verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-19T12:21:16Z }
   - { by: antigravity/gemini, at: 2026-11-23T12:36:37Z }
@@ -15,8 +15,8 @@ sources:
   - id: types-ts
     resource: ../../src/lib/palette/types.ts
     title: src/lib/palette/types.ts
-    digest: sha256:c3ef47a89698597d
-    last_modified: 2026-11-25T23:58:13Z
+    digest: sha256:a577518860c292d6
+    last_modified: 2026-11-26T22:28:02Z
   - id: place-ts
     resource: ../../src/lib/palette/place.ts
     title: src/lib/palette/place.ts
@@ -31,27 +31,22 @@ sources:
     resource: ../../src/islands/palette/store.ts
     title: src/islands/palette/store.ts
     digest: sha256:0bb7b8ef1fb9ed6e
-    last_modified: 2026-11-26T21:19:30Z
+    last_modified: 2026-11-26T21:35:42Z
   - id: consortium-scenarios-mjs
     resource: ../../scripts/palette-scenarios.mjs
     title: scripts/palette-scenarios.mjs
-    digest: sha256:fd0184ab9b42dab5
-    last_modified: 2026-11-25T11:09:08Z
+    digest: sha256:2f8a8cc68f1a48cd
+    last_modified: 2026-11-26T22:28:02Z
   - id: consortium-scenarios-json
     resource: ../../scripts/fixtures/consortium-scenarios.json
     title: scripts/fixtures/consortium-scenarios.json
-    digest: sha256:ef3178d1f05f6f0d
-    last_modified: 2026-11-25T11:43:47Z
+    digest: sha256:112e3273b5fe5056
+    last_modified: 2026-11-26T22:28:02Z
   - id: state-ts
     resource: ../../src/lib/palette/state.ts
     title: src/lib/palette/state.ts
     digest: sha256:06a83ad33407a2ff
     last_modified: 2026-11-26T20:27:44Z
-  - id: site-change-line-ts
-    resource: ../../src/lib/palette/site-change-line.ts
-    title: src/lib/palette/site-change-line.ts
-    digest: sha256:af099a0b86672327
-    last_modified: 2026-11-23T21:07:43Z
 enforced_by:
   - scripts/palette-site-inputs.test.mjs
   - scripts/palette-wave7-5.test.mjs

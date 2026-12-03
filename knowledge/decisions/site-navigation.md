@@ -3,18 +3,19 @@ type: Architecture Decision
 title: Site navigation
 description: The header carries Guides, Books, Consortium, Donate, language and theme, a phone Menu below 640px holds every link, the guides and bibliography form one Learn section with the consortium tool, and the home page's Learn and try section holds the consortium tool and the entry guides.
 tags: [decision, navigation]
-generated: { by: antigravity/gemini-4-neon, at: 2026-11-25T11:39:51Z }
+generated: { by: antigravity/deepcoder, at: 2026-12-03T12:53:17Z }
 verified:
   - { by: okf-cli/0.1.0, at: 2026-11-10T18:09:34Z }
   - { by: claude-code/claude-opus-5-5, at: 2026-11-19T12:29:15Z }
   - { by: antigravity/gemini, at: 2026-11-23T17:14:40Z }
   - { by: antigravity/gemini-3-pro, at: 2026-11-23T22:35:54Z }
+  - { by: antigravity/deepcoder, at: 2026-12-03T12:53:08Z }
 sources:
   - id: consortium-index-json
     resource: ../../src/data/palette-index.json
     title: src/data/palette-index.json
-    digest: sha256:e74af26de8dc316f
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:664cb53aedd79d6c
+    last_modified: 2026-12-03T11:38:39Z
   - id: header-astro
     resource: ../../src/components/Header.astro
     title: src/components/Header.astro
@@ -33,8 +34,8 @@ sources:
   - id: global-css
     resource: ../../src/styles/global.css
     title: src/styles/global.css
-    digest: sha256:47c585d78f6c50ca
-    last_modified: 2026-10-26T23:34:11Z
+    digest: sha256:e943dc966bfa866d
+    last_modified: 2026-11-25T18:47:20Z
   - id: footer-astro
     resource: ../../src/components/Footer.astro
     title: src/components/Footer.astro
@@ -43,23 +44,23 @@ sources:
   - id: bibliography-astro
     resource: ../../src/components/Bibliography.astro
     title: src/components/Bibliography.astro
-    digest: sha256:ddbb81054d86f22f
-    last_modified: 2026-11-06T14:34:09Z
+    digest: sha256:52f30f0fff0bed67
+    last_modified: 2026-11-25T18:47:20Z
   - id: guidesindex-astro
     resource: ../../src/components/guides/GuidesIndex.astro
     title: src/components/guides/GuidesIndex.astro
-    digest: sha256:409a1f09e0c4196f
-    last_modified: 2026-10-27T20:56:00Z
+    digest: sha256:8837cb99749ef30c
+    last_modified: 2026-11-25T18:47:20Z
   - id: en-json
     resource: ../../src/i18n/translations/en.json
     title: src/i18n/translations/en.json
-    digest: sha256:8788a7688819c5a7
-    last_modified: 2026-11-25T10:27:20Z
+    digest: sha256:9a9d7a51b3d5cc9a
+    last_modified: 2026-12-03T12:42:49Z
   - id: tokens-css
     resource: ../../src/styles/tokens.css
     title: src/styles/tokens.css
-    digest: sha256:f456eb36dd7851bb
-    last_modified: 2026-11-23T17:15:38Z
+    digest: sha256:5904dfe7a22498b0
+    last_modified: 2026-11-25T18:47:20Z
   - id: fonts-css
     resource: ../../src/styles/fonts.css
     title: src/styles/fonts.css

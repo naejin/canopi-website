@@ -4,12 +4,13 @@ title: canopi-website
 description: Astro marketing site for projectcanopi.com, the home of the Canopi agroecological design app, deployed by Cloudflare Workers Builds from the deploy branch, which CI moves to master only when it is green.
 tags: [project]
 status: stable
-generated: { by: antigravity/gemini-3-pro, at: 2026-11-23T22:36:12Z }
+generated: { by: antigravity/deepcoder, at: 2026-12-03T12:53:19Z }
 verified:
   - { by: claude/opus-5.5, at: 2026-11-06T00:33:35Z }
   - { by: claude-code/claude-opus-5-5, at: 2026-11-19T14:15:31Z }
   - { by: antigravity/gemini, at: 2026-11-23T14:27:45Z }
   - { by: antigravity/gemini-3-pro, at: 2026-11-23T22:36:05Z }
+  - { by: antigravity/deepcoder, at: 2026-12-03T12:53:12Z }
 sources:
   - id: readme
     resource: ../../README.md
@@ -19,13 +20,13 @@ sources:
   - id: package-json
     resource: ../../package.json
     title: package.json
-    digest: sha256:a54f837af2a33c43
-    last_modified: 2026-11-14T11:12:40Z
+    digest: sha256:8b05da751edfdf0c
+    last_modified: 2026-11-26T21:35:42Z
   - id: agents-md
     resource: ../../AGENTS.md
     title: AGENTS.md
-    digest: sha256:fe6d888a975358e9
-    last_modified: 2026-11-23T21:07:43Z
+    digest: sha256:a8020645aeaac3c1
+    last_modified: 2026-12-03T11:38:39Z
   - id: context-md
     resource: ../../CONTEXT.md
     title: CONTEXT.md

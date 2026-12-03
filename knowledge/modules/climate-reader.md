@@ -2,11 +2,12 @@
 type: Module
 title: Climate reader
 description: The canopi-climate v0.2 tile reader in src/lib/climate/ and its installer, which serves the tiles under /data/climate/ for the consortium page's location lookup.
-generated: { by: antigravity/gemini-4-neon, at: 2026-11-25T11:39:51Z }
+generated: { by: antigravity/deepcoder, at: 2026-12-03T12:53:18Z }
 verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-19T13:01:17Z }
   - { by: antigravity/gemini, at: 2026-11-23T12:36:29Z }
   - { by: antigravity/gemini-3-pro, at: 2026-11-23T22:35:55Z }
+  - { by: antigravity/deepcoder, at: 2026-12-03T12:53:07Z }
 sources:
   - id: index-ts
     resource: ../../src/lib/climate/index.ts
@@ -31,8 +32,8 @@ sources:
   - id: model-js
     resource: ../../src/lib/climate/model.js
     title: src/lib/climate/model.js
-    digest: sha256:a35b63c1697d865d
-    last_modified: 2026-11-24T18:04:54Z
+    digest: sha256:a74e6e46152d0a81
+    last_modified: 2026-11-26T21:35:42Z
   - id: install-climate-mjs
     resource: ../../scripts/install-climate.mjs
     title: scripts/install-climate.mjs
@@ -41,8 +42,8 @@ sources:
   - id: check-built-site-mjs
     resource: ../../scripts/check-built-site.mjs
     title: scripts/check-built-site.mjs
-    digest: sha256:26ec9eb01fbd7a27
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:81df0add3e5a1aa4
+    last_modified: 2026-12-03T11:38:39Z
   - id: headers
     resource: ../../public/_headers
     title: public/_headers
@@ -56,8 +57,8 @@ sources:
   - id: package-json
     resource: ../../package.json
     title: package.json
-    digest: sha256:aaa701d6aea28428
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:8b05da751edfdf0c
+    last_modified: 2026-11-26T21:35:42Z
   - id: climate-integration-mjs
     resource: ../../scripts/climate-integration.mjs
     title: scripts/climate-integration.mjs
@@ -66,8 +67,8 @@ sources:
   - id: astro-config-mjs
     resource: ../../astro.config.mjs
     title: astro.config.mjs
-    digest: sha256:85453d34141dd7db
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:3d6f36ed83f14a26
+    last_modified: 2026-11-26T21:35:42Z
   - id: consortium-grid-check-mjs
     resource: ../../scripts/palette-grid-check.mjs
     title: scripts/palette-grid-check.mjs
@@ -76,8 +77,8 @@ sources:
   - id: store-ts
     resource: ../../src/islands/palette/store.ts
     title: src/islands/palette/store.ts
-    digest: sha256:2db1720b440cca21
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:0bb7b8ef1fb9ed6e
+    last_modified: 2026-11-26T21:35:42Z
   - id: vectors-mjs
     resource: ../../scripts/fixtures/climate/vectors.mjs
     title: scripts/fixtures/climate/vectors.mjs
@@ -91,8 +92,8 @@ sources:
   - id: climate-vectors-test-mjs
     resource: ../../scripts/climate-vectors.test.mjs
     title: scripts/climate-vectors.test.mjs
-    digest: sha256:36da1c81c30ca6b4
-    last_modified: 2026-11-24T18:04:54Z
+    digest: sha256:acd2937003b5564f
+    last_modified: 2026-11-26T21:35:42Z
   - id: climate-reader-test-mjs
     resource: ../../scripts/climate-reader.test.mjs
     title: scripts/climate-reader.test.mjs
@@ -101,13 +102,13 @@ sources:
   - id: consortium-p5-ranges-test-mjs
     resource: ../../scripts/palette-p5-ranges.test.mjs
     title: scripts/palette-p5-ranges.test.mjs
-    digest: sha256:fff29ce53db0b10b
-    last_modified: 2026-11-25T11:39:24Z
+    digest: sha256:d30e8e4297d1b7af
+    last_modified: 2026-11-26T21:35:42Z
   - id: location-ts
     resource: ../../src/islands/palette/state/location.ts
     title: src/islands/palette/state/location.ts
-    digest: sha256:86dd45160353ac46
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:9c90d0469f9bf6fa
+    last_modified: 2026-11-26T21:35:42Z
 enforced_by:
   - scripts/climate-reader.test.mjs
   - scripts/install-climate.test.mjs
