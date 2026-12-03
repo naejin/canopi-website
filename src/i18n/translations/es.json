@@ -3122,6 +3122,7 @@
   "consortium.ns.plan.printSeasonLegend": "S Siembra · ○ Floración · ● Cosecha · ◐ Floración y cosecha",
   "consortium.ns.plan.printColSpecies": "Especie",
   "consortium.ns.plan.printDate": "Impreso el {date}",
+  "consortium.ns.plan.printPlotNet": "{gross} ({net} netos)",
   "consortium.ns.compare.title": "Comparar plantas",
   "consortium.ns.compare.against": "Comparar con miembro del gremio",
   "consortium.ns.compare.inGuild": "En el gremio",

@@ -26,6 +26,7 @@
   .ns-studio .plan-inputs,
   .ns-studio .nursery-actions,
   .ns-studio .nursery-row-links,
+  .ns-studio .onsite-btn,
   .ns-studio .cal-scroll-hint,
   .ns-studio .tl-scale-note { display: none !important; }
 
@@ -245,8 +246,8 @@
 
   /* Print-only 12-Month Seasonal Planting & Harvest Calendar */
   .ns-studio .print-season-card {
-    break-inside: avoid;
-    page-break-inside: avoid;
+    break-inside: auto;
+    page-break-inside: auto;
   }
   .ns-studio .print-season-head {
     display: flex;
@@ -254,6 +255,8 @@
     align-items: baseline;
     gap: 8pt;
     margin-bottom: 4pt;
+    break-after: avoid;
+    page-break-after: avoid;
   }
   .ns-studio .print-season-head h2 { margin: 0 !important; font-size: 10.5pt !important; }
   .ns-studio .print-season-legend { font-size: 7.5pt; color: #333333; white-space: nowrap; }
@@ -261,6 +264,9 @@
     width: 100%;
     border-collapse: collapse;
     font-size: 8pt;
+  }
+  .ns-studio .print-season-table thead {
+    display: table-header-group;
   }
   .ns-studio .print-season-table th,
   .ns-studio .print-season-table td {

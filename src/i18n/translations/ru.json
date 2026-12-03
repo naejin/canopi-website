@@ -3122,6 +3122,7 @@
   "consortium.ns.plan.printSeasonLegend": "S Посев · ○ Цветение · ● Плоды · ◐ Цветение и плоды",
   "consortium.ns.plan.printColSpecies": "Вид",
   "consortium.ns.plan.printDate": "Распечатано {date}",
+  "consortium.ns.plan.printPlotNet": "{gross} (чистая {net})",
   "consortium.ns.compare.title": "Сравнение растений",
   "consortium.ns.compare.against": "Сравнить с растением из гильдии",
   "consortium.ns.compare.inGuild": "В гильдии",

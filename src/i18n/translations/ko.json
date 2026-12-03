@@ -3122,6 +3122,7 @@
   "consortium.ns.plan.printSeasonLegend": "S 파종 · ○ 개화 · ● 결실 · ◐ 개화·결실",
   "consortium.ns.plan.printColSpecies": "수종",
   "consortium.ns.plan.printDate": "인쇄일: {date}",
+  "consortium.ns.plan.printPlotNet": "{gross} (순면적 {net})",
   "consortium.ns.compare.title": "식물 비교",
   "consortium.ns.compare.against": "길드 구성 식물과 비교",
   "consortium.ns.compare.inGuild": "길드 포함",

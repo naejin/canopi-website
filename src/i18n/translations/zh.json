@@ -3122,6 +3122,7 @@
   "consortium.ns.plan.printSeasonLegend": "S 播种 · ○ 花期 · ● 果期 · ◐ 花果期",
   "consortium.ns.plan.printColSpecies": "物种",
   "consortium.ns.plan.printDate": "打印日期：{date}",
+  "consortium.ns.plan.printPlotNet": "{gross}（净面积 {net}）",
   "consortium.ns.compare.title": "植物对比",
   "consortium.ns.compare.against": "与群落现有植物对比",
   "consortium.ns.compare.inGuild": "已在群落中",

@@ -8,7 +8,7 @@ verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-19T11:58:20Z }
   - { by: antigravity/gemini, at: 2026-11-23T17:14:39Z }
   - { by: antigravity/gemini-3-pro, at: 2026-11-23T22:35:53Z }
-  - { by: antigravity/deepcoder, at: 2026-12-03T00:48:49Z }
+  - { by: antigravity/deepcoder, at: 2026-12-03T13:21:18Z }
 sources:
   - id: fonts-css
     resource: ../../src/styles/fonts.css
@@ -28,8 +28,8 @@ sources:
   - id: consortium-seams-layout-browser-test-mjs
     resource: ../../scripts/browser/palette-studio-plan-i18n.browser.test.mjs
     title: scripts/browser/palette-studio-plan-i18n.browser.test.mjs
-    digest: sha256:a1ce17ee87f0bcc4
-    last_modified: 2026-12-03T12:45:45Z
+    digest: sha256:ed075e3495097d76
+    last_modified: 2026-12-03T13:08:31Z
   - id: base-astro
     resource: ../../src/layouts/Base.astro
     title: src/layouts/Base.astro
@@ -38,8 +38,8 @@ sources:
   - id: north-star-css
     resource: ../../src/styles/palette/north-star.css
     title: src/styles/palette/north-star.css
-    digest: sha256:90a9a2c35c0bb2a6
-    last_modified: 2026-12-03T12:40:16Z
+    digest: sha256:3418a8aaf75a4c59
+    last_modified: 2026-12-03T13:15:42Z
 enforced_by: [scripts/browser/palette-studio-plan-i18n.browser.test.mjs]
 ---
 

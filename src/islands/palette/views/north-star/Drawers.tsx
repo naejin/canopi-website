@@ -545,8 +545,7 @@ function CompareDrawer({
             </td>
           </tr>
           <tr>
-            <th />
-            <td colSpan={2} class="compare-overlap small muted">
+            <td colSpan={3} class="compare-overlap small muted">
               {bloomOverlap > 0 || fruitOverlap > 0
                 ? `${T('ns.compare.bloomOverlap', { n: bloomOverlap })} · ${T('ns.compare.fruitOverlap', { n: fruitOverlap })}`
                 : T('ns.compare.noOverlap')}
@@ -2438,7 +2437,14 @@ export function Drawers({ rep }: { rep: PaletteReport }) {
         {drawer.kind === 'picker' && <PickerDrawer rep={rep} initialJob={drawer.job} />}
         {drawer.kind === 'atlas' && <AtlasDrawer rep={rep} swapFor={drawer.swapFor} />}
         {drawer.kind === 'dossier' && <DossierDrawer rep={rep} id={drawer.id} />}
-        {drawer.kind === 'compare' && <CompareDrawer rep={rep} candId={drawer.candId} initialTargetId={drawer.targetId} />}
+        {drawer.kind === 'compare' && (
+          <CompareDrawer
+            key={`${drawer.candId}:${drawer.targetId ?? ''}`}
+            rep={rep}
+            candId={drawer.candId}
+            initialTargetId={drawer.targetId}
+          />
+        )}
       </div>
     </div>
   );

@@ -11,7 +11,7 @@ verified:
   - { by: antigravity/gemini, at: 2026-11-23T18:52:40Z }
   - { by: antigravity/gemini-3-pro, at: 2026-11-23T22:36:01Z }
   - { by: antigravity/gemini-4-neon, at: 2026-11-25T02:05:20Z }
-  - { by: antigravity/deepcoder, at: 2026-12-03T01:00:09Z }
+  - { by: antigravity/deepcoder, at: 2026-12-03T13:09:35Z }
 sources:
   - id: consortiumpage-astro
     resource: ../../src/components/palette/PalettePage.astro
@@ -106,13 +106,13 @@ sources:
   - id: print-css
     resource: ../../src/styles/palette/print.css
     title: src/styles/palette/print.css
-    digest: sha256:8ff7b10a73fc6407
-    last_modified: 2026-12-03T12:38:41Z
+    digest: sha256:cb5ead54fc27883c
+    last_modified: 2026-12-03T13:07:48Z
   - id: consortium-s4-browser-test-mjs
     resource: ../../scripts/browser/palette-studio-palette.browser.test.mjs
     title: scripts/browser/palette-studio-palette.browser.test.mjs
-    digest: sha256:3a5b79911cabd795
-    last_modified: 2026-12-03T12:52:03Z
+    digest: sha256:76b5943e9973af93
+    last_modified: 2026-12-03T13:08:30Z
   - id: consortium-timing-mjs
     resource: ../../scripts/browser/palette-timing.mjs
     title: scripts/browser/palette-timing.mjs
@@ -186,8 +186,8 @@ sources:
   - id: consortium-seams-layout-browser-test-mjs
     resource: ../../scripts/browser/palette-studio-plan-i18n.browser.test.mjs
     title: scripts/browser/palette-studio-plan-i18n.browser.test.mjs
-    digest: sha256:a1ce17ee87f0bcc4
-    last_modified: 2026-12-03T12:45:45Z
+    digest: sha256:ed075e3495097d76
+    last_modified: 2026-12-03T13:08:31Z
   - id: suggest-block-ts
     resource: ../../src/islands/palette/rules/suggest-block.ts
     title: src/islands/palette/rules/suggest-block.ts

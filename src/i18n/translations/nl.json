@@ -3122,6 +3122,7 @@
   "consortium.ns.plan.printSeasonLegend": "S Zaaien · ○ Bloei · ● Oogst · ◐ Bloei & oogst",
   "consortium.ns.plan.printColSpecies": "Soort",
   "consortium.ns.plan.printDate": "Afgedrukt op {date}",
+  "consortium.ns.plan.printPlotNet": "{gross} ({net} netto)",
   "consortium.ns.compare.title": "Planten vergelijken",
   "consortium.ns.compare.against": "Vergelijken met gildeplant",
   "consortium.ns.compare.inGuild": "In gilde",

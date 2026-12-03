@@ -3122,6 +3122,7 @@
   "consortium.ns.plan.printSeasonLegend": "S Semeadura · ○ Floração · ● Colheita · ◐ Floração e colheita",
   "consortium.ns.plan.printColSpecies": "Espécie",
   "consortium.ns.plan.printDate": "Impresso em {date}",
+  "consortium.ns.plan.printPlotNet": "{gross} ({net} líquidos)",
   "consortium.ns.compare.title": "Comparar plantas",
   "consortium.ns.compare.against": "Comparar com planta da guilda",
   "consortium.ns.compare.inGuild": "Na guilda",

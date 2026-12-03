@@ -3122,6 +3122,7 @@
   "consortium.ns.plan.printSeasonLegend": "S Semina · ○ Fioritura · ● Raccolta · ◐ Fioritura e raccolta",
   "consortium.ns.plan.printColSpecies": "Specie",
   "consortium.ns.plan.printDate": "Stampato il {date}",
+  "consortium.ns.plan.printPlotNet": "{gross} ({net} netti)",
   "consortium.ns.compare.title": "Confronta piante",
   "consortium.ns.compare.against": "Confronta con una pianta della gilda",
   "consortium.ns.compare.inGuild": "Nella gilda",

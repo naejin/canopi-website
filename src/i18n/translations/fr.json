@@ -3122,6 +3122,7 @@
   "consortium.ns.plan.printSeasonLegend": "S Semis · ○ Floraison · ● Récolte · ◐ Floraison & récolte",
   "consortium.ns.plan.printColSpecies": "Espèce",
   "consortium.ns.plan.printDate": "Imprimé le {date}",
+  "consortium.ns.plan.printPlotNet": "{gross} ({net} nets)",
   "consortium.ns.compare.title": "Comparer deux plantes",
   "consortium.ns.compare.against": "Comparer avec une plante de la guilde",
   "consortium.ns.compare.inGuild": "Dans la guilde",

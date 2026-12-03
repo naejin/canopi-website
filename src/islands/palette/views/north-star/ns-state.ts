@@ -981,7 +981,7 @@ export function removePlantFromPalette(id: PlantId): void {
 export function swapPlantInPalette(oldId: PlantId, newId: PlantId, guestZone?: ClimateZone): void {
   const cur = store.members.peek();
   batch(() => {
-    store.members.value = cur.map((x) => (x === oldId ? newId : x));
+    store.members.value = [...new Set(cur.map((x) => (x === oldId ? newId : x)))];
     if (guestZone && guestZone !== store.climate.peek()) {
       store.guests.value = { ...store.guests.peek(), [newId]: guestZone };
     }

@@ -609,15 +609,33 @@ test('In-Wing Side-by-Side Plant Comparison: Picker -> Compare, Dossier -> Compa
   assert.ok((await horizontalOverflow(page)) <= 1, 'zero horizontal overflow in Compare view');
   assert.deepEqual(await pageErrorsOf(page), [], 'zero console/page errors in EN Compare flow');
 
-  // 7. /fr/palette/ Compare i18n check (zero English leaks)
+  // 7. /fr/palette/ Compare i18n check (zero English leaks) & zero empty <th> headers
   const frPage = await openSuggestedPalette({ path: '/fr/palette/', width: 1440, theme: 'light' });
   await clickNth(frPage, '.bar-btn-add', 0);
   assert.ok(await has(frPage, '.right-wing .picker-cmp-btn', 8_000), 'FR Picker renders Compare button');
   await clickNth(frPage, '.right-wing .picker-cmp-btn', 0);
   assert.ok(await has(frPage, '.right-wing .compare-body', 6_000), 'FR Compare view opens');
-  const frText = await frPage.evaluate(() => document.querySelector('.right-wing')?.innerText ?? '');
+  const frCheck = await frPage.evaluate(() => ({
+    text: document.querySelector('.right-wing')?.innerText ?? '',
+    emptyHeaders: [...document.querySelectorAll('.compare-table th')].filter((th) => !th.textContent?.trim()).length,
+  }));
+  assert.equal(frCheck.emptyHeaders, 0, 'Compare table has zero empty <th> headers (axe empty-table-header)');
   for (const enLeak of ['Compare Plants', 'In guild', 'Candidate', 'Climate pins', 'Soil fit', 'Add to palette']) {
-    assert.ok(!frText.includes(enLeak), `FR Compare must not leak "${enLeak}"`);
+    assert.ok(!frCheck.text.includes(enLeak), `FR Compare must not leak "${enLeak}"`);
   }
   assert.deepEqual(await pageErrorsOf(frPage), [], 'zero console/page errors in FR Compare flow');
+
+  // 8. Mobile 390px Compare view (long German strings) has zero horizontal overflow inside .compare-body
+  const mobDePage = await openSuggestedPalette({ path: '/de/palette/', width: 390, theme: 'light' });
+  await clickNth(mobDePage, '.mobile-fab', 0);
+  assert.ok(await has(mobDePage, '.right-wing .picker-cmp-btn', 8_000), 'Mobile DE Picker renders Compare button');
+  await clickNth(mobDePage, '.right-wing .picker-cmp-btn', 0);
+  assert.ok(await has(mobDePage, '.right-wing .compare-body', 6_000), 'Mobile DE Compare view opens');
+  const mobOverflow = await mobDePage.evaluate(() => {
+    const body = document.querySelector('.compare-body');
+    return body ? body.scrollWidth - body.clientWidth : 999;
+  });
+  assert.ok(mobOverflow <= 1, `Mobile DE Compare .compare-body has zero horizontal overflow (got ${mobOverflow}px)`);
+  assert.ok((await horizontalOverflow(mobDePage)) <= 1, 'Mobile DE Compare page has zero horizontal overflow');
+  assert.deepEqual(await pageErrorsOf(mobDePage), [], 'zero console/page errors in Mobile DE Compare flow');
 });

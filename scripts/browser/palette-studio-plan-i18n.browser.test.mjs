@@ -355,8 +355,10 @@ test('Plan Print Sheet: Print trigger, print media emulation hides chrome/wings,
       planInputs: disp('.plan-inputs'),
       nurseryActs: disp('.nursery-actions'),
       nurseryLinks: disp('.nursery-row-links'),
+      onsiteBtn: disp('.onsite-btn'),
       sheetHead: disp('.print-sheet-head'),
       seasonCard: disp('.print-season-card'),
+      seasonBreakInside: getComputedStyle(document.querySelector('.print-season-card')).breakInside,
       sheetHeadText: document.querySelector('.print-sheet-head')?.textContent ?? '',
       seasonMonthHeaders: document.querySelectorAll('.print-season-table thead th').length,
       seasonRows: document.querySelectorAll('.print-season-table tbody tr').length,
@@ -372,8 +374,10 @@ test('Plan Print Sheet: Print trigger, print media emulation hides chrome/wings,
   assert.equal(printState.planInputs, 'none', 'Interactive plot inputs hidden in print');
   assert.equal(printState.nurseryActs, 'none', 'Qty +/- buttons hidden in print');
   assert.equal(printState.nurseryLinks, 'none', 'Specimen/On-site buttons hidden in print');
+  assert.equal(printState.onsiteBtn, 'none', 'Already-on-site Undo buttons hidden in print');
   assert.notEqual(printState.sheetHead, 'none', 'Field-notebook site/climate header visible in print');
   assert.notEqual(printState.seasonCard, 'none', '12-month seasonal planting calendar visible in print');
+  assert.equal(printState.seasonBreakInside, 'auto', 'seasonal calendar card allows natural multi-page flow for large guilds');
   assert.match(printState.sheetHeadText, /Canopi/i, 'print header includes Canopi title');
   assert.match(printState.sheetHeadText, /m²/, 'print header includes plot area');
   assert.equal(printState.seasonMonthHeaders, 13, 'seasonal table has Species + 12 month headers');

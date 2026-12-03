@@ -10,13 +10,13 @@ verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-19T12:29:18Z }
   - { by: antigravity/gemini, at: 2026-11-23T12:42:17Z }
   - { by: antigravity/gemini-3-pro, at: 2026-11-23T22:36:04Z }
-  - { by: antigravity/deepcoder, at: 2026-12-03T12:53:10Z }
+  - { by: antigravity/deepcoder, at: 2026-12-03T13:09:39Z }
 sources:
   - id: i18n
     resource: ../../src/i18n
     title: src/i18n/
-    digest: sha256:d36925c528ec25ed
-    last_modified: 2026-12-03T12:42:49Z
+    digest: sha256:21e12ffea6c578ca
+    last_modified: 2026-12-03T13:08:05Z
   - id: homepage-test
     resource: ../../scripts/homepage.test.mjs
     title: scripts/homepage.test.mjs

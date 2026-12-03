@@ -134,7 +134,7 @@ export function PlanSurface({ rep }: { rep: PaletteReport }) {
           </div>
         </div>
         <div class="print-sheet-strip">
-          <span><strong>{T('ns.land.plot')}:</strong> {eff.plotM2} m² ({netM2} m² net)</span>
+          <span><strong>{T('ns.land.plot')}:</strong> {T('ns.plan.printPlotNet', { gross: `${eff.plotM2} m²`, net: `${netM2} m²` })}</span>
           <span>
             <strong>{T('ns.land.soilPh')}:</strong> {texture} ({eff.soilPh != null ? `pH ${fmtNum(eff.soilPh)}` : T('ns.unknown')}
             {eff.subsoilPh != null ? `, ${T('studio.v07.subsoilPhTag', { ph: fmtNum(eff.subsoilPh) })}` : ''})

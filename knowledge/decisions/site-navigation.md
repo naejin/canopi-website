@@ -9,7 +9,7 @@ verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-19T12:29:15Z }
   - { by: antigravity/gemini, at: 2026-11-23T17:14:40Z }
   - { by: antigravity/gemini-3-pro, at: 2026-11-23T22:35:54Z }
-  - { by: antigravity/deepcoder, at: 2026-12-03T12:53:08Z }
+  - { by: antigravity/deepcoder, at: 2026-12-03T13:09:34Z }
 sources:
   - id: consortium-index-json
     resource: ../../src/data/palette-index.json
@@ -54,8 +54,8 @@ sources:
   - id: en-json
     resource: ../../src/i18n/translations/en.json
     title: src/i18n/translations/en.json
-    digest: sha256:9a9d7a51b3d5cc9a
-    last_modified: 2026-12-03T12:42:49Z
+    digest: sha256:d4afe86f4f18b6a1
+    last_modified: 2026-12-03T13:08:05Z
   - id: tokens-css
     resource: ../../src/styles/tokens.css
     title: src/styles/tokens.css

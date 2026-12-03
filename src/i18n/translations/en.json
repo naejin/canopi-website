@@ -3122,6 +3122,7 @@
   "consortium.ns.plan.printSeasonLegend": "S Sow · ○ Bloom · ● Fruit · ◐ Bloom & fruit",
   "consortium.ns.plan.printColSpecies": "Species",
   "consortium.ns.plan.printDate": "Printed {date}",
+  "consortium.ns.plan.printPlotNet": "{gross} ({net} net)",
   "consortium.ns.compare.title": "Compare Plants",
   "consortium.ns.compare.against": "Compare against guild member",
   "consortium.ns.compare.inGuild": "In guild",

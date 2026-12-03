@@ -1951,6 +1951,8 @@ input[type="range"] { accent-color: var(--accent); width: 100%; min-height: 44px
   white-space: nowrap;
 }
 .compare-body { display: grid; gap: 12px; align-content: start; }
+.compare-body > * { min-width: 0; max-width: 100%; }
+.compare-body .tuner-select { width: 100%; max-width: 100%; min-width: 0; }
 .compare-cards {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1990,13 +1992,21 @@ input[type="range"] { accent-color: var(--accent); width: 100%; min-height: 44px
   padding: 0 14px;
   flex: 1 1 auto;
 }
-.compare-table th { width: 28%; vertical-align: top; }
-.compare-table td { vertical-align: top; }
+.compare-table { table-layout: fixed; width: 100%; }
+.compare-table th { width: 28%; vertical-align: top; overflow-wrap: anywhere; word-break: break-word; }
+.compare-table td { vertical-align: top; overflow-wrap: anywhere; word-break: break-word; }
+.compare-table .badge { white-space: normal; max-width: 100%; }
+.compare-table .mini-year { max-width: 100%; }
+.compare-table .mini-ribbon { max-width: 100%; grid-template-columns: repeat(12, minmax(0, 7px)); }
+.compare-table .mini-text,
+.compare-table .mini-seg { white-space: normal; overflow-wrap: anywhere; }
 .compare-overlap { font-style: italic; }
 @media (max-width: 639px) {
   .picker-cmp-btn,
   .drawer-cmp-btn { min-height: 44px; padding: 0 12px; }
   .compare-cards { grid-template-columns: minmax(0, 1fr); }
+  .compare-table th,
+  .compare-table td { padding: 6px 5px; font-size: 12px; }
 }
 
 

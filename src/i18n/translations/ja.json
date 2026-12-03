@@ -3122,6 +3122,7 @@
   "consortium.ns.plan.printSeasonLegend": "S 播種 · ○ 開花 · ● 結実 · ◐ 開花・結実",
   "consortium.ns.plan.printColSpecies": "種",
   "consortium.ns.plan.printDate": "印刷日: {date}",
+  "consortium.ns.plan.printPlotNet": "{gross}（正味 {net}）",
   "consortium.ns.compare.title": "植物を比較",
   "consortium.ns.compare.against": "ギルド内の植物と比較",
   "consortium.ns.compare.inGuild": "ギルド内",

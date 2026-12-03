@@ -4,7 +4,7 @@ title: Plant Palette North Star UI
 description: Clean-sheet North Star Plant Palette Builder UI (Arrival, 3-zone docked workbench with unified Studio Top Bar, Design Board, Plan Surface, Left/Right wings, Share popover, and PhotoLightbox) wired to computeReport() and Schema 4.11 across 11 locales.
 generated: { by: antigravity/deepcoder, at: 2026-12-03T12:53:18Z }
 verified:
-  - { by: antigravity/deepcoder, at: 2026-12-03T12:53:06Z }
+  - { by: antigravity/deepcoder, at: 2026-12-03T13:21:19Z }
 sources:
   - id: report-ts
     resource: ../../src/lib/palette/report.ts
@@ -20,7 +20,7 @@ sources:
     resource: ../../src/islands/palette/views/north-star/NorthStarStudio.tsx
     title: src/islands/palette/views/north-star/NorthStarStudio.tsx
     digest: sha256:11ba8fd1531cfb97
-    last_modified: 2026-12-03T12:38:58Z
+    last_modified: 2026-12-03T13:00:03Z
   - id: designboard-tsx
     resource: ../../src/islands/palette/views/north-star/DesignBoard.tsx
     title: src/islands/palette/views/north-star/DesignBoard.tsx
@@ -29,23 +29,23 @@ sources:
   - id: plansurface-tsx
     resource: ../../src/islands/palette/views/north-star/PlanSurface.tsx
     title: src/islands/palette/views/north-star/PlanSurface.tsx
-    digest: sha256:133224ae63227f86
-    last_modified: 2026-12-03T12:38:09Z
+    digest: sha256:bc8627092e6717d3
+    last_modified: 2026-12-03T13:07:46Z
   - id: drawers-tsx
     resource: ../../src/islands/palette/views/north-star/Drawers.tsx
     title: src/islands/palette/views/north-star/Drawers.tsx
-    digest: sha256:2529fc4e804af6a8
-    last_modified: 2026-12-03T12:51:47Z
+    digest: sha256:ecd4fba6c852827e
+    last_modified: 2026-12-03T13:07:22Z
   - id: north-star-css
     resource: ../../src/styles/palette/north-star.css
     title: src/styles/palette/north-star.css
-    digest: sha256:90a9a2c35c0bb2a6
-    last_modified: 2026-12-03T12:40:16Z
+    digest: sha256:3418a8aaf75a4c59
+    last_modified: 2026-12-03T13:15:42Z
   - id: print-css
     resource: ../../src/styles/palette/print.css
     title: src/styles/palette/print.css
-    digest: sha256:8ff7b10a73fc6407
-    last_modified: 2026-12-03T12:38:41Z
+    digest: sha256:cb5ead54fc27883c
+    last_modified: 2026-12-03T13:07:48Z
 ---
 
 ## Overview

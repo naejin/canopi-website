@@ -3122,6 +3122,7 @@
   "consortium.ns.plan.printSeasonLegend": "S Aussaat · ○ Blüte · ● Ernte · ◐ Blüte & Ernte",
   "consortium.ns.plan.printColSpecies": "Art",
   "consortium.ns.plan.printDate": "Gedruckt am {date}",
+  "consortium.ns.plan.printPlotNet": "{gross} ({net} netto)",
   "consortium.ns.compare.title": "Pflanzen vergleichen",
   "consortium.ns.compare.against": "Mit Gildenpflanze vergleichen",
   "consortium.ns.compare.inGuild": "In der Gilde",
