@@ -289,6 +289,12 @@ body:has(.ns-studio) > .site-header { display: none; }
   padding: 0 16px 6px; font-size: 12px; font-weight: 600; color: var(--text-secondary);
 }
 .bar-desktop-only { display: none; }
+.bar-btn-more { position: relative; }
+.bar-dirty-dot {
+  position: absolute; top: 8px; right: 8px;
+  width: 7px; height: 7px; border-radius: 999px;
+  background: var(--accent);
+}
 .mobile-fab {
   display: inline-flex; align-items: center; gap: 6px;
   position: fixed; right: 16px; bottom: 16px; z-index: 35;
@@ -298,6 +304,7 @@ body:has(.ns-studio) > .site-header { display: none; }
 }
 @media (min-width: 960px) {
   .bar-desktop-only { display: inline-flex; }
+  .bar-mobile-only { display: none !important; }
   .mobile-fab { display: none; }
 }
 

@@ -1917,11 +1917,8 @@ function DossierDrawer({ rep, id }: { rep: PaletteReport; id: PlantId }) {
         )}
       </div>
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '8px' }}>
+      <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', paddingTop: '8px' }}>
         <a class="small tap-link" href={currentLocale() === 'en' ? '/contact/' : `/${currentLocale()}/contact/`}>{T('ns.dossier.suggestCorrection')}</a>
-        <button class="btn-primary" type="button" onClick={closeRightWing}>
-          {T('ns.close')}
-        </button>
       </div>
     </div>
   );
@@ -1964,7 +1961,6 @@ export function Drawers({ rep }: { rep: PaletteReport }) {
   if (!drawer) return null;
 
   const siteLabel = store.location.value?.label ?? store.climate.value ?? 'Site';
-  const catalogCount = nsAllTaxa.value?.length ?? activePool.value.length;
   const dossierTaxon = drawer.kind === 'dossier'
     ? (rep.taxa.find((t) => t.id === drawer.id)
       ?? activePool.value.find((t) => t.id === drawer.id)
@@ -1972,13 +1968,11 @@ export function Drawers({ rep }: { rep: PaletteReport }) {
       ?? null)
     : null;
 
-  const kicker = drawer.kind === 'picker'
-    ? T('ns.picker.kickerLive', { n: catalogCount })
-    : drawer.kind === 'atlas'
-      ? `${T('ns.atlas.title')} · ${rep.eff.koppen || '—'}${rep.eff.usdaZone ? ` · USDA ${rep.eff.usdaZone}` : ''}`
-      : dossierTaxon?.family && dossierTaxon?.traits.habit
-        ? T('ns.dossier.specimenLabel', { family: dossierTaxon.family, habit: localizedHabit(dossierTaxon.traits.habit) })
-        : (dossierTaxon?.family ?? (dossierTaxon?.traits.habit ? localizedHabit(dossierTaxon.traits.habit) : ''));
+  const dossierKicker = drawer.kind === 'dossier'
+    ? (dossierTaxon?.family && dossierTaxon?.traits.habit
+      ? T('ns.dossier.specimenLabel', { family: dossierTaxon.family, habit: localizedHabit(dossierTaxon.traits.habit) })
+      : (dossierTaxon?.family ?? (dossierTaxon?.traits.habit ? localizedHabit(dossierTaxon.traits.habit) : '')))
+    : '';
 
   const title = drawer.kind === 'picker'
     ? T('ns.picker.title')
@@ -2072,51 +2066,49 @@ export function Drawers({ rep }: { rep: PaletteReport }) {
         role="tabpanel"
         aria-labelledby={`ns-wing-tab-${drawer.kind}`}
       >
-        <header class="drawer-head">
-          <div style={{ minWidth: 0 }}>
-            {drawer.kind === 'dossier' && drawer.returnTo && returnLabel && (
-              <button
-                type="button"
-                class="drawer-back-btn"
-                onClick={() => openRightWing(drawer.returnTo!)}
-              >
-                ← {returnLabel}
-              </button>
-            )}
-            {kicker && (
-              drawer.kind === 'dossier'
-                ? <p class="herbarium-label">{kicker}</p>
-                : <p class="pulse-kicker">{kicker}</p>
-            )}
-            <h2 class="wing-title">{title}</h2>
-            {dossierTaxon && <p class="muted" style={{ fontStyle: 'italic' }}>{dossierTaxon.canonical_name}</p>}
-          </div>
-          {drawer.kind === 'dossier' && dossierTaxon && (
-            <div class="drawer-head-acts">
-              <button
-                type="button"
-                class={dossierInPalette ? 'btn-ghost drawer-add-btn is-added' : 'btn-primary drawer-add-btn'}
-                aria-pressed={dossierInPalette ? 'true' : 'false'}
-                onClick={() => {
-                  if (dossierInPalette) {
-                    const restoreId = dossierTaxon.id;
-                    const restoreZone = dossierGuestZone;
-                    removePlantFromPalette(restoreId);
-                    showNsToast(
-                      T('ns.dossier.removedToast', { plant: taxCommonName(dossierTaxon) }),
-                      () => addPlantToPalette(restoreId, restoreZone),
-                    );
-                  } else {
-                    addPlantToPalette(dossierTaxon.id, dossierGuestZone);
-                    showNsToast(T('ns.dossier.addedToast', { plant: taxCommonName(dossierTaxon) }));
-                  }
-                }}
-              >
-                {dossierInPalette ? `✓ ${T('ns.picker.inPalette')}` : `+ ${T('ns.picker.add')}`}
-              </button>
+        {drawer.kind === 'dossier' && (
+          <header class="drawer-head">
+            <div style={{ minWidth: 0 }}>
+              {drawer.returnTo && returnLabel && (
+                <button
+                  type="button"
+                  class="drawer-back-btn"
+                  onClick={() => openRightWing(drawer.returnTo!)}
+                >
+                  ← {returnLabel}
+                </button>
+              )}
+              {dossierKicker && <p class="herbarium-label">{dossierKicker}</p>}
+              <h2 class="wing-title">{title}</h2>
+              {dossierTaxon && <p class="muted" style={{ fontStyle: 'italic' }}>{dossierTaxon.canonical_name}</p>}
             </div>
-          )}
-        </header>
+            {dossierTaxon && (
+              <div class="drawer-head-acts">
+                <button
+                  type="button"
+                  class={dossierInPalette ? 'btn-ghost drawer-add-btn is-added' : 'btn-primary drawer-add-btn'}
+                  aria-pressed={dossierInPalette ? 'true' : 'false'}
+                  onClick={() => {
+                    if (dossierInPalette) {
+                      const restoreId = dossierTaxon.id;
+                      const restoreZone = dossierGuestZone;
+                      removePlantFromPalette(restoreId);
+                      showNsToast(
+                        T('ns.dossier.removedToast', { plant: taxCommonName(dossierTaxon) }),
+                        () => addPlantToPalette(restoreId, restoreZone),
+                      );
+                    } else {
+                      addPlantToPalette(dossierTaxon.id, dossierGuestZone);
+                      showNsToast(T('ns.dossier.addedToast', { plant: taxCommonName(dossierTaxon) }));
+                    }
+                  }}
+                >
+                  {dossierInPalette ? `✓ ${T('ns.picker.inPalette')}` : `+ ${T('ns.picker.add')}`}
+                </button>
+              </div>
+            )}
+          </header>
+        )}
         {drawer.kind === 'picker' && <PickerDrawer rep={rep} initialJob={drawer.job} />}
         {drawer.kind === 'atlas' && <AtlasDrawer rep={rep} swapFor={drawer.swapFor} />}
         {drawer.kind === 'dossier' && <DossierDrawer rep={rep} id={drawer.id} />}

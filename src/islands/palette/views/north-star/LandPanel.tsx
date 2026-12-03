@@ -32,7 +32,6 @@ import {
   nsLastActiveWing,
   nsOverrides,
   nsSiteError,
-  openRightWing,
   resetAllSiteOverrides,
   setRoomChoice,
   updateOverrides,
@@ -606,21 +605,6 @@ export function LandPanel({ rep, returnFocusTo }: { rep: PaletteReport; returnFo
               </div>
             </details>
           </section>
-        </div>
-
-        <div class="land-drawer-foot">
-          <button
-            class="btn-ghost"
-            type="button"
-            onClick={() => {
-              openRightWing({ kind: 'atlas', tab: 'climate' });
-            }}
-          >
-            {T('ns.why')} {T('ns.atlas.title')} →
-          </button>
-          <button class="btn-primary" type="button" onClick={closePanel}>
-            {T('ns.land.done')}
-          </button>
         </div>
     </div>
   );

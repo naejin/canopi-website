@@ -435,7 +435,7 @@ export function NorthStarStudio() {
                 }
               }}
             >
-              {T('ns.why')}
+              {T('ns.wing.atlas')}
             </button>
             <button
               class="bar-btn bar-btn-add bar-desktop-only"
@@ -450,14 +450,6 @@ export function NorthStarStudio() {
               }}
             >
               + {T('ns.addPlant')}
-            </button>
-            <button
-              class={`bar-btn bar-desktop-only${dirty ? ' bar-btn-dirty' : ''}`}
-              type="button"
-              aria-label={dirty ? T('ns.file.saveUnsavedAria') : T('ns.file.save')}
-              onClick={() => void handleSave(false)}
-            >
-              {T('ns.file.save')}{dirty ? ' •' : ''}
             </button>
             <div class="share-popover-wrap" ref={shareWrapRef}>
               <button
@@ -479,31 +471,21 @@ export function NorthStarStudio() {
             <div class="more-menu-wrap" ref={moreWrapRef}>
               <button
                 ref={moreBtnRef}
-                class="bar-btn bar-btn-more"
+                class={`bar-btn bar-btn-more${dirty ? ' bar-btn-dirty' : ''}`}
                 type="button"
                 aria-expanded={moreOpen ? 'true' : 'false'}
                 aria-haspopup="menu"
-                aria-label={T('ns.bar.moreOptions')}
+                aria-label={dirty ? `${T('ns.bar.moreOptions')} (${T('ns.file.unsaved')})` : T('ns.bar.moreOptions')}
                 onClick={() => {
                   setSiteMenuOpen(false);
                   nsShareOpen.value = false;
                   nsMoreOpen.value = !moreOpen;
                 }}
               >
-                ⋯
+                ⋯{dirty && <span class="bar-dirty-dot" aria-hidden="true" />}
               </button>
               {moreOpen && (
                 <div class="more-menu" role="menu">
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      nsMoreOpen.value = false;
-                      nsShareOpen.value = true;
-                    }}
-                  >
-                    {T('ns.plan.share')}
-                  </button>
                   <button
                     type="button"
                     role="menuitem"
@@ -525,28 +507,30 @@ export function NorthStarStudio() {
                   >
                     {T('ns.file.openCanopi')}
                   </button>
-                  <button type="button" role="menuitem" onClick={cycleScenario}>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    class="bar-mobile-only"
+                    onClick={() => {
+                      nsMoreOpen.value = false;
+                      nsShareOpen.value = true;
+                    }}
+                  >
+                    {T('ns.plan.share')}
+                  </button>
+                  <button type="button" role="menuitem" class="bar-mobile-only" onClick={cycleScenario}>
                     {T('ns.bar.scenarioSwitch', { scen: scenarioShort(scenario) })}
                   </button>
                   <button
                     type="button"
                     role="menuitem"
+                    class="bar-mobile-only"
                     onClick={() => {
                       nsMoreOpen.value = false;
                       openRightWing({ kind: 'atlas', tab: 'climate' });
                     }}
                   >
-                    {T('ns.why')} ({T('ns.atlas.title')})
-                  </button>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      nsMoreOpen.value = false;
-                      store.view.value = 'start';
-                    }}
-                  >
-                    {T('ns.land.changePlace')}
+                    {T('ns.wing.atlas')}
                   </button>
                   <hr class="more-menu-sep" />
                   <button

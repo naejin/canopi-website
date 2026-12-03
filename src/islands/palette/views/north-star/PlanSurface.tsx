@@ -27,10 +27,7 @@ import {
   nsDrawer,
   nsPathPct,
   nsQtyById,
-  nsShareOpen,
-  openCanopiAndToast,
   openRightWing,
-  saveCanopiAndToast,
   setPathPct,
   stepQty,
   toggleChecked,
@@ -91,8 +88,6 @@ export function PlanSurface({ rep }: { rep: PaletteReport }) {
   const unrecognizedCount = nsUnrecognizedPlants.value.length;
   const nonSpeciesCount = nsNonSpeciesEntries.value.length;
 
-  const onPlanSave = () => { void saveCanopiAndToast(false); };
-  const onPlanOpen = () => { void openCanopiAndToast(); };
 
   return (
     <div class="plan-grid">
@@ -316,23 +311,6 @@ export function PlanSurface({ rep }: { rep: PaletteReport }) {
           <p class="small muted" style={{ marginTop: '4px' }}>
             {T('ns.plan.nurseryHint')}
           </p>
-        </div>
-
-        <div class="place-actions">
-          <button class="btn-ghost" type="button" onClick={() => void onPlanSave()}>
-            {T('ns.file.saveCanopi')}
-          </button>
-          <button class="btn-ghost" type="button" onClick={() => void onPlanOpen()}>
-            {T('ns.file.openCanopi')}
-          </button>
-          <button
-            class="btn-ghost"
-            type="button"
-            data-share-trigger="true"
-            onClick={() => { nsShareOpen.value = true; }}
-          >
-            {T('ns.plan.share')}
-          </button>
         </div>
 
         {toBuy.length === 0 ? (
