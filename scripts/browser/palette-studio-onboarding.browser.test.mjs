@@ -160,10 +160,39 @@ test('By job Lenses & 200-Species Scale: Job Strip live filter, All jobs 6-row p
     await closeDrawerWithEscape(page);
   }
 
+  // 4b. 10-19 species threshold: toggle shown & defaults to Detailed; shrinking < 10 exits Compact cleanly
+  await page.evaluate(async () => {
+    const st = window.__ctTest.store;
+    await st.loadAllPools();
+    st.members.value = st.allCatalog.value.slice(0, 12).map((t) => t.id);
+  });
+  await page.waitForFunction(() => !!document.querySelector('.density-seg'), { timeout: 6_000 });
+  const midThreshold = await page.evaluate(() => ({
+    compact: document.querySelectorAll('.plant-row[data-compact="true"]').length,
+    detailed: document.querySelectorAll('.plant-row[data-compact="false"]').length,
+    detailedPressed: document.querySelectorAll('.density-seg button')[1]?.getAttribute('aria-pressed'),
+  }));
+  assert.equal(midThreshold.compact, 0, '12 species (10-19 range) defaults to Detailed rows');
+  assert.ok(midThreshold.detailed > 0, '12 species renders Detailed rows');
+  assert.equal(midThreshold.detailedPressed, 'true', 'Detailed button is aria-pressed="true" at 12 species');
+  await clickNth(page, '.density-seg button', 0); // Switch to Compact
+  await page.waitForFunction(() => document.querySelectorAll('.plant-row[data-compact="true"]').length > 0, { timeout: 4_000 });
+  // Shrink palette below 10 species -> toggle hides and rows return to Detailed (never trapped in Compact)
+  await page.evaluate(() => {
+    const st = window.__ctTest.store;
+    st.members.value = st.members.value.slice(0, 8);
+  });
+  await page.waitForFunction(() => !document.querySelector('.density-seg'), { timeout: 4_000 });
+  const shrunkState = await page.evaluate(() => ({
+    compact: document.querySelectorAll('.plant-row[data-compact="true"]').length,
+    detailed: document.querySelectorAll('.plant-row[data-compact="false"]').length,
+  }));
+  assert.equal(shrunkState.compact, 0, 'shrinking below 10 species exits Compact mode so user is never trapped');
+  assert.ok(shrunkState.detailed > 0, 'shrinking below 10 species restores Detailed rows');
+
   // 5. Load 200 real species from SQLite catalog and verify scale behavior
   const loadedCount = await page.evaluate(async () => {
     const st = window.__ctTest.store;
-    await st.loadAllPools();
     const ids = st.allCatalog.value.slice(0, 200).map((t) => t.id);
     st.members.value = ids;
     return ids.length;
@@ -195,13 +224,18 @@ test('By job Lenses & 200-Species Scale: Job Strip live filter, All jobs 6-row p
   assert.equal(scaleAllJobs.hasDensityToggle, true, 'Compact / Detailed toggle shown at >= 10 species');
   assert.equal(scaleAllJobs.compactPressed, 'true', 'Compact button is aria-pressed="true" by default at 200 species');
 
-  // 6. Collapsible job section toggle
+  // 6. Collapsible job section toggle (and no dangling aria-controls when collapsed)
   await clickNth(page, '.job-group-toggle', 0);
-  const collapsedCheck = await page.evaluate(() => ({
-    expanded: document.querySelectorAll('.job-group-toggle')[0]?.getAttribute('aria-expanded'),
-    bodyExists: !!document.querySelector('#job-body-feeds_you'),
-  }));
+  const collapsedCheck = await page.evaluate(() => {
+    const btn = document.querySelectorAll('.job-group-toggle')[0];
+    return {
+      expanded: btn?.getAttribute('aria-expanded'),
+      controls: btn?.getAttribute('aria-controls'),
+      bodyExists: !!document.querySelector('#job-body-feeds_you'),
+    };
+  });
   assert.equal(collapsedCheck.expanded, 'false', 'clicking section header collapses job section');
+  assert.equal(collapsedCheck.controls, null, 'collapsed section omits aria-controls rather than leaving a dangling IDREF');
   assert.equal(collapsedCheck.bodyExists, false, 'collapsed job section hides its body');
   await clickNth(page, '.job-group-toggle', 0);
   assert.equal(
@@ -285,5 +319,23 @@ test('By job Lenses & 200-Species Scale: Job Strip live filter, All jobs 6-row p
   await page.waitForFunction(() => document.querySelectorAll('.plant-row[data-compact="true"]').length > 0, { timeout: 4_000 });
 
   assert.ok((await horizontalOverflow(page)) <= 1, 'zero horizontal overflow at 200-species scale');
+
+  // 10. Mobile 390px compact ledger legibility: plant names never crushed below 80px and zero overflow
+  await page.setViewport({ width: 390, height: 844 });
+  const mobileCompact = await page.evaluate(() => {
+    const rows = [...document.querySelectorAll('.plant-row[data-compact="true"]')].slice(0, 10);
+    return {
+      rowCount: rows.length,
+      minNameWidth: Math.min(...rows.map((r) => Math.round(r.querySelector('.plant-name')?.getBoundingClientRect().width ?? 0))),
+      anyClipped: rows.some((r) => {
+        const main = r.querySelector('.plant-main');
+        return (main?.scrollWidth ?? 0) > (main?.clientWidth ?? 0) + 2;
+      }),
+    };
+  });
+  assert.ok(mobileCompact.rowCount > 0, 'mobile viewport renders compact rows at 200 species');
+  assert.ok(mobileCompact.minNameWidth >= 80, `mobile compact plant names remain legible >= 80px (got min ${mobileCompact.minNameWidth}px)`);
+  assert.equal(mobileCompact.anyClipped, false, 'mobile compact rows do not clip right-hand badges');
+  assert.ok((await horizontalOverflow(page)) <= 1, 'zero horizontal overflow on mobile 390px at 200-species scale');
   assert.deepEqual(await pageErrorsOf(page), [], 'zero console/page errors across 200-species Job Lenses flow');
 });

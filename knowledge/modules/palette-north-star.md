@@ -5,7 +5,7 @@ description: Clean-sheet North Star Plant Palette Builder UI (Arrival, 3-zone do
 generated: { by: antigravity/gemini-2.5-pro, at: 2026-12-03T22:18:00Z }
 verified:
   - { by: antigravity/deepcoder, at: 2026-12-03T19:30:28Z }
-  - { by: antigravity/gemini-2.5-pro, at: 2026-12-03T21:35:13Z }
+  - { by: antigravity/gemini-2.5-pro, at: 2026-12-03T22:40:38Z }
 sources:
   - id: report-ts
     resource: ../../src/lib/palette/report.ts
@@ -25,8 +25,8 @@ sources:
   - id: designboard-tsx
     resource: ../../src/islands/palette/views/north-star/DesignBoard.tsx
     title: src/islands/palette/views/north-star/DesignBoard.tsx
-    digest: sha256:8aba828663f76616
-    last_modified: 2026-12-03T21:59:44Z
+    digest: sha256:66180d0442723644
+    last_modified: 2026-12-03T22:31:47Z
   - id: plansurface-tsx
     resource: ../../src/islands/palette/views/north-star/PlanSurface.tsx
     title: src/islands/palette/views/north-star/PlanSurface.tsx
@@ -40,8 +40,8 @@ sources:
   - id: north-star-css
     resource: ../../src/styles/palette/north-star.css
     title: src/styles/palette/north-star.css
-    digest: sha256:1fb91a03a8f2f905
-    last_modified: 2026-12-03T22:00:16Z
+    digest: sha256:921684878dd4538c
+    last_modified: 2026-12-03T22:31:58Z
   - id: print-css
     resource: ../../src/styles/palette/print.css
     title: src/styles/palette/print.css

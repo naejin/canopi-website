@@ -7,13 +7,13 @@ verified:
   - { by: antigravity/gemini, at: 2026-11-23T15:45:59Z }
   - { by: antigravity/gemini-3-pro, at: 2026-11-23T22:35:48Z }
   - { by: antigravity/deepcoder, at: 2026-12-03T13:21:18Z }
-  - { by: antigravity/gemini-2.5-pro, at: 2026-12-03T22:18:02Z }
+  - { by: antigravity/gemini-2.5-pro, at: 2026-12-03T22:40:39Z }
 sources:
   - id: north-star-css
     resource: ../../src/styles/palette/north-star.css
     title: src/styles/palette/north-star.css
-    digest: sha256:1fb91a03a8f2f905
-    last_modified: 2026-12-03T22:00:16Z
+    digest: sha256:921684878dd4538c
+    last_modified: 2026-12-03T22:31:58Z
   - id: consortiumpage-astro
     resource: ../../src/components/palette/PalettePage.astro
     title: src/components/palette/PalettePage.astro

@@ -101,25 +101,15 @@ function PlantRow({
   compact: boolean;
 }) {
   const v = rep.verdicts.get(taxon.id);
-  const v50 = rep.verdicts2050.get(taxon.id);
-  const hMax = taxon.traits.height_m?.max ?? null;
-  const hStr = hMax != null ? `${fmtNum(hMax)} m` : '';
   const tox = toxBadgeInfo(taxon);
   const toxWord = tox ? tox.text : null;
-  const pollWarn = pollinationShortWarn(taxon);
-  const onSite = v?.alreadyOnSite ?? false;
   const txStatus = toxicityStatusOf(taxon);
   const toxFocus = nsKidsPets.value && txStatus.status === 'toxic' ? 'toxic' : 'normal';
   const pairKey = nsActivePairKey.value;
   const isPairHl = !!(pairKey && pairKey.split('|').includes(taxon.id));
-  const byId = new Map(rep.taxa.map((t) => [t.id, t]));
-  const ints = rep.interactions.filter((it) => it.a === taxon.id || it.b === taxon.id);
   const otherJobs = jobsOf(taxon).filter((j) => j !== activeJobId);
-  const roomReason = v?.reasons.find((r) => r.code === 'room_tall');
-  const waterReason = v?.reasons.find((r) => r.code === 'dry_spell_water' || r.code === 'summer_water_est');
   const fullName = taxCommonName(taxon);
   const vTone = v ? verdictStampTone(v.level) : 'unk';
-  const v50Tone = v50 ? verdictStampTone(v50.level) : 'unk';
   const isInspected = nsDrawer.value?.kind === 'dossier' && nsDrawer.value.id === taxon.id;
   const deltaSeq = nsVerdictDeltaIds.value.get(taxon.id) ?? 0;
   const deltaAttrs = deltaSeq
@@ -152,7 +142,7 @@ function PlantRow({
                 {verdictStampText(v.level)}
               </span>
             )}
-            <span class="meta-plain">{lightSpanLabel(taxon)}</span>
+            <span class="meta-plain compact-light">{lightSpanLabel(taxon)}</span>
             {otherJobs.length > 0 && (
               <span class="meta-plain compact-roles tnum" title={otherJobs.map(jobLabel).join(' · ')}>
                 +{otherJobs.length}
@@ -161,7 +151,6 @@ function PlantRow({
             {toxWord && <span class="tox-flag">{toxWord}</span>}
           </div>
         </button>
-        <div class="plant-right" />
         <button
           class="rm-btn"
           type="button"
@@ -173,6 +162,17 @@ function PlantRow({
       </div>
     );
   }
+
+  const v50 = rep.verdicts2050.get(taxon.id);
+  const hMax = taxon.traits.height_m?.max ?? null;
+  const hStr = hMax != null ? `${fmtNum(hMax)} m` : '';
+  const pollWarn = pollinationShortWarn(taxon);
+  const onSite = v?.alreadyOnSite ?? false;
+  const byId = new Map(rep.taxa.map((t) => [t.id, t]));
+  const ints = rep.interactions.filter((it) => it.a === taxon.id || it.b === taxon.id);
+  const roomReason = v?.reasons.find((r) => r.code === 'room_tall');
+  const waterReason = v?.reasons.find((r) => r.code === 'dry_spell_water' || r.code === 'summer_water_est');
+  const v50Tone = v50 ? verdictStampTone(v50.level) : 'unk';
 
   return (
     <div
@@ -851,7 +851,7 @@ export function DesignBoard({ rep }: { rep: PaletteReport }) {
   };
 
   const filtered = toxSort(rep.taxa.filter(filterFn));
-  const isCompact = densityPref === 'compact' || (densityPref === 'auto' && rep.taxa.length >= 20);
+  const isCompact = rep.taxa.length >= 10 && (densityPref === 'compact' || (densityPref === 'auto' && rep.taxa.length >= 20));
   const showDensityToggle = viewMode === 'job' && rep.taxa.length >= 10;
   const cardStateAttrs = (id: PlantId) => {
     const inspected = nsDrawer.value?.kind === 'dossier' && nsDrawer.value.id === id;
@@ -1058,17 +1058,24 @@ export function DesignBoard({ rep }: { rep: PaletteReport }) {
                 >
                   <div class="job-group-head">
                     <h2>
-                      <button
-                        type="button"
-                        class="job-group-toggle"
-                        aria-expanded={isCollapsed ? 'false' : 'true'}
-                        aria-controls={`job-body-${js.job}`}
-                        onClick={() => toggleJobCollapsed(js.job)}
-                      >
-                        <span class="job-chevron" aria-hidden="true">{isCollapsed ? '▸' : '▾'}</span>
-                        <Glyph name={jobGlyphName(js.job)} size={16} />
-                        <span>{jobLabel(js.job)}</span>
-                      </button>
+                      {q ? (
+                        <span class="job-group-heading">
+                          <Glyph name={jobGlyphName(js.job)} size={16} />
+                          <span>{jobLabel(js.job)}</span>
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          class="job-group-toggle"
+                          aria-expanded={isCollapsed ? 'false' : 'true'}
+                          aria-controls={!isCollapsed ? `job-body-${js.job}` : undefined}
+                          onClick={() => toggleJobCollapsed(js.job)}
+                        >
+                          <span class="job-chevron" aria-hidden="true">{isCollapsed ? '▸' : '▾'}</span>
+                          <Glyph name={jobGlyphName(js.job)} size={16} />
+                          <span>{jobLabel(js.job)}</span>
+                        </button>
+                      )}
                     </h2>
                     <span class="job-group-meta tnum">
                       {T('ns.jobs.sectionMeta', {
