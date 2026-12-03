@@ -1,56 +1,59 @@
 ---
 type: Module
 title: Plant Palette North Star UI
-description: Clean-sheet North Star Plant Palette Builder UI (Arrival, Design Board, Plan Surface, Picker/Atlas/Dossier drawers) wired to computeReport() and Schema 4.11 across 11 locales.
-generated: { by: antigravity/gemini-4-neon, at: 2026-11-25T02:05:20Z }
+description: Clean-sheet North Star Plant Palette Builder UI (Arrival, 3-zone docked workbench with unified Studio Top Bar, Design Board, Plan Surface, Left/Right wings, Share popover, and PhotoLightbox) wired to computeReport() and Schema 4.11 across 11 locales.
+generated: { by: antigravity/deepcoder, at: 2026-12-03T00:48:19Z }
 sources:
   - id: report-ts
     resource: ../../src/lib/palette/report.ts
     title: src/lib/palette/report.ts
-    digest: sha256:8c9ddcda736b847c
-    last_modified: 2026-11-25T01:56:08Z
+    digest: sha256:2c7d7c1426bd5eb0
+    last_modified: 2026-11-26T20:27:44Z
   - id: northstararrival-tsx
     resource: ../../src/islands/palette/views/north-star/NorthStarArrival.tsx
     title: src/islands/palette/views/north-star/NorthStarArrival.tsx
-    digest: sha256:23cb997c456501e0
-    last_modified: 2026-11-25T01:14:47Z
+    digest: sha256:13cfe1d7d47eeda7
+    last_modified: 2026-11-26T18:57:08Z
   - id: northstarstudio-tsx
     resource: ../../src/islands/palette/views/north-star/NorthStarStudio.tsx
     title: src/islands/palette/views/north-star/NorthStarStudio.tsx
-    digest: sha256:0d773130ff6b610f
-    last_modified: 2026-11-25T01:14:47Z
+    digest: sha256:ed27a071bb03ea87
+    last_modified: 2026-12-03T00:22:43Z
   - id: designboard-tsx
     resource: ../../src/islands/palette/views/north-star/DesignBoard.tsx
     title: src/islands/palette/views/north-star/DesignBoard.tsx
-    digest: sha256:23218546809a81fe
-    last_modified: 2026-11-25T01:14:47Z
+    digest: sha256:66f387a5c07e152b
+    last_modified: 2026-12-02T22:50:03Z
   - id: plansurface-tsx
     resource: ../../src/islands/palette/views/north-star/PlanSurface.tsx
     title: src/islands/palette/views/north-star/PlanSurface.tsx
-    digest: sha256:de3c951fd5c5cd29
-    last_modified: 2026-11-25T01:14:47Z
+    digest: sha256:8b57bee112049206
+    last_modified: 2026-12-03T00:11:48Z
   - id: drawers-tsx
     resource: ../../src/islands/palette/views/north-star/Drawers.tsx
     title: src/islands/palette/views/north-star/Drawers.tsx
-    digest: sha256:0a69b91f96d1d943
-    last_modified: 2026-11-25T01:46:53Z
+    digest: sha256:b8b4801b27b1aed6
+    last_modified: 2026-12-03T00:22:43Z
   - id: north-star-css
     resource: ../../src/styles/palette/north-star.css
     title: src/styles/palette/north-star.css
-    digest: sha256:278f66c44b0e1075
-    last_modified: 2026-11-25T01:46:54Z
+    digest: sha256:8dae78428b8137f3
+    last_modified: 2026-12-03T00:40:53Z
 ---
 
 ## Overview
-The Plant Palette Builder (`/palette/` and 10 localized routes) runs on the clean-sheet North Star architecture (`src/islands/palette/views/north-star/`) styled by `src/styles/palette/north-star.css` (1,117 lines, within the 1,159-line visual-parity budget).
+The Plant Palette Builder (`/palette/` and 10 localized routes) runs on the clean-sheet North Star architecture (`src/islands/palette/views/north-star/`) styled by `src/styles/palette/north-star.css` (1,833 lines).
 
-## Core Surfaces
-- **Arrival (`NorthStarArrival.tsx`)**: Nominatim place search, browser GPS, 6 global presets, Room pills, 3-signal Land Brief, 2050s SSP2-4.5 Shift Line, and photo-rich starter preview anchored by a woody tree/shrub on garden/field plots.
-- **Design (`DesignBoard.tsx` + `LandPanel.tsx`)**: Sticky studio bar, collapsible `Your land` + `Tune site`, Guild Pulse + live-reactive Elevation Profile SVG, 6-cell Job Coverage Strip, `By job` / 7-phase `Sun × Succession` / `Photo grid` views, Kids/Pets toxicity lens, `Already on site` star, and site-scoped Bloom & Fruit calendar.
-- **Plan (`PlanSurface.tsx`)**: Crown-area budget with plot-area input, 3 planting waves, and interactive Nursery Checklist.
-- **Drawers (`Drawers.tsx`)**: Botanical Picker (761 species / 27,196 names), Climate & Guild Atlas (`Why?`, Walter-Lieth SVG, Water Tank, 10-scenario matrix, Like-for-like Swaps), and Visual Botanical Field Dossier (zero PFAF, localized frost/provenance labels).
+## Core Surfaces & 3-Zone Workbench
+- **Arrival (`NorthStarArrival.tsx`)**: Nominatim place search, browser GPS, 6 global presets, Room pills, 3-signal Land Brief, 2050s SSP2-4.5 Shift Line, and photo-rich starter preview anchored by a woody tree/shrub on garden/field plots. Keeps site `Header.astro` visible.
+- **Unified Studio Top Bar (`NorthStarStudio.tsx` + `ns-chrome.ts`)**: Full-bleed ~52px top bar (`body[data-studio-active="true"]` hides `Header.astro` in studio view, restored on Arrival and other pages) with `0px` horizontal button shift when wings toggle. Left: Canopi leaf site menu (`studio-site-menu`) + Place pill (`place-pill`). Center: `Design | Plan` segmented control + scenario horizon selector. Right: ultra-clean `Climate · + Add plant · Share · ⋯` (`Save / Save as / Open`, theme toggle, and 11-locale language switcher inside `⋯`, with dirty dot gated to `linked && dirty` and no `Unsaved changes` banner for unlinked `localStorage` sessions).
+- **3-Zone Docked Workbench**: Non-modal push/reflow wings on desktop (`role="complementary"`, no `aria-modal`, zero `.drawer-backdrop`), with dual-wing support at `>= 1360px` and single-wing auto-park at `960–1359px`. Full-screen modal sheets (`role="dialog" aria-modal="true"`) on mobile (`<= 639px`).
+- **Left Wing (`LandPanel.tsx`)**: Docked `Your land` site snapshot, inline place search, watering/space/sun/wind controls, and collapsible Soil & Microclimate `NumericField` tuners with live Guild Pulse recalculation.
+- **Center Board (`DesignBoard.tsx` & `PlanSurface.tsx`)**: Design surface with Guild Pulse + live-reactive Elevation Profile SVG, 6-cell Job Coverage Strip, `By job` / 7-phase `Sun × Succession` / `Photo grid` views, Kids/Pets toxicity lens, active inspected-card outline (`data-inspected="true"`, `aria-current="true"`), `Already on site` star, and site-scoped Bloom & Fruit calendar. Plan surface with crown-area budget, plot-area input, 3 planting waves, and interactive Nursery Checklist.
+- **Right Wing (`Drawers.tsx`)**: Top Bar owns switching between Climate (`AtlasDrawer`: Shift Passport, Walter-Lieth SVG, Water Tank, 10-scenario matrix, Like-for-like Swaps) and `+ Add plant` (`PickerDrawer`: 761 species / 27,196 names, preserved search/filters across drill-downs), plus `DossierDrawer` (Visual Botanical Field Dossier with zero PFAF and `← Back` drill-down navigation). No in-wing tab bar.
+- **Share Popover (`SharePopover.tsx`) & Photo Lightbox (`PhotoLightbox.tsx`)**: Non-dimming `SharePopover` (`role="dialog" aria-modal="false"`, anchored on desktop, compact bottom sheet on mobile) that dismisses without closing wings. `PhotoLightbox` is the sole dimmed modal and stacks above `.studio-bar`.
 
 ## Single Source of Truth & Quality Guarantees
 - All verdicts, job stats, robustness pillars, water tank metrics, and starter palettes flow through `computeReport()` in `src/lib/palette/report.ts`.
 - Zero mentions of `PFAF` or `Plants For A Future` enforced by `scripts/zero-pfaf.test.mjs` and `scripts/check-built-site.mjs`.
-- Stage 2C retired the 22 legacy palette view files and `figures`/`studio` chunk roles, reducing the `palette` chunk from 53.6 KB to 10.6 KB gzip.
+- Stage 2C retired the 22 legacy palette view files and `figures`/`studio` chunk roles.

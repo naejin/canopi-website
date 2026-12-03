@@ -6,6 +6,7 @@ generated: { by: antigravity/gemini-4-neon, at: 2026-11-25T11:39:49Z }
 verified:
   - { by: antigravity/gemini, at: 2026-11-23T15:45:59Z }
   - { by: antigravity/gemini-3-pro, at: 2026-11-23T22:35:48Z }
+  - { by: antigravity/deepcoder, at: 2026-12-03T00:48:49Z }
 sources:
   - id: field-studio-css
     resource: ../../src/styles/palette/field-studio.css
@@ -15,13 +16,13 @@ sources:
   - id: consortiumpage-astro
     resource: ../../src/components/palette/PalettePage.astro
     title: src/components/palette/PalettePage.astro
-    digest: sha256:8d5b992f4939045d
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:2566ac25b99f8aa9
+    last_modified: 2026-11-26T07:19:35Z
   - id: consortium-seams-layout-browser-test-mjs
     resource: ../../scripts/browser/palette-studio-plan-i18n.browser.test.mjs
     title: scripts/browser/palette-studio-plan-i18n.browser.test.mjs
-    digest: sha256:406500fa2ce3b211
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:84ac0cc470e484f0
+    last_modified: 2026-12-03T00:46:47Z
 enforced_by: [scripts/browser/palette-studio-plan-i18n.browser.test.mjs]
 ---
 

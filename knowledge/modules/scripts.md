@@ -11,27 +11,28 @@ verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-19T18:52:54Z }
   - { by: antigravity/gemini, at: 2026-11-23T14:27:44Z }
   - { by: antigravity/gemini-3-pro, at: 2026-11-23T22:36:04Z }
+  - { by: antigravity/deepcoder, at: 2026-12-03T00:48:48Z }
 sources:
   - id: consortium-boundary-test-mjs
     resource: ../../scripts/palette-boundary.test.mjs
     title: scripts/palette-boundary.test.mjs
-    digest: sha256:a3995b1e88daada2
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:8c3554ec3cf2484d
+    last_modified: 2026-11-26T21:35:42Z
   - id: browser-test
     resource: ../../scripts/browser/palette-studio-onboarding.browser.test.mjs
     title: scripts/browser/palette-studio-onboarding.browser.test.mjs
-    digest: sha256:411211cde9078098
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:a4775fa14968fb19
+    last_modified: 2026-12-03T00:37:50Z
   - id: scripts
     resource: ../../scripts
     title: scripts/
-    digest: sha256:d6d5a22127df6ac5
-    last_modified: 2026-11-25T11:39:24Z
+    digest: sha256:c4599faf087f51bc
+    last_modified: 2026-12-03T00:46:47Z
   - id: package-json
     resource: ../../package.json
     title: package.json
-    digest: sha256:aaa701d6aea28428
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:8b05da751edfdf0c
+    last_modified: 2026-11-26T21:35:42Z
   - id: guides-consortium-test-mjs
     resource: ../../scripts/guides-palette.test.mjs
     title: scripts/guides-palette.test.mjs
@@ -45,8 +46,8 @@ sources:
   - id: built-modules-test-mjs
     resource: ../../scripts/built-modules.test.mjs
     title: scripts/built-modules.test.mjs
-    digest: sha256:fc4cd3e20ef7ce9d
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:1be5b9c21d463857
+    last_modified: 2026-11-26T21:35:42Z
   - id: expect-fail-mjs
     resource: ../../scripts/expect-fail.mjs
     title: scripts/expect-fail.mjs
@@ -75,8 +76,8 @@ sources:
   - id: check-built-site-mjs
     resource: ../../scripts/check-built-site.mjs
     title: scripts/check-built-site.mjs
-    digest: sha256:26ec9eb01fbd7a27
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:abed5e69703b0bb3
+    last_modified: 2026-11-26T21:35:42Z
   - id: rules-test-mjs
     resource: ../../scripts/quality/ast-grep/rules.test.mjs
     title: scripts/quality/ast-grep/rules.test.mjs
@@ -100,13 +101,13 @@ sources:
   - id: consortium-pp-b1-test-mjs
     resource: ../../scripts/palette-pp-b1.test.mjs
     title: scripts/palette-pp-b1.test.mjs
-    digest: sha256:aa27f48abffc2cd4
-    last_modified: 2026-11-25T11:39:24Z
+    digest: sha256:33849b602ae1e04c
+    last_modified: 2026-11-26T08:32:52Z
   - id: consortium-said-mjs
     resource: ../../scripts/palette-said.mjs
     title: scripts/palette-said.mjs
     digest: sha256:53555999d18e1d34
-    last_modified: 2026-11-25T11:39:24Z
+    last_modified: 2026-11-25T11:43:47Z
   - id: browser-tests-test-mjs
     resource: ../../scripts/browser-tests.test.mjs
     title: scripts/browser-tests.test.mjs

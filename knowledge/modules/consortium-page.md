@@ -9,6 +9,7 @@ verified:
   - { by: antigravity/gemini, at: 2026-11-23T18:52:40Z }
   - { by: antigravity/gemini-3-pro, at: 2026-11-23T22:36:01Z }
   - { by: antigravity/gemini-4-neon, at: 2026-11-25T02:05:20Z }
+  - { by: antigravity/deepcoder, at: 2026-12-03T00:48:47Z }
 sources:
   - id: pool-tsx
     resource: ../../src/islands/palette/views/pool/pool.tsx
@@ -18,18 +19,18 @@ sources:
   - id: consortiumpage-astro
     resource: ../../src/components/palette/PalettePage.astro
     title: src/components/palette/PalettePage.astro
-    digest: sha256:8d5b992f4939045d
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:2566ac25b99f8aa9
+    last_modified: 2026-11-26T07:19:35Z
   - id: main-ts
     resource: ../../src/islands/palette/main.ts
     title: src/islands/palette/main.ts
-    digest: sha256:9847778fd30d00b1
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:9752d20d5da5e255
+    last_modified: 2026-11-26T21:35:42Z
   - id: store-ts
     resource: ../../src/islands/palette/store.ts
     title: src/islands/palette/store.ts
-    digest: sha256:2db1720b440cca21
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:0bb7b8ef1fb9ed6e
+    last_modified: 2026-11-26T21:35:42Z
   - id: strings-ts
     resource: ../../src/islands/palette/strings.ts
     title: src/islands/palette/strings.ts
@@ -38,8 +39,8 @@ sources:
   - id: app-tsx
     resource: ../../src/islands/palette/App.tsx
     title: src/islands/palette/App.tsx
-    digest: sha256:685ec7e12121c7e4
-    last_modified: 2026-11-23T21:07:43Z
+    digest: sha256:9c27ab0e23b77533
+    last_modified: 2026-11-26T21:35:42Z
   - id: load-ts
     resource: ../../src/islands/palette/data/load.ts
     title: src/islands/palette/data/load.ts
@@ -53,8 +54,8 @@ sources:
   - id: astro-config-mjs
     resource: ../../astro.config.mjs
     title: astro.config.mjs
-    digest: sha256:85453d34141dd7db
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:3d6f36ed83f14a26
+    last_modified: 2026-11-26T21:35:42Z
   - id: headers
     resource: ../../public/_headers
     title: public/_headers
@@ -63,18 +64,18 @@ sources:
   - id: package-json
     resource: ../../package.json
     title: package.json
-    digest: sha256:aaa701d6aea28428
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:8b05da751edfdf0c
+    last_modified: 2026-11-26T21:35:42Z
   - id: consortium-guides-ts
     resource: ../../src/data/palette-guides.ts
     title: src/data/palette-guides.ts
-    digest: sha256:3491730a2a5922b5
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:a9e5c77fe5bbe57c
+    last_modified: 2026-11-26T21:35:42Z
   - id: check-built-site-mjs
     resource: ../../scripts/check-built-site.mjs
     title: scripts/check-built-site.mjs
-    digest: sha256:26ec9eb01fbd7a27
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:abed5e69703b0bb3
+    last_modified: 2026-11-26T21:35:42Z
   - id: serve-mjs
     resource: ../../scripts/browser/serve.mjs
     title: scripts/browser/serve.mjs
@@ -88,8 +89,8 @@ sources:
   - id: consortium-commit0-browser-test-mjs
     resource: ../../scripts/browser/palette-studio-onboarding.browser.test.mjs
     title: scripts/browser/palette-studio-onboarding.browser.test.mjs
-    digest: sha256:411211cde9078098
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:a4775fa14968fb19
+    last_modified: 2026-12-03T00:37:50Z
   - id: browser-tests-test-mjs
     resource: ../../scripts/browser-tests.test.mjs
     title: scripts/browser-tests.test.mjs
@@ -103,13 +104,13 @@ sources:
   - id: built-modules-mjs
     resource: ../../scripts/built-modules.mjs
     title: scripts/built-modules.mjs
-    digest: sha256:2fe92fff56d143ac
-    last_modified: 2026-11-25T02:05:24Z
+    digest: sha256:e5aca459b2295b60
+    last_modified: 2026-11-26T21:35:42Z
   - id: start-tsx
     resource: ../../src/islands/palette/views/place/Place.tsx
     title: src/islands/palette/views/place/Place.tsx
-    digest: sha256:70d05d76fdfcd22c
-    last_modified: 2026-11-25T00:34:20Z
+    digest: sha256:2e55419aeca189f6
+    last_modified: 2026-11-26T21:35:42Z
   - id: actions-tsx
     resource: ../../src/islands/palette/views/Actions.tsx
     title: src/islands/palette/views/Actions.tsx
@@ -128,13 +129,13 @@ sources:
   - id: print-css
     resource: ../../src/styles/palette/print.css
     title: src/styles/palette/print.css
-    digest: sha256:ceca28144d08de34
-    last_modified: 2026-11-23T21:07:43Z
+    digest: sha256:b981aa273b700478
+    last_modified: 2026-11-26T19:33:11Z
   - id: consortium-s4-browser-test-mjs
     resource: ../../scripts/browser/palette-studio-palette.browser.test.mjs
     title: scripts/browser/palette-studio-palette.browser.test.mjs
-    digest: sha256:18a0e7f8f54817f9
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:b7889c5c4392f0dc
+    last_modified: 2026-12-03T00:38:33Z
   - id: consortium-timing-mjs
     resource: ../../scripts/browser/palette-timing.mjs
     title: scripts/browser/palette-timing.mjs
@@ -143,13 +144,13 @@ sources:
   - id: consortium-memory-test-mjs
     resource: ../../scripts/palette-memory.test.mjs
     title: scripts/palette-memory.test.mjs
-    digest: sha256:8e72198c4375f749
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:7a8f40ec05964240
+    last_modified: 2026-11-26T08:32:52Z
   - id: lazy-tsx
     resource: ../../src/islands/palette/views/lazy.tsx
     title: src/islands/palette/views/lazy.tsx
-    digest: sha256:344fe88870182c63
-    last_modified: 2026-11-25T02:05:24Z
+    digest: sha256:640a257abc85192c
+    last_modified: 2026-11-26T21:35:42Z
   - id: later-ts
     resource: ../../src/islands/palette/views/later.ts
     title: src/islands/palette/views/later.ts
@@ -158,23 +159,23 @@ sources:
   - id: focus-ts
     resource: ../../src/islands/palette/focus.ts
     title: src/islands/palette/focus.ts
-    digest: sha256:b817636ccebcdd3e
-    last_modified: 2026-11-25T02:05:24Z
+    digest: sha256:5f6f4d275ebc7849
+    last_modified: 2026-11-26T21:35:42Z
   - id: test-hook-ts
     resource: ../../src/islands/palette/test-hook.ts
     title: src/islands/palette/test-hook.ts
-    digest: sha256:1149ad3040389486
-    last_modified: 2026-11-23T21:07:43Z
+    digest: sha256:4b17160af0ff83aa
+    last_modified: 2026-11-26T21:35:42Z
   - id: consortium-keys-test-mjs
     resource: ../../scripts/palette-keys.test.mjs
     title: scripts/palette-keys.test.mjs
-    digest: sha256:cbc3eab53fde286a
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:be775ef102d47860
+    last_modified: 2026-11-26T21:35:42Z
   - id: search-ts
     resource: ../../src/islands/palette/data/search.ts
     title: src/islands/palette/data/search.ts
-    digest: sha256:286bf7b5a040d571
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:d3112cd1caaf286b
+    last_modified: 2026-11-26T21:35:42Z
   - id: poolslot-tsx
     resource: ../../src/islands/palette/views/PoolSlot.tsx
     title: src/islands/palette/views/PoolSlot.tsx
@@ -223,13 +224,13 @@ sources:
   - id: format-ts
     resource: ../../src/islands/palette/format.ts
     title: src/islands/palette/format.ts
-    digest: sha256:6db091bc1135adfd
-    last_modified: 2026-11-25T11:39:24Z
+    digest: sha256:2d7a82fb09b56909
+    last_modified: 2026-11-26T21:35:42Z
   - id: page-ts
     resource: ../../src/islands/palette/views/kit/page.ts
     title: src/islands/palette/views/kit/page.ts
-    digest: sha256:40685c4d29408998
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:d6f3b0e7ac1059d0
+    last_modified: 2026-11-26T21:35:42Z
   - id: sheet-tsx
     resource: ../../src/islands/palette/views/kit/sheet.tsx
     title: src/islands/palette/views/kit/sheet.tsx
@@ -238,8 +239,8 @@ sources:
   - id: names-ts
     resource: ../../src/islands/palette/views/kit/names.ts
     title: src/islands/palette/views/kit/names.ts
-    digest: sha256:ace99fa6a4571d8b
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:7b80d7c4cb9947ce
+    last_modified: 2026-11-26T21:35:42Z
   - id: flags-ts
     resource: ../../src/islands/palette/views/kit/flags.ts
     title: src/islands/palette/views/kit/flags.ts
@@ -258,8 +259,8 @@ sources:
   - id: consortium-seams-layout-browser-test-mjs
     resource: ../../scripts/browser/palette-studio-plan-i18n.browser.test.mjs
     title: scripts/browser/palette-studio-plan-i18n.browser.test.mjs
-    digest: sha256:406500fa2ce3b211
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:84ac0cc470e484f0
+    last_modified: 2026-12-03T00:46:47Z
   - id: suggest-block-ts
     resource: ../../src/islands/palette/rules/suggest-block.ts
     title: src/islands/palette/rules/suggest-block.ts
@@ -273,8 +274,8 @@ sources:
   - id: consortium-start-test-mjs
     resource: ../../scripts/palette-start.test.mjs
     title: scripts/palette-start.test.mjs
-    digest: sha256:80c893a30ef7f7e3
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:7df52f8354cbfc59
+    last_modified: 2026-11-26T21:35:42Z
   - id: details-tsx
     resource: ../../src/islands/palette/views/details/Details.tsx
     title: src/islands/palette/views/details/Details.tsx
@@ -303,8 +304,8 @@ sources:
   - id: tokens-css
     resource: ../../src/styles/tokens.css
     title: src/styles/tokens.css
-    digest: sha256:f456eb36dd7851bb
-    last_modified: 2026-11-23T17:15:38Z
+    digest: sha256:5904dfe7a22498b0
+    last_modified: 2026-11-25T18:47:20Z
   - id: find-tsx
     resource: ../../src/islands/palette/views/find/Find.tsx
     title: src/islands/palette/views/find/Find.tsx
@@ -318,8 +319,8 @@ sources:
   - id: toast-tsx
     resource: ../../src/islands/palette/views/Toast.tsx
     title: src/islands/palette/views/Toast.tsx
-    digest: sha256:86cdcc6fd7c86414
-    last_modified: 2026-11-23T21:07:43Z
+    digest: sha256:ac29d91d13d63974
+    last_modified: 2026-11-26T21:35:42Z
 enforced_by:
   - scripts/check-built-site.mjs
   - scripts/browser/palette-studio-onboarding.browser.test.mjs
