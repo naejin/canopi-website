@@ -284,6 +284,8 @@ export function NorthStarStudio() {
     await openCanopiAndToast();
   }
 
+  const fileDirty = linked && dirty;
+
   const saveStatusText = fileStatus.kind === 'saving'
     ? T('ns.file.saving')
     : fileStatus.kind === 'error'
@@ -294,11 +296,9 @@ export function NorthStarStudio() {
           ? T('ns.file.relinkNeeded', { name: fileName })
           : linked && !writeGranted && fileName
             ? T('ns.file.readOnlyOpened', { name: fileName })
-            : dirty
-              ? T('ns.file.unsaved')
-              : linked && fileStatus.kind === 'saved' && !dirty && fileName
-                ? T('ns.file.savedTo', { name: fileName })
-                : null;
+            : linked && fileStatus.kind === 'saved' && !dirty && fileName
+              ? T('ns.file.savedTo', { name: fileName })
+              : null;
 
   function handleOpenDonate() {
     setSiteMenuOpen(false);
@@ -471,18 +471,18 @@ export function NorthStarStudio() {
             <div class="more-menu-wrap" ref={moreWrapRef}>
               <button
                 ref={moreBtnRef}
-                class={`bar-btn bar-btn-more${dirty ? ' bar-btn-dirty' : ''}`}
+                class={`bar-btn bar-btn-more${fileDirty ? ' bar-btn-dirty' : ''}`}
                 type="button"
                 aria-expanded={moreOpen ? 'true' : 'false'}
                 aria-haspopup="menu"
-                aria-label={dirty ? `${T('ns.bar.moreOptions')} (${T('ns.file.unsaved')})` : T('ns.bar.moreOptions')}
+                aria-label={fileDirty ? `${T('ns.bar.moreOptions')} (${T('ns.file.unsaved')})` : T('ns.bar.moreOptions')}
                 onClick={() => {
                   setSiteMenuOpen(false);
                   nsShareOpen.value = false;
                   nsMoreOpen.value = !moreOpen;
                 }}
               >
-                ⋯{dirty && <span class="bar-dirty-dot" aria-hidden="true" />}
+                ⋯{fileDirty && <span class="bar-dirty-dot" aria-hidden="true" />}
               </button>
               {moreOpen && (
                 <div class="more-menu" role="menu">
@@ -491,7 +491,7 @@ export function NorthStarStudio() {
                     role="menuitem"
                     onClick={() => void handleSave(false)}
                   >
-                    {T('ns.file.saveCanopi')}{dirty ? ' •' : ''}
+                    {T('ns.file.saveCanopi')}{fileDirty ? ' •' : ''}
                   </button>
                   <button
                     type="button"

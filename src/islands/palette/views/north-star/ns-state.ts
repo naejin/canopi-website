@@ -221,7 +221,6 @@ export interface NsLightboxState {
 export const nsShareOpen = signal<boolean>(false);
 export const nsLightbox = signal<NsLightboxState | null>(null);
 export const nsDrawer = signal<NsDrawer>(initialDrawer);
-export const nsLastDossierId = signal<PlantId | null>(initialDrawer?.kind === 'dossier' ? initialDrawer.id : null);
 export const nsLastActiveWing = signal<'left' | 'right' | null>(initialDrawer ? 'right' : null);
 export const nsLandSoilOpen = signal<boolean>(false);
 export const nsLandMicroOpen = signal<boolean>(false);
@@ -271,9 +270,6 @@ export function openRightWing(next: Exclude<NsDrawer, null>): void {
     if (!canCoexistWings() && nsLandOpen.peek()) {
       nsLandOpen.value = false;
     }
-    if (next.kind === 'dossier') {
-      nsLastDossierId.value = next.id;
-    }
     nsDrawer.value = next;
     nsLastActiveWing.value = 'right';
   });
@@ -286,17 +282,6 @@ export function closeRightWing(): void {
       nsLastActiveWing.value = nsLandOpen.peek() ? 'left' : null;
     }
   });
-}
-
-export function switchRightWingTab(tab: 'picker' | 'atlas' | 'dossier'): void {
-  if (tab === 'picker') {
-    openRightWing({ kind: 'picker', job: nsPickerFilters.peek().job });
-  } else if (tab === 'atlas') {
-    openRightWing({ kind: 'atlas', tab: 'climate' });
-  } else {
-    const id = nsLastDossierId.peek();
-    if (id) openRightWing({ kind: 'dossier', id });
-  }
 }
 
 function enforceWingWidthCoexistence(): void {
