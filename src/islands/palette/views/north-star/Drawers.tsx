@@ -92,6 +92,7 @@ import {
   nsPickerFocusId,
   nsPickerMoreOpen,
   nsPickerNotice,
+  nsPickerPreview,
   nsPickerQuery,
   nsPickerScrollTop,
   nsPickerSort,
@@ -323,6 +324,7 @@ function PickerDrawer({ rep, initialJob }: { rep: PaletteReport; initialJob: Job
   useEffect(() => {
     void ensureAllNamesLoaded();
     void ensureAllCatalogLoaded();
+    return () => { nsPickerPreview.value = null; };
   }, []);
 
   const pool = activePool.value;
@@ -733,7 +735,7 @@ function PickerDrawer({ rep, initialJob }: { rep: PaletteReport; initialJob: Job
         </div>
       )}
 
-      <div class="picker-list">
+      <div class="picker-list" onMouseLeave={() => { nsPickerPreview.value = null; }}>
         {filtered.length === 0 ? (
           <div class="metric-box">
             <p class="small">{T('ns.picker.noMatches')}</p>
@@ -749,12 +751,34 @@ function PickerDrawer({ rep, initialJob }: { rep: PaletteReport; initialJob: Job
             const pTrack = pickerTracks.get(p.id) ?? rep.growingYear.tracks.get(p.id);
             const recEval = recommendations.get(p.id);
             const recLine = !added && recEval ? formatRationale(recEval.reasons) : null;
+            const startPreview = () => {
+              nsPickerPreview.value = {
+                id: p.id,
+                jobs: jobsOf(p),
+                bloom: pTrack?.bloom ?? [],
+                fruiting: pTrack?.fruiting ?? [],
+              };
+            };
+            const clearRowPreview = () => {
+              if (nsPickerPreview.peek()?.id === p.id) nsPickerPreview.value = null;
+            };
+            const onBtnBlur = (e: FocusEvent) => {
+              const row = (e.currentTarget as HTMLElement | null)?.closest('.picker-row-v7');
+              if (!row || !row.contains(e.relatedTarget as Node | null)) clearRowPreview();
+            };
             return (
-              <div key={p.id} class="picker-row-v7">
+              <div
+                key={p.id}
+                class="picker-row-v7"
+                onMouseEnter={startPreview}
+                onMouseLeave={clearRowPreview}
+              >
                 <button
                   type="button"
                   class="picker-row-open"
                   data-picker-plant-id={p.id}
+                  onFocus={startPreview}
+                  onBlur={onBtnBlur}
                   onClick={() => {
                     if (bodyRef.current) nsPickerScrollTop.value = bodyRef.current.scrollTop;
                     nsPickerFocusId.value = p.id;
@@ -785,6 +809,8 @@ function PickerDrawer({ rep, initialJob }: { rep: PaletteReport; initialJob: Job
                   type="button"
                   class={added ? 'btn-ghost' : 'btn-primary'}
                   style={{ minHeight: '44px', padding: '0 12px' }}
+                  onFocus={startPreview}
+                  onBlur={onBtnBlur}
                   onClick={() => (added ? removePlantFromPalette(p.id) : addPlantToPalette(p.id, guestZ))}
                 >
                   {added ? T('ns.picker.added') : `+ ${T('ns.add')}`}

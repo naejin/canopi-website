@@ -7,6 +7,7 @@ import type {
   JobId,
   LayerValue,
   Locale,
+  Month,
   PaletteReport,
   PlantId,
   PlantNames,
@@ -218,10 +219,20 @@ export interface NsLightboxState {
   returnFocusTo: HTMLElement | null;
 }
 
+export interface PickerPreviewState {
+  id: PlantId;
+  jobs: readonly JobId[];
+  bloom: readonly Month[];
+  fruiting: readonly Month[];
+}
+
 export const nsShareOpen = signal<boolean>(false);
 export const nsLightbox = signal<NsLightboxState | null>(null);
 export const nsDrawer = signal<NsDrawer>(initialDrawer);
 export const nsLastActiveWing = signal<'left' | 'right' | null>(initialDrawer ? 'right' : null);
+export const nsPickerPreview = signal<PickerPreviewState | null>(null);
+export const nsVerdictDeltaIds = signal<ReadonlySet<PlantId>>(new Set());
+let lastRightDrawer: Exclude<NsDrawer, null> = initialDrawer ?? { kind: 'picker', job: 'all' };
 export const nsLandSoilOpen = signal<boolean>(false);
 export const nsLandMicroOpen = signal<boolean>(false);
 export const nsLandScrollTop = signal<number>(0);
@@ -242,6 +253,7 @@ function openLeftWing(): void {
   batch(() => {
     if (!canCoexistWings() && nsDrawer.peek() !== null) {
       nsDrawer.value = null;
+      nsPickerPreview.value = null;
     }
     nsLandOpen.value = true;
     nsLastActiveWing.value = 'left';
@@ -266,9 +278,13 @@ export function toggleLeftWing(): void {
 }
 
 export function openRightWing(next: Exclude<NsDrawer, null>): void {
+  lastRightDrawer = next;
   batch(() => {
     if (!canCoexistWings() && nsLandOpen.peek()) {
       nsLandOpen.value = false;
+    }
+    if (next.kind !== 'picker') {
+      nsPickerPreview.value = null;
     }
     nsDrawer.value = next;
     nsLastActiveWing.value = 'right';
@@ -278,10 +294,19 @@ export function openRightWing(next: Exclude<NsDrawer, null>): void {
 export function closeRightWing(): void {
   batch(() => {
     nsDrawer.value = null;
+    nsPickerPreview.value = null;
     if (nsLastActiveWing.peek() === 'right') {
       nsLastActiveWing.value = nsLandOpen.peek() ? 'left' : null;
     }
   });
+}
+
+export function toggleRightWing(): void {
+  if (nsDrawer.peek() !== null) {
+    closeRightWing();
+  } else {
+    openRightWing(lastRightDrawer);
+  }
 }
 
 function enforceWingWidthCoexistence(): void {
@@ -290,6 +315,7 @@ function enforceWingWidthCoexistence(): void {
     batch(() => {
       if (nsLastActiveWing.peek() === 'left') {
         nsDrawer.value = null;
+        nsPickerPreview.value = null;
       } else {
         nsLandOpen.value = false;
       }
@@ -698,6 +724,52 @@ export function startNsWatchers(): void {
       if (!cancelled) nsLayerValues.value = map;
     }).catch(() => {});
     return () => { cancelled = true; };
+  });
+
+  // Track fit-verdict deltas triggered by Your Land edits or Today <-> 2050s switches.
+  let prevSiteSig: string | null = null;
+  let prevLevels = new Map<PlantId, string>();
+  const deltaTimers = new Map<PlantId, ReturnType<typeof setTimeout>>();
+  effect(() => {
+    const rep = nsReport.value;
+    const loc = store.location.value;
+    const siteSig = JSON.stringify({
+      scen: nsScenario.value,
+      ov: effectiveOverrides.value,
+      z: store.climate.value,
+      lat: loc?.lat ?? null,
+      lon: loc?.lon ?? null,
+      hasLookup: Boolean(loc?.lookup),
+    });
+    const nextLevels = new Map<PlantId, string>();
+    for (const [id, v] of rep.verdicts) nextLevels.set(id, v.level);
+
+    if (prevSiteSig !== null && siteSig !== prevSiteSig) {
+      const changed: PlantId[] = [];
+      for (const [id, lvl] of nextLevels) {
+        const prev = prevLevels.get(id);
+        if (prev !== undefined && prev !== lvl) changed.push(id);
+      }
+      if (changed.length > 0) {
+        const nextSet = new Set(nsVerdictDeltaIds.peek());
+        for (const id of changed) {
+          nextSet.add(id);
+          const prevTimer = deltaTimers.get(id);
+          if (prevTimer) clearTimeout(prevTimer);
+          deltaTimers.set(id, setTimeout(() => {
+            deltaTimers.delete(id);
+            const cur = nsVerdictDeltaIds.peek();
+            if (!cur.has(id)) return;
+            const pruned = new Set(cur);
+            pruned.delete(id);
+            nsVerdictDeltaIds.value = pruned;
+          }, 1250));
+        }
+        nsVerdictDeltaIds.value = nextSet;
+      }
+    }
+    prevSiteSig = siteSig;
+    prevLevels = nextLevels;
   });
 }
 

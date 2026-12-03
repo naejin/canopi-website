@@ -52,8 +52,10 @@ import {
   nsActivePairKey,
   nsDrawer,
   nsKidsPets,
+  nsPickerPreview,
   nsScenario,
   nsSearch,
+  nsVerdictDeltaIds,
   nsViewMode,
   openPickerForGenus,
   openRightWing,
@@ -98,6 +100,7 @@ function PlantRow({ taxon, rep, primaryJobId }: { taxon: Taxon; rep: PaletteRepo
   const vTone = v ? verdictStampTone(v.level) : 'unk';
   const v50Tone = v50 ? verdictStampTone(v50.level) : 'unk';
   const isInspected = nsDrawer.value?.kind === 'dossier' && nsDrawer.value.id === taxon.id;
+  const isVerdictDelta = nsVerdictDeltaIds.value.has(taxon.id);
 
   if (isCompact) {
     return (
@@ -107,6 +110,7 @@ function PlantRow({ taxon, rep, primaryJobId }: { taxon: Taxon; rep: PaletteRepo
         data-tox-focus={toxFocus}
         data-pair-hl={isPairHl ? 'true' : 'false'}
         data-inspected={isInspected ? 'true' : 'false'}
+        data-verdict-delta={isVerdictDelta ? 'true' : undefined}
       >
         <button
           class="plant-open"
@@ -147,6 +151,7 @@ function PlantRow({ taxon, rep, primaryJobId }: { taxon: Taxon; rep: PaletteRepo
       data-tox-focus={toxFocus}
       data-pair-hl={isPairHl ? 'true' : 'false'}
       data-inspected={isInspected ? 'true' : 'false'}
+      data-verdict-delta={isVerdictDelta ? 'true' : undefined}
     >
       <button
         class="plant-open"
@@ -330,6 +335,8 @@ function PulseCard({ rep }: { rep: PaletteReport }) {
 
       <div class="job-strip" role="region" aria-label={T('ns.jobs.stripAria')}>
         {rep.jobStats.map((js) => {
+          const preview = nsPickerPreview.value;
+          const isPreviewJob = preview !== null && preview.jobs.includes(js.job);
           const sub = js.total === 0
             ? T('ns.jobs.gapAdd')
             : js.total === 1
@@ -341,6 +348,7 @@ function PulseCard({ rep }: { rep: PaletteReport }) {
               type="button"
               class="job-cell"
               data-status={js.status === 'backed_up' ? 'ok' : 'gap'}
+              data-preview-job={isPreviewJob ? 'true' : undefined}
               onClick={() => openRightWing({ kind: 'picker', job: js.job })}
             >
               <span class="job-cell-name">{jobLabel(js.job)}</span>
@@ -403,6 +411,15 @@ function GrowingYearCard({ rep }: { rep: PaletteReport }) {
     }
   }
   const maxCnt = Math.max(1, ...bloomCnt, ...fruitCnt);
+  const preview = nsPickerPreview.value;
+  const previewBloom = preview ? new Set(preview.bloom) : null;
+  const previewFruit = preview ? new Set(preview.fruiting) : null;
+  const previewPhenoOf = (m: (typeof MONTHS)[number]): 'both' | 'bloom' | 'fruit' | undefined => {
+    if (!previewBloom && !previewFruit) return undefined;
+    const pb = previewBloom?.has(m) ?? false;
+    const pf = previewFruit?.has(m) ?? false;
+    return pb && pf ? 'both' : pf ? 'fruit' : pb ? 'bloom' : undefined;
+  };
 
   return (
     <section class="year-card" aria-label={T('ns.cal.title')}>
@@ -449,7 +466,13 @@ function GrowingYearCard({ rep }: { rep: PaletteReport }) {
                 const isNow = idx === nowIdx;
                 const cls = [isMw ? 'yr-mw' : '', isNow ? 'yr-now' : ''].filter(Boolean).join(' ') || undefined;
                 return (
-                  <th key={m} scope="col" class={cls} aria-current={isNow ? 'date' : undefined}>
+                  <th
+                    key={m}
+                    scope="col"
+                    class={cls}
+                    data-preview-pheno={previewPhenoOf(m)}
+                    aria-current={isNow ? 'date' : undefined}
+                  >
                     {isNow && <span class="yr-now-tag">{T('ns.cal.thisMonth')}</span>}
                     {monthLabels[idx]}
                   </th>
@@ -480,7 +503,7 @@ function GrowingYearCard({ rep }: { rep: PaletteReport }) {
                 const fh = f > 0 ? Math.max(4, Math.round((f / maxCnt) * 20)) : 1;
                 const sumText = `${b} ${T('ns.cal.bloom').toLowerCase()}, ${f} ${T('ns.cal.fruit').toLowerCase()}`;
                 return (
-                  <td key={m} class="yr-sum-cell">
+                  <td key={m} class="yr-sum-cell" data-preview-pheno={previewPhenoOf(m)}>
                     <div class="yr-sum-bars" aria-hidden="true">
                       <span class={b === 0 ? 'yr-sum-bar bloom zero' : 'yr-sum-bar bloom'} style={{ height: `${bh}px` }} />
                       <span class={f === 0 ? 'yr-sum-bar fruit zero' : 'yr-sum-bar fruit'} style={{ height: `${fh}px` }} />
@@ -831,12 +854,14 @@ export function DesignBoard({ rep }: { rep: PaletteReport }) {
                         const showPrefSun = prefersFullSunNote(p, l);
                         const vTone = v ? verdictStampTone(v.level) : 'unk';
                         const isInspected = nsDrawer.value?.kind === 'dossier' && nsDrawer.value.id === p.id;
+                        const isVerdictDelta = nsVerdictDeltaIds.value.has(p.id);
                         return (
                           <button
                             key={p.id}
                             type="button"
                             class="ribbon-btn"
                             data-inspected={isInspected ? 'true' : 'false'}
+                            data-verdict-delta={isVerdictDelta ? 'true' : undefined}
                             aria-current={isInspected ? 'true' : undefined}
                             style={{ gridColumn: `${cStart} / ${cEnd}`, gridRow: idx + 1 }}
                             aria-label={`${fullName} · ${spanStr} · ${v ? verdictStampText(v.level) : ''}`}
@@ -900,12 +925,14 @@ export function DesignBoard({ rep }: { rep: PaletteReport }) {
             const v = rep.verdicts.get(p.id);
             const url = p.image?.url ?? null;
             const isInspected = nsDrawer.value?.kind === 'dossier' && nsDrawer.value.id === p.id;
+            const isVerdictDelta = nsVerdictDeltaIds.value.has(p.id);
             return (
               <button
                 key={p.id}
                 type="button"
                 class="photo-card"
                 data-inspected={isInspected ? 'true' : 'false'}
+                data-verdict-delta={isVerdictDelta ? 'true' : undefined}
                 aria-current={isInspected ? 'true' : undefined}
                 onClick={() => openRightWing({ kind: 'dossier', id: p.id })}
               >

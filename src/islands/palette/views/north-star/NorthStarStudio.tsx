@@ -52,6 +52,7 @@ import {
   startNsWatchers,
   syncViewportSignals,
   toggleLeftWing,
+  toggleRightWing,
 } from './ns-state.ts';
 
 export function NorthStarStudio() {
@@ -173,10 +174,39 @@ export function NorthStarStudio() {
   ].filter(Boolean).length;
 
   useEffect(() => {
+    function isEditableTarget(el: EventTarget | null): boolean {
+      if (!(el instanceof Element)) return false;
+      const tag = el.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+      if (el instanceof HTMLElement && el.isContentEditable) return true;
+      return Boolean(el.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])'));
+    }
     function onKey(e: KeyboardEvent) {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
         e.preventDefault();
         void handleSave(false);
+        return;
+      }
+      if (!e.ctrlKey && !e.metaKey && !e.altKey && !e.isComposing && (e.key === '[' || e.key === ']' || e.key === '/')) {
+        if (
+          nsLightbox.peek()
+          || document.querySelector('.photo-lightbox-backdrop')
+          || document.querySelector('dialog[open]')
+          || isEditableTarget(document.activeElement)
+          || isEditableTarget(e.target)
+        ) return;
+        e.preventDefault();
+        if (e.key === '[') {
+          toggleLeftWing();
+        } else if (e.key === ']') {
+          toggleRightWing();
+        } else {
+          openRightWing({ kind: 'picker', job: 'all' });
+          requestAnimationFrame(() => {
+            const input = document.getElementById('picker-search') as HTMLInputElement | null;
+            input?.focus();
+          });
+        }
         return;
       }
       if (e.key !== 'Escape') return;
@@ -381,6 +411,7 @@ export function NorthStarStudio() {
               ref={placePillRef}
               class="place-pill"
               type="button"
+              title={`${T('ns.land.title')} ([)`}
               aria-expanded={landOpen ? 'true' : 'false'}
               onClick={toggleLeftWing}
             >
@@ -426,6 +457,7 @@ export function NorthStarStudio() {
             <button
               class="bar-btn bar-desktop-only"
               type="button"
+              title={`${T('ns.wing.atlas')} (])`}
               aria-pressed={drawer?.kind === 'atlas' ? 'true' : 'false'}
               onClick={() => {
                 if (drawer?.kind === 'atlas') {
@@ -440,6 +472,7 @@ export function NorthStarStudio() {
             <button
               class="bar-btn bar-btn-add bar-desktop-only"
               type="button"
+              title={`${T('ns.addPlant')} (/)`}
               aria-pressed={drawer?.kind === 'picker' ? 'true' : 'false'}
               onClick={() => {
                 if (drawer?.kind === 'picker') {
