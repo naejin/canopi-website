@@ -601,6 +601,14 @@ export function DesignBoard({ rep }: { rep: PaletteReport }) {
 
   const filtered = toxSort(rep.taxa.filter(filterFn));
   const isCompact = rep.taxa.length > 40;
+  const cardStateAttrs = (id: PlantId) => {
+    const inspected = nsDrawer.value?.kind === 'dossier' && nsDrawer.value.id === id;
+    return {
+      'data-inspected': inspected ? 'true' : 'false',
+      'data-verdict-delta': nsVerdictDeltaIds.value.has(id) ? 'true' : undefined,
+      'aria-current': inspected ? ('true' as const) : undefined,
+    };
+  };
   const toxCount = rep.taxa.filter((p) => toxicityStatusOf(p).status === 'toxic').length;
   const unkToxCount = rep.taxa.filter((p) => toxicityStatusOf(p).status === 'unknown').length;
   const safeToxCount = rep.taxa.filter((p) => toxicityStatusOf(p).status === 'not_toxic').length;
@@ -853,16 +861,12 @@ export function DesignBoard({ rep }: { rep: PaletteReport }) {
                         const spanStr = phaseSpanText(p);
                         const showPrefSun = prefersFullSunNote(p, l);
                         const vTone = v ? verdictStampTone(v.level) : 'unk';
-                        const isInspected = nsDrawer.value?.kind === 'dossier' && nsDrawer.value.id === p.id;
-                        const isVerdictDelta = nsVerdictDeltaIds.value.has(p.id);
                         return (
                           <button
                             key={p.id}
                             type="button"
                             class="ribbon-btn"
-                            data-inspected={isInspected ? 'true' : 'false'}
-                            data-verdict-delta={isVerdictDelta ? 'true' : undefined}
-                            aria-current={isInspected ? 'true' : undefined}
+                            {...cardStateAttrs(p.id)}
                             style={{ gridColumn: `${cStart} / ${cEnd}`, gridRow: idx + 1 }}
                             aria-label={`${fullName} · ${spanStr} · ${v ? verdictStampText(v.level) : ''}`}
                             onClick={() => openRightWing({ kind: 'dossier', id: p.id })}
@@ -924,16 +928,12 @@ export function DesignBoard({ rep }: { rep: PaletteReport }) {
           {filtered.slice(0, 48).map((p) => {
             const v = rep.verdicts.get(p.id);
             const url = p.image?.url ?? null;
-            const isInspected = nsDrawer.value?.kind === 'dossier' && nsDrawer.value.id === p.id;
-            const isVerdictDelta = nsVerdictDeltaIds.value.has(p.id);
             return (
               <button
                 key={p.id}
                 type="button"
                 class="photo-card"
-                data-inspected={isInspected ? 'true' : 'false'}
-                data-verdict-delta={isVerdictDelta ? 'true' : undefined}
-                aria-current={isInspected ? 'true' : undefined}
+                {...cardStateAttrs(p.id)}
                 onClick={() => openRightWing({ kind: 'dossier', id: p.id })}
               >
                 {url ? (

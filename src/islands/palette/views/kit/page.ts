@@ -11,7 +11,7 @@ import type { Strings } from '../../strings.ts';
 // plants on the climate's own list in the installed release (ClimateHand's "its own list, N plants").
 interface StartData { zones: { id: string; label: string; places: string; size: number }[]; contact: string; site: string }
 
-export interface GalleryFileRef {
+interface GalleryFileRef {
   url: string;
   sha256: string;
   bytes: number;

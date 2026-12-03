@@ -76,11 +76,13 @@ import {
   effectiveOverrides,
   ensureAllCatalogLoaded,
   ensureAllNamesLoaded,
+  ensureCatalogLayerValues,
   nsAllNames,
   nsAllTaxa,
   nsAtlasCompareId,
   nsAtlasScrollTop,
   nsAtlasTargetId,
+  nsCatalogLayerValues,
   nsDossierScrollById,
   nsDrawer,
   nsGuestZoneById,
@@ -361,15 +363,39 @@ function PickerDrawer({ rep, initialJob }: { rep: PaletteReport; initialJob: Job
     () => new Map(catalog.map((t) => [t.id, evaluatePlantVerdict(t, rep.eff2050)])),
     [catalog, rep.eff2050],
   );
+  const mergedLayerValues = useMemo(() => {
+    const cat = nsCatalogLayerValues.value;
+    const mem = nsLayerValues.value;
+    if (!cat.size) return mem;
+    if (!mem.size) return cat;
+    const out = new Map(cat);
+    for (const [id, vals] of mem) out.set(id, vals);
+    return out;
+  }, [nsCatalogLayerValues.value, nsLayerValues.value]);
+
+  useEffect(() => {
+    if (catalog.length > 0) void ensureCatalogLayerValues(catalog.map((t) => t.id));
+  }, [catalog, store.climate.value]);
+
   const pickerTracks = useMemo(() => {
     const gy = computeGrowingYear(
       catalog,
-      nsLayerValues.value,
+      mergedLayerValues,
       { lat: rep.eff.lat, country: rep.eff.country, zone: store.climate.value },
       rep.eff.hemisphere,
     );
     return gy.tracks;
-  }, [catalog, nsLayerValues.value, rep.eff.lat, rep.eff.country, rep.eff.hemisphere, store.climate.value]);
+  }, [catalog, mergedLayerValues, rep.eff.lat, rep.eff.country, rep.eff.hemisphere, store.climate.value]);
+
+  useEffect(() => {
+    const cur = nsPickerPreview.peek();
+    if (!cur) return;
+    const tr = pickerTracks.get(cur.id);
+    if (!tr) return;
+    if (tr.bloom.length !== cur.bloom.length || tr.fruiting.length !== cur.fruiting.length) {
+      nsPickerPreview.value = { ...cur, bloom: tr.bloom, fruiting: tr.fruiting };
+    }
+  }, [pickerTracks]);
   const nowMonth = MONTHS[new Date().getMonth()];
 
   const q = query.trim().toLowerCase();

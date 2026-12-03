@@ -398,6 +398,7 @@ function writeNsSessionSnapshot(): void {
 const nsExistingIds = signal<ReadonlySet<PlantId>>(idSetFromSession(initialSession.existingIds));
 export const nsCheckedIds = signal<ReadonlySet<PlantId>>(idSetFromSession(initialSession.checkedIds));
 export const nsLayerValues = signal<ReadonlyMap<PlantId, readonly LayerValue[]>>(new Map());
+export const nsCatalogLayerValues = signal<ReadonlyMap<PlantId, readonly LayerValue[]>>(new Map());
 export const nsAllNames = signal<readonly PlantNames[] | null>(null);
 export const nsAllTaxa = signal<readonly Taxon[] | null>(null);
 export const nsGuestZoneById = signal<ReadonlyMap<PlantId, ClimateZone>>(new Map());
@@ -780,6 +781,22 @@ export async function ensureAllNamesLoaded(): Promise<void> {
   try {
     nsAllNames.value = await src.names(currentLocale());
   } catch { /* ignore */ }
+}
+
+let catalogLayersKey = '';
+export async function ensureCatalogLayerValues(ids: readonly PlantId[]): Promise<void> {
+  const src = store.source.peek();
+  const z = store.climate.peek();
+  if (!src || !z || !ids.length) return;
+  const key = `${z}:${ids.length}`;
+  if (catalogLayersKey === key && nsCatalogLayerValues.peek().size > 0) return;
+  catalogLayersKey = key;
+  try {
+    const map = await src.layerValues(ids, z);
+    if (catalogLayersKey === key) nsCatalogLayerValues.value = map;
+  } catch {
+    if (catalogLayersKey === key) catalogLayersKey = '';
+  }
 }
 
 let catalogLoading = false;
