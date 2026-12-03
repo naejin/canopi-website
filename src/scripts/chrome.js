@@ -6,7 +6,7 @@ import { initClimate } from './climate.js';
 import { text } from './page-data.js';
 
 const root = document.documentElement;
-export const isDark = () => root.dataset.theme === 'dark' || (!root.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+const isDark = () => root.dataset.theme === 'dark' || (!root.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
 
 // onThemeChange runs now and after every theme change, for canvases that draw with the tokens.
 export function initChrome({ onThemeChange = () => {} } = {}) {

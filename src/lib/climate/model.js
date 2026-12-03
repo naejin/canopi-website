@@ -40,7 +40,7 @@ export const SLOTS = Object.freeze([
 ]);
 
 /** Bands per climate tile (8 variables × 9 slots). */
-export const CLIMATE_BANDS = VARIABLES.length * SLOTS.length;
+const CLIMATE_BANDS = VARIABLES.length * SLOTS.length;
 
 /**
  * Site-layer bands in band order, with their encoding (decoded = stored × scale + offset; soil:

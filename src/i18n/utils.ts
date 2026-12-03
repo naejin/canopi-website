@@ -42,10 +42,6 @@ export function t(key: string, lang: Locale, replacements?: Record<string, strin
   return value;
 }
 
-export function isLocale(value: string): value is Locale {
-  return locales.includes(value as Locale);
-}
-
 export function localizedUrl(path: string, lang: Locale): string {
   if (lang === defaultLocale) return path || '/';
   return `/${lang}${path}`;

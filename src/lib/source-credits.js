@@ -9,8 +9,8 @@ export const CREDIT_FILE = 'source_credits.tsv';
 export const CREDIT_COLUMNS = ['source', 'tags', 'name', 'credit', 'licence', 'licence_status', 'url', 'status'];
 // used: credited; held: not in the data yet, or measured only; internal: Canopi's own rules,
 // corrections and model output, never shown.
-export const CREDIT_STATUSES = ['used', 'held', 'internal'];
-export const LICENCE_STATUSES = ['confirmed', 'unconfirmed', 'permission', 'per_item', 'terms', 'none'];
+const CREDIT_STATUSES = ['used', 'held', 'internal'];
+const LICENCE_STATUSES = ['confirmed', 'unconfirmed', 'permission', 'per_item', 'terms', 'none'];
 const SOURCE_ID = /^[a-z0-9][a-z0-9_-]*$/;
 
 /** @typedef {{ source: string, tags: string[], name: string, credit: string, licence: string, licenceStatus: string, url: string, status: string }} Credit */

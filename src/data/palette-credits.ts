@@ -32,8 +32,8 @@ export interface ClimateCredit { id: string; title: string; citation: string | n
 /** canopi-climate's source ids → this page's data-credit ids, in the order the page lists them. */
 // SoilGrids 2.0 (topsoil/subsoil pH, texture, rockiness) and WGSRPD (native/introduced region labels)
 // are both actively read by the Plant Palette tool — zero served-only entries remain.
-export const SERVED_ONLY = new Set<string>();
-export const GRID_SOURCES: ReadonlyArray<readonly [string, string]> = [
+const SERVED_ONLY = new Set<string>();
+const GRID_SOURCES: ReadonlyArray<readonly [string, string]> = [
   ['chelsa-v2.1', 'chelsa'],
   ['beck2023', 'koppen-beck'],
   ['soilgrids-2.0', 'soilgrids'],
@@ -52,7 +52,7 @@ export const GRID_SOURCES: ReadonlyArray<readonly [string, string]> = [
   ['merit-hydro-v1.0.1', 'merit-hydro'],
 ];
 
-export const CLIMATE_REPO = 'https://github.com/opencanopi/canopi-climate';
+const CLIMATE_REPO = 'https://github.com/opencanopi/canopi-climate';
 
 export const GBIF = {
   /** The export's meta `gbif_fetched`: start/end, UTC. */
@@ -82,7 +82,7 @@ export function gbifCredit(): ToolCredit {
   };
 }
 
-export const MAP_CREDITS: readonly ToolCredit[] = [
+const MAP_CREDITS: readonly ToolCredit[] = [
   {
     id: 'openfreemap',
     name: 'OpenFreeMap',

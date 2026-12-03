@@ -9,7 +9,7 @@
 export const LOCALES = ['en', 'fr', 'es', 'pt', 'it', 'zh', 'de', 'ja', 'ko', 'nl', 'ru'];
 export const FROM = { email: 'contact@projectcanopi.com', name: 'Canopi website' };
 export const MAX_BODY = 32 * 1024;
-export const LIMITS = { name: 120, email: 254, message: 5000 };
+const LIMITS = { name: 120, email: 254, message: 5000 };
 export const TIMEOUT_MS = 10_000;
 export const EMAIL_RE = /^[^\s@<>"(),;:]+@[^\s@<>"(),;:]+\.[^\s@<>"(),;:]{2,}$/;
 // Control characters (C0 except tab and newline, DEL, C1) and Unicode line separators.
@@ -26,7 +26,7 @@ export const PERMANENT = new Set([
 const singleLine = (value) => value.replace(CONTROL, '').replace(/[\t\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
 
 // Returns { fields, errors }: the cleaned values and a code per invalid field.
-export function normalise(form) {
+function normalise(form) {
   const get = (key) => (typeof form.get(key) === 'string' ? form.get(key) : '');
   const fields = {
     name: singleLine(get('name')),
@@ -42,7 +42,7 @@ export function normalise(form) {
   return { fields, errors };
 }
 
-export function mailText({ name, email, message }, lang) {
+function mailText({ name, email, message }, lang) {
   return [
     `Name: ${name}`,
     `Email: ${email}`,

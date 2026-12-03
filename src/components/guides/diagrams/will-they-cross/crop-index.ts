@@ -6,7 +6,7 @@
 import type { Crop } from '../../../../data/crops';
 import type { GuideLang } from '../../../../i18n/guides';
 
-export interface IndexEntry { name: string; crop: string | null; href: string; }
+interface IndexEntry { name: string; crop: string | null; href: string; }
 export interface IndexLetter { letter: string; entries: IndexEntry[]; }
 
 // A row that names several crops ("Cabbage, kale, broccoli", "Beet and chard", "Piment et poivron")

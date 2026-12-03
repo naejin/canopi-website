@@ -7,7 +7,7 @@ export { guideDomains };
 
 // Entry ids are "<slug>/<lang>" (the glob loader names entries by path).
 export const slugOf = (entry: GuideEntry): string => entry.id.split('/')[0];
-export const langOf = (entry: GuideEntry): GuideLang => entry.id.split('/')[1] as GuideLang;
+const langOf = (entry: GuideEntry): GuideLang => entry.id.split('/')[1] as GuideLang;
 
 let all: GuideEntry[] | undefined;
 async function entries(): Promise<GuideEntry[]> {

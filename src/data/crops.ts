@@ -4,9 +4,9 @@
 // null and shows nothing; never fill one from another source. Crossing, ease and hybrid (CMS) values
 // are his estimates and his lists: the UI labels them "in Lofthouse's experience".
 
-export type L10n = { en: string; fr: string };
+type L10n = { en: string; fr: string };
 export const easeTiers = ['very-easy', 'easy', 'hard', 'very-hard'] as const;
-export type EaseTier = (typeof easeTiers)[number];
+type EaseTier = (typeof easeTiers)[number];
 
 export interface Pollination {
   by: 'self' | 'insects' | 'wind';

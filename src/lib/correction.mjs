@@ -12,7 +12,6 @@
 import { CONTROL, EMAIL_RE, FROM, LOCALES, PERMANENT, TIMEOUT_MS, withTimeout } from './contact.mjs';
 import { climateZones, zoneOfSiteId } from './palette/zones.ts';
 
-export { LOCALES };
 export const MAX_BODY = 16 * 1024;
 // current_value is measured as its JSON text.
 export const LIMITS = { plant_name: 200, current_value: 500, current_display: 500, proposed_value: 500, note: 2000, email: 254 };
@@ -20,7 +19,7 @@ export const REPORT_SCHEMA = 'canopi-correction-report/1';
 export const REPORT_START = '-----BEGIN CANOPI CORRECTION REPORT-----';
 export const REPORT_END = '-----END CANOPI CORRECTION REPORT-----';
 // What the reader agreed to; the form's consent line says the same.
-export const LICENCE = 'CC BY-SA 4.0';
+const LICENCE = 'CC BY-SA 4.0';
 // The climates of the site, written in the block as the export names them: the zone list
 // (src/lib/palette/zones.ts), derived, never copied.
 export const CLIMATES = [...climateZones];
@@ -35,7 +34,7 @@ const multiLine = (value) => value.replace(/\r\n?/g, '\n').replace(CONTROL, '').
 
 // Returns { report, email, errors }: the report as the block writes it (received_at added by the
 // handler), the reply address apart from it, and a code per invalid field.
-export function normalise(body) {
+function normalise(body) {
   const errors = {};
   const text = (key, clean) => {
     const value = body[key];
@@ -107,7 +106,7 @@ export const reportBlock = (report) => `${REPORT_START}\n${JSON.stringify(report
 // The readable part. Every value but the note is one line after its label (normalise makes them
 // single-line, JSON.stringify writes the catalog value on one line); the note keeps its lines, each
 // quoted behind "  | ", so no line of the mail starts with text the reporter wrote.
-export function mailText(report, hasEmail, site = null) {
+function mailText(report, hasEmail, site = null) {
   const note = report.note === null ? ['Note: (none)'] : ['Note:', ...report.note.split('\n').map((line) => `  | ${line}`)];
   return [
     `Plant: ${report.plant_name}`,

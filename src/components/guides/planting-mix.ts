@@ -1,7 +1,7 @@
 // The shares of a <PlantingMixBar>, in whole percent. Fails the build on parts that would draw an
 // empty or NaN bar: no parts, a value that is not a finite number >= 0, a zero total, an unknown tone.
-export const mixTones = { own: 6, old: 1, new: 5 } as const;
-export type MixTone = keyof typeof mixTones;
+const mixTones = { own: 6, old: 1, new: 5 } as const;
+type MixTone = keyof typeof mixTones;
 export interface MixPart { label: string; value: number; tone: MixTone; }
 
 export function mixShares(parts: MixPart[]): number[] {

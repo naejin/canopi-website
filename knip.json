@@ -10,5 +10,5 @@
     "scripts/**/*.mjs!"
   ],
   "ignoreBinaries": ["systemd-run", "uv"],
-  "ignoreDependencies": ["jscpd", "@ast-grep/cli"]
+  "ignoreDependencies": ["jscpd", "@ast-grep/cli", "vite"]
 }
