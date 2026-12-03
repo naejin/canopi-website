@@ -95,3 +95,123 @@ test('quatrefoilPetalScale is area-proportional (sqrt) with zero floor', async (
   assert.equal(quatrefoilPetalScale(1), 1);
   assert.equal(quatrefoilPetalScale(1.4), 1);
 });
+
+function makeMockReport({
+  taxaCount = 10,
+  coveredJobs = 6,
+  missingJobs = [],
+  noBackupJobs = [],
+  familyCount = 6,
+  monocultureWarn = false,
+  survivesAllCore = taxaCount,
+  activeMonthCount = 8,
+} = {}) {
+  const redundancyOk = missingJobs.length === 0 && noBackupJobs.length === 0;
+  const familyDiversityOk = !monocultureWarn && taxaCount > 0;
+  const shockSurvivalOk = taxaCount > 0 && survivesAllCore === taxaCount;
+  const seasonalityOk = activeMonthCount >= 6;
+  const strongPillars = [redundancyOk, familyDiversityOk, shockSurvivalOk, seasonalityOk].filter(Boolean).length;
+  return {
+    taxa: Array.from({ length: taxaCount }, (_, i) => ({ id: `p${i}` })),
+    coveredJobs,
+    missingJobs,
+    noBackupJobs,
+    growingYear: { activeMonths: Array.from({ length: activeMonthCount }, (_, i) => `M${i}`) },
+    robustness: {
+      strongPillars,
+      redundancyOk,
+      familyDiversityOk,
+      shockSurvivalOk,
+      seasonalityOk,
+      familyCount,
+      monocultureWarn,
+      survivesAllCore,
+    },
+  };
+}
+
+test('computeQuatrefoilPillars separates failing and passing scales and agrees on weakestPillar', async () => {
+  const { computeQuatrefoilPillars } = await import('../src/islands/palette/views/north-star/ns-helpers.ts');
+
+  // 1. Scale calibration: failing Jobs (6/6 covered, 5/6 backed up) & failing Shocks (9/10)
+  //    must NEVER look fuller than passing Months (6/12) or passing Families (3/6).
+  const mixed = computeQuatrefoilPillars(makeMockReport({
+    taxaCount: 10,
+    coveredJobs: 6,
+    missingJobs: [],
+    noBackupJobs: ['shelter'],
+    familyCount: 3,
+    monocultureWarn: false,
+    survivesAllCore: 9,
+    activeMonthCount: 6,
+  }));
+  assert.equal(mixed.strongCount, 2);
+  assert.deepEqual(
+    mixed.pillars.map((p) => [p.num, p.key]),
+    [[1, 'jobs'], [2, 'families'], [3, 'shocks'], [4, 'months']],
+  );
+  const passingScales = mixed.pillars.filter((p) => p.ok).map((p) => p.scale);
+  const failingScales = mixed.pillars.filter((p) => !p.ok).map((p) => p.scale);
+  assert.equal(passingScales.length, 2);
+  assert.equal(failingScales.length, 2);
+  assert.ok(
+    Math.max(...failingScales) < Math.min(...passingScales),
+    `failing petals (${failingScales.join(', ')}) must stay smaller than passing petals (${passingScales.join(', ')})`,
+  );
+  assert.equal(mixed.weakestPillar, 'shocks', '9/10 shocks (0.90) is weaker than 11/12 jobs (0.917)');
+
+  // 2. noBackupJobs-only failure still identifies 'jobs' as weakestPillar
+  const noBackupOnly = computeQuatrefoilPillars(makeMockReport({
+    taxaCount: 8,
+    coveredJobs: 6,
+    missingJobs: [],
+    noBackupJobs: ['mulch'],
+    familyCount: 6,
+    survivesAllCore: 8,
+    activeMonthCount: 6,
+  }));
+  assert.equal(noBackupOnly.strongCount, 3);
+  assert.equal(noBackupOnly.weakestPillar, 'jobs');
+  const [jobsP, , , monthsP] = noBackupOnly.pillars;
+  assert.ok(jobsP.scale < monthsP.scale, `failing jobs (${jobsP.scale}) < passing 6/12 months (${monthsP.scale})`);
+
+  // 3. All 4 strong -> weakestPillar is null, all scales >= 0.8
+  const allStrong = computeQuatrefoilPillars(makeMockReport({
+    taxaCount: 10,
+    coveredJobs: 6,
+    familyCount: 6,
+    survivesAllCore: 10,
+    activeMonthCount: 12,
+  }));
+  assert.equal(allStrong.strongCount, 4);
+  assert.equal(allStrong.weakestPillar, null);
+  assert.ok(allStrong.pillars.every((p) => p.ok && p.scale === 1));
+
+  // 4. Empty palette -> 0 strong, all 0 scale, deterministic weakestPillar
+  const empty = computeQuatrefoilPillars(makeMockReport({
+    taxaCount: 0,
+    coveredJobs: 0,
+    missingJobs: ['feeds_you', 'feeds_soil', 'helpers', 'mulch', 'ground', 'shelter'],
+    familyCount: 0,
+    survivesAllCore: 0,
+    activeMonthCount: 0,
+  }));
+  assert.equal(empty.strongCount, 0);
+  assert.ok(empty.pillars.every((p) => !p.ok && p.scale === 0));
+  assert.equal(empty.weakestPillar, 'jobs');
+
+  // 5. Monoculture failure stays below passing threshold and beats higher-progress failing pillars
+  const mono = computeQuatrefoilPillars(makeMockReport({
+    taxaCount: 5,
+    coveredJobs: 6,
+    noBackupJobs: ['shelter'],
+    familyCount: 2,
+    monocultureWarn: true,
+    survivesAllCore: 5,
+    activeMonthCount: 6,
+  }));
+  assert.equal(mono.strongCount, 2);
+  assert.equal(mono.weakestPillar, 'families');
+  const famP = mono.pillars[1];
+  assert.ok(!famP.ok && famP.scale > 0 && famP.scale <= 0.7);
+});

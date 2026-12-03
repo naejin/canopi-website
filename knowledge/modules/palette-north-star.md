@@ -4,7 +4,7 @@ title: Plant Palette North Star UI
 description: Clean-sheet North Star Plant Palette Builder UI (Arrival, 3-zone docked workbench with unified Studio Top Bar, Design Board, Plan Surface, Left/Right wings, Share popover, and PhotoLightbox) wired to computeReport() and Schema 4.11 across 11 locales.
 generated: { by: antigravity/deepcoder, at: 2026-12-03T12:53:18Z }
 verified:
-  - { by: antigravity/deepcoder, at: 2026-12-03T13:21:19Z }
+  - { by: antigravity/deepcoder, at: 2026-12-03T19:11:27Z }
 sources:
   - id: report-ts
     resource: ../../src/lib/palette/report.ts
@@ -24,28 +24,28 @@ sources:
   - id: designboard-tsx
     resource: ../../src/islands/palette/views/north-star/DesignBoard.tsx
     title: src/islands/palette/views/north-star/DesignBoard.tsx
-    digest: sha256:a8c61a8ca6d1f03a
-    last_modified: 2026-12-03T11:38:39Z
+    digest: sha256:920ddd54182c3147
+    last_modified: 2026-12-03T18:58:20Z
   - id: plansurface-tsx
     resource: ../../src/islands/palette/views/north-star/PlanSurface.tsx
     title: src/islands/palette/views/north-star/PlanSurface.tsx
     digest: sha256:bc8627092e6717d3
-    last_modified: 2026-12-03T13:07:46Z
+    last_modified: 2026-12-03T13:21:40Z
   - id: drawers-tsx
     resource: ../../src/islands/palette/views/north-star/Drawers.tsx
     title: src/islands/palette/views/north-star/Drawers.tsx
-    digest: sha256:ecd4fba6c852827e
-    last_modified: 2026-12-03T13:07:22Z
+    digest: sha256:077efd01d79b6b6f
+    last_modified: 2026-12-03T18:58:21Z
   - id: north-star-css
     resource: ../../src/styles/palette/north-star.css
     title: src/styles/palette/north-star.css
     digest: sha256:3418a8aaf75a4c59
-    last_modified: 2026-12-03T13:15:42Z
+    last_modified: 2026-12-03T13:21:40Z
   - id: print-css
     resource: ../../src/styles/palette/print.css
     title: src/styles/palette/print.css
     digest: sha256:cb5ead54fc27883c
-    last_modified: 2026-12-03T13:07:48Z
+    last_modified: 2026-12-03T13:21:40Z
 ---
 
 ## Overview

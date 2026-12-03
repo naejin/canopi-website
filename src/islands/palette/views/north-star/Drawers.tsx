@@ -39,6 +39,7 @@ import { PlantThumb, ScaleRootSvg, WalterLiethSvg } from './GuildVisuals.tsx';
 import { computeTrackCaps, localizedMonthLabels, MiniYearRibbon } from './PhenologyRibbon.tsx';
 import { buildLocalGalleryItems, licenceUrlFor, safeHttpHref, type LightboxPhoto } from './PhotoLightbox.tsx';
 import {
+  computeQuatrefoilPillars,
   doyToDateLabel,
   fmtNum,
   frostSourceLabel,
@@ -56,7 +57,6 @@ import {
   plantMatchesSunLevel,
   pollinationNote,
   pollinationShortWarn,
-  quatrefoilPetalScale,
   sanitizeSourceLabel,
   scenarioLabel,
   scenarioShort,
@@ -68,6 +68,7 @@ import {
   verdictBadgeClass,
   verdictStampText,
   verdictSymbolLabel,
+  type QuatrefoilPillarKey,
 } from './ns-helpers.ts';
 import {
   activePool,
@@ -1175,6 +1176,28 @@ function PickerDrawer({ rep, initialJob }: { rep: PaletteReport; initialJob: Job
   );
 }
 
+const QF_PETAL_GEOM: Record<
+  QuatrefoilPillarKey,
+  { path: string; mx: number; my: number; dx: number; dy: number; edgeX: number; edgeY: number }
+> = {
+  jobs: {
+    path: 'M108 102 C80 102 38 76 44 38 C82 32 108 74 108 102 Z',
+    mx: 24, my: 22, dx: -1, dy: -1, edgeX: 2, edgeY: 46,
+  },
+  families: {
+    path: 'M108 102 C108 74 134 32 172 38 C178 76 136 102 108 102 Z',
+    mx: 192, my: 22, dx: 1, dy: -1, edgeX: 214, edgeY: 46,
+  },
+  shocks: {
+    path: 'M108 102 C136 102 178 128 172 166 C134 172 108 130 108 102 Z',
+    mx: 192, my: 182, dx: 1, dy: 1, edgeX: 214, edgeY: 158,
+  },
+  months: {
+    path: 'M108 102 C108 130 82 172 44 166 C38 128 80 102 108 102 Z',
+    mx: 24, my: 182, dx: -1, dy: 1, edgeX: 2, edgeY: 158,
+  },
+};
+
 /** Verbatim port of mockup-v73.html Climate & Guild Atlas Drawer (L3593-3813). */
 function AtlasDrawer({ rep, swapFor }: { rep: PaletteReport; swapFor?: PlantId }) {
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -1230,7 +1253,7 @@ function AtlasDrawer({ rep, swapFor }: { rep: PaletteReport; swapFor?: PlantId }
   const dDry = eff2050.dryMonths != null && effToday.dryMonths != null ? eff2050.dryMonths - effToday.dryMonths : null;
   const fmtDelta = (v: number | null, unit: string) => v == null ? '—' : `${v > 0 ? '+' : ''}${fmtNum(v, 1)} ${unit}`;
 
-  const strongCount = rob.strongPillars;
+  const { pillars, strongCount, backedUpJobs, weakestPillar } = computeQuatrefoilPillars(rep);
   const tankDays = eff.tankDays ?? 0;
   const cddDays = eff.cddDays ?? 0;
   const maxTankScale = Math.max(tankDays, cddDays, 30);
@@ -1240,26 +1263,6 @@ function AtlasDrawer({ rep, swapFor }: { rep: PaletteReport; swapFor?: PlantId }
   const pctPh = (val: number) => Math.max(0, Math.min(100, ((val - 4.0) / 5.0) * 100));
   const topFamily = rob.familiesSorted[0] ?? ['—', 0];
 
-  // A6 Quatrefoil: area-proportional 0..1 petal scores (sqrt(v), no floor) + weakest pillar identification
-  const backedUpJobs = 6 - rep.missingJobs.length - rep.noBackupJobs.length;
-  const jobsScale = quatrefoilPetalScale((rep.coveredJobs + backedUpJobs) / 12);
-  const famScale = rep.taxa.length === 0
-    ? 0
-    : quatrefoilPetalScale(rob.monocultureWarn ? Math.min(0.55, rob.familyCount / Math.max(1, rep.taxa.length)) : Math.min(1, rob.familyCount / Math.min(rep.taxa.length, 6)));
-  const shockScale = rep.taxa.length === 0 ? 0 : quatrefoilPetalScale(rob.survivesAllCore / rep.taxa.length);
-  const monthScale = quatrefoilPetalScale(rep.growingYear.activeMonths.length / 12);
-
-  type PillarKey = 'jobs' | 'families' | 'shocks' | 'months';
-  const pillarScores: { key: PillarKey; ok: boolean; scale: number }[] = [
-    { key: 'jobs', ok: rob.redundancyOk, scale: jobsScale },
-    { key: 'families', ok: rob.familyDiversityOk, scale: famScale },
-    { key: 'shocks', ok: rob.shockSurvivalOk, scale: shockScale },
-    { key: 'months', ok: rob.seasonalityOk, scale: monthScale },
-  ];
-  const weakestPillar: PillarKey | null = strongCount >= 4
-    ? null
-    : ([...pillarScores].filter((p) => !p.ok).sort((a, b) => a.scale - b.scale)[0]?.key ?? null);
-
   // Aggregate unique bloom & fruiting months across the palette for Q4 A1b ribbon
   const aggBloom = MONTHS.filter((m) =>
     rep.taxa.some((t) => rep.growingYear.tracks.get(t.id)?.bloom.includes(m)),
@@ -1268,31 +1271,22 @@ function AtlasDrawer({ rep, swapFor }: { rep: PaletteReport; swapFor?: PlantId }
     rep.taxa.some((t) => rep.growingYear.tracks.get(t.id)?.fruiting.includes(m)),
   );
 
-  // Leader elbow geometry from weakest petal tip to its quadrant edge (hidden below 639px via .qf-leader CSS)
-  const leaderCoords = (k: PillarKey | null): { cx: number; cy: number; pts: string } | null => {
-    if (k === 'jobs') {
-      const r = Math.max(0.32, jobsScale);
-      const tipX = 108 - 64 * r, tipY = 102 - 64 * r;
-      return { cx: tipX, cy: tipY, pts: `${tipX.toFixed(1)},${tipY.toFixed(1)} ${Math.max(18, tipX - 16).toFixed(1)},46 2,46` };
-    }
-    if (k === 'families') {
-      const r = Math.max(0.32, famScale);
-      const tipX = 108 + 64 * r, tipY = 102 - 64 * r;
-      return { cx: tipX, cy: tipY, pts: `${tipX.toFixed(1)},${tipY.toFixed(1)} ${Math.min(198, tipX + 16).toFixed(1)},46 214,46` };
-    }
-    if (k === 'shocks') {
-      const r = Math.max(0.32, shockScale);
-      const tipX = 108 + 64 * r, tipY = 102 + 64 * r;
-      return { cx: tipX, cy: tipY, pts: `${tipX.toFixed(1)},${tipY.toFixed(1)} ${Math.min(198, tipX + 16).toFixed(1)},158 214,158` };
-    }
-    if (k === 'months') {
-      const r = Math.max(0.32, monthScale);
-      const tipX = 108 - 64 * r, tipY = 102 + 64 * r;
-      return { cx: tipX, cy: tipY, pts: `${tipX.toFixed(1)},${tipY.toFixed(1)} ${Math.max(18, tipX - 16).toFixed(1)},158 2,158` };
-    }
-    return null;
-  };
-  const weakLeader = leaderCoords(weakestPillar);
+  // Leader elbow geometry from weakest petal tip to its quadrant edge (hidden below 520px / 639px via .qf-leader CSS)
+  const weakPillar = weakestPillar ? pillars.find((p) => p.key === weakestPillar) ?? null : null;
+  const weakLeader = weakPillar
+    ? (() => {
+      const g = QF_PETAL_GEOM[weakPillar.key];
+      const r = Math.max(0.32, weakPillar.scale);
+      const tipX = 108 + g.dx * 64 * r;
+      const tipY = 102 + g.dy * 64 * r;
+      const elbowX = g.dx < 0 ? Math.max(18, tipX - 16) : Math.min(198, tipX + 16);
+      return {
+        cx: tipX,
+        cy: tipY,
+        pts: `${tipX.toFixed(1)},${tipY.toFixed(1)} ${elbowX.toFixed(1)},${g.edgeY} ${g.edgeX},${g.edgeY}`,
+      };
+    })()
+    : null;
 
   const texture = soilTextureLabel(store.location.value?.lookup?.soil?.texture);
   const terrain = store.location.value?.lookup?.v07?.terrain ?? null;
@@ -1359,7 +1353,7 @@ function AtlasDrawer({ rep, swapFor }: { rep: PaletteReport; swapFor?: PlantId }
           <div style={{ fontSize: '15px', fontWeight: 600, marginTop: '2px' }}>{T('ns.atlas.pillarsStrong', { n: strongCount })}</div>
         </div>
 
-        <div class="qf-layout">
+        <div class="qf-layout" data-weakest-pillar={weakestPillar ?? ''}>
           {/* Q1: Top-left (Jobs) */}
           <div class={`qf-quad qf-q1 ${weakestPillar === 'jobs' ? 'weak' : ''}`.trim()}>
             <div class="qf-q-head">
@@ -1388,71 +1382,83 @@ function AtlasDrawer({ rep, swapFor }: { rep: PaletteReport; swapFor?: PlantId }
             {weakestPillar === 'families' && <p class="qf-weak-sent">{T('ns.pillar.weak.families')}</p>}
           </div>
 
-          {/* Center: Proportional 4-Petal Quatrefoil SVG (area-proportional sqrt(v), 0 = dashed outline only) */}
+          {/* Center: Proportional 4-Petal Quatrefoil SVG (pass-calibrated scales, colour synced to pillar ok status, 1..4 quadrant markers) */}
           <div class="qf-center">
-            <svg width="216" height="204" viewBox="0 0 216 204" role="img" aria-label={T('ns.atlas.pillarsStrong', { n: strongCount })}>
+            <svg class="qf-svg" width="216" height="204" viewBox="0 0 216 204" role="img" aria-label={T('ns.atlas.pillarsStrong', { n: strongCount })}>
               <line x1="108" y1="16" x2="108" y2="188" stroke="var(--border)" stroke-width="1" stroke-dasharray="2 3" />
               <line x1="22" y1="102" x2="194" y2="102" stroke="var(--border)" stroke-width="1" stroke-dasharray="2 3" />
-              <g fill="none" stroke="var(--border-strong)" stroke-width="1.2" stroke-dasharray="3 2">
-                <path d="M108 102 C80 102 38 76 44 38 C82 32 108 74 108 102 Z" />
-                <path d="M108 102 C108 74 134 32 172 38 C178 76 136 102 108 102 Z" />
-                <path d="M108 102 C136 102 178 128 172 166 C134 172 108 130 108 102 Z" />
-                <path d="M108 102 C108 130 82 172 44 166 C38 128 80 102 108 102 Z" />
+              <g fill="none" stroke-dasharray="3 2">
+                {pillars.map((p) => {
+                  const g = QF_PETAL_GEOM[p.key];
+                  const isWeak = weakestPillar === p.key;
+                  const zeroFail = !p.ok && p.scale === 0;
+                  return (
+                    <path
+                      key={p.key}
+                      d={g.path}
+                      stroke={zeroFail ? 'var(--accent)' : 'var(--border-strong)'}
+                      stroke-width={zeroFail ? (isWeak ? '2' : '1.5') : '1.2'}
+                      data-qf-petal={zeroFail ? p.key : undefined}
+                      data-qf-status={zeroFail ? 'check' : undefined}
+                      data-qf-weakest={zeroFail ? (isWeak ? 'true' : 'false') : undefined}
+                      data-qf-scale={zeroFail ? '0.000' : undefined}
+                    />
+                  );
+                })}
               </g>
-              {/* NW: Jobs */}
-              {jobsScale > 0 && (
-                <g transform={`translate(108 102) scale(${jobsScale.toFixed(3)}) translate(-108 -102)`}>
-                  <path
-                    d="M108 102 C80 102 38 76 44 38 C82 32 108 74 108 102 Z"
-                    fill={weakestPillar === 'jobs' ? 'var(--accent)' : 'var(--plant-green)'}
-                    fill-opacity={weakestPillar === 'jobs' ? '0.28' : '0.24'}
-                    stroke={weakestPillar === 'jobs' ? 'var(--accent)' : 'var(--plant-green)'}
-                    stroke-width={weakestPillar === 'jobs' ? '2' : '1.8'}
-                  />
-                </g>
-              )}
-              {/* NE: Families */}
-              {famScale > 0 && (
-                <g transform={`translate(108 102) scale(${famScale.toFixed(3)}) translate(-108 -102)`}>
-                  <path
-                    d="M108 102 C108 74 134 32 172 38 C178 76 136 102 108 102 Z"
-                    fill={weakestPillar === 'families' ? 'var(--accent)' : 'var(--plant-green)'}
-                    fill-opacity={weakestPillar === 'families' ? '0.28' : '0.24'}
-                    stroke={weakestPillar === 'families' ? 'var(--accent)' : 'var(--plant-green)'}
-                    stroke-width={weakestPillar === 'families' ? '2' : '1.8'}
-                  />
-                </g>
-              )}
-              {/* SE: Climate shocks */}
-              {shockScale > 0 && (
-                <g transform={`translate(108 102) scale(${shockScale.toFixed(3)}) translate(-108 -102)`}>
-                  <path
-                    d="M108 102 C136 102 178 128 172 166 C134 172 108 130 108 102 Z"
-                    fill={weakestPillar === 'shocks' ? 'var(--accent)' : 'var(--plant-green)'}
-                    fill-opacity={weakestPillar === 'shocks' ? '0.28' : '0.24'}
-                    stroke={weakestPillar === 'shocks' ? 'var(--accent)' : 'var(--plant-green)'}
-                    stroke-width={weakestPillar === 'shocks' ? '2' : '1.8'}
-                  />
-                </g>
-              )}
-              {/* SW: Active months */}
-              {monthScale > 0 && (
-                <g transform={`translate(108 102) scale(${monthScale.toFixed(3)}) translate(-108 -102)`}>
-                  <path
-                    d="M108 102 C108 130 82 172 44 166 C38 128 80 102 108 102 Z"
-                    fill={weakestPillar === 'months' ? 'var(--accent)' : 'var(--plant-green)'}
-                    fill-opacity={weakestPillar === 'months' ? '0.28' : '0.24'}
-                    stroke={weakestPillar === 'months' ? 'var(--accent)' : 'var(--plant-green)'}
-                    stroke-width={weakestPillar === 'months' ? '2' : '1.8'}
-                  />
-                </g>
-              )}
+              {pillars.map((p) => {
+                if (p.scale <= 0) return null;
+                const g = QF_PETAL_GEOM[p.key];
+                const isWeak = weakestPillar === p.key;
+                const tone = p.ok ? 'var(--plant-green)' : 'var(--accent)';
+                return (
+                  <g key={p.key} transform={`translate(108 102) scale(${p.scale.toFixed(3)}) translate(-108 -102)`}>
+                    <path
+                      d={g.path}
+                      fill={tone}
+                      fill-opacity={p.ok ? '0.24' : isWeak ? '0.32' : '0.22'}
+                      stroke={tone}
+                      stroke-width={p.ok ? '1.8' : isWeak ? '2.4' : '1.6'}
+                      data-qf-petal={p.key}
+                      data-qf-status={p.ok ? 'ok' : 'check'}
+                      data-qf-weakest={isWeak ? 'true' : 'false'}
+                      data-qf-scale={p.scale.toFixed(3)}
+                    />
+                  </g>
+                );
+              })}
               {weakLeader && (
                 <g class="qf-leader" aria-hidden="true">
                   <polyline points={weakLeader.pts} fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
                   <circle cx={weakLeader.cx.toFixed(1)} cy={weakLeader.cy.toFixed(1)} r="3.5" fill="var(--accent)" />
                 </g>
               )}
+              {pillars.map((p) => {
+                const g = QF_PETAL_GEOM[p.key];
+                const isWeak = weakestPillar === p.key;
+                return (
+                  <g key={p.key} class="qf-marker" data-qf-marker={String(p.num)} data-qf-pillar={p.key} aria-hidden="true">
+                    <circle
+                      cx={g.mx}
+                      cy={g.my}
+                      r="10"
+                      fill={isWeak ? 'var(--pal-warn-bg)' : 'var(--surface)'}
+                      stroke={p.ok ? 'var(--plant-green)' : 'var(--accent)'}
+                      stroke-width={isWeak ? '1.8' : '1.2'}
+                    />
+                    <text
+                      x={g.mx}
+                      y={g.my + 3.8}
+                      text-anchor="middle"
+                      font-size="11"
+                      font-weight="600"
+                      fill={p.ok ? 'var(--text)' : 'var(--pal-warn)'}
+                    >
+                      {p.num}
+                    </text>
+                  </g>
+                );
+              })}
               <circle cx="108" cy="102" r="16" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.4" />
               <text x="108" y="106.5" text-anchor="middle" font-size="12.5" font-weight="600" fill="var(--text)">{strongCount}/4</text>
             </svg>

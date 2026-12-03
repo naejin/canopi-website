@@ -4,6 +4,7 @@ import type {
   EffectiveSiteClimate,
   FrostFact,
   JobId,
+  PaletteReport,
   Phase,
   ReportHorizonId,
   ReportVerdictLevel,
@@ -468,6 +469,75 @@ export function toxBadgeInfo(t: Taxon): { cls: string; text: string } | null {
 export function quatrefoilPetalScale(score01: number): number {
   const clamped = Math.max(0, Math.min(1, score01));
   return clamped <= 0 ? 0 : Math.sqrt(clamped);
+}
+
+export type QuatrefoilPillarKey = 'jobs' | 'families' | 'shocks' | 'months';
+
+interface QuatrefoilPillar {
+  key: QuatrefoilPillarKey;
+  num: 1 | 2 | 3 | 4;
+  ok: boolean;
+  scale: number;
+}
+
+interface QuatrefoilSummary {
+  pillars: readonly [QuatrefoilPillar, QuatrefoilPillar, QuatrefoilPillar, QuatrefoilPillar];
+  strongCount: number;
+  backedUpJobs: number;
+  weakestPillar: QuatrefoilPillarKey | null;
+}
+
+// Calibrated around the pass threshold so a failing ('Check') petal (<= 0.70 radius)
+// never looks fuller than a passing ('Fits') petal (>= 0.80 radius).
+const QF_FAIL_MAX_SCORE = 0.49;
+const QF_PASS_MIN_SCORE = 0.64;
+
+function calibratedPillarScale(ok: boolean, progress01: number): number {
+  const clamped = Math.max(0, Math.min(1, progress01));
+  if (ok) {
+    return quatrefoilPetalScale(QF_PASS_MIN_SCORE + (1 - QF_PASS_MIN_SCORE) * clamped);
+  }
+  if (clamped <= 0) return 0;
+  return quatrefoilPetalScale(clamped * QF_FAIL_MAX_SCORE);
+}
+
+export function computeQuatrefoilPillars(rep: PaletteReport): QuatrefoilSummary {
+  const rob = rep.robustness;
+  const backedUpJobs = 6 - rep.missingJobs.length - rep.noBackupJobs.length;
+
+  const jobsProgress = rob.redundancyOk ? 1 : (rep.coveredJobs + backedUpJobs) / 12;
+  const famProgress = rep.taxa.length === 0
+    ? 0
+    : rob.familyDiversityOk
+      ? Math.min(1, rob.familyCount / Math.min(rep.taxa.length, 6))
+      : Math.min(1, rob.familyCount / Math.max(1, rep.taxa.length));
+  const shockProgress = rep.taxa.length === 0 ? 0 : rob.survivesAllCore / rep.taxa.length;
+  const monthProgress = rob.seasonalityOk
+    ? (rep.growingYear.activeMonths.length - 6) / 6
+    : rep.growingYear.activeMonths.length / 6;
+
+  const pillars: [QuatrefoilPillar, QuatrefoilPillar, QuatrefoilPillar, QuatrefoilPillar] = [
+    { key: 'jobs', num: 1, ok: rob.redundancyOk, scale: calibratedPillarScale(rob.redundancyOk, jobsProgress) },
+    { key: 'families', num: 2, ok: rob.familyDiversityOk, scale: calibratedPillarScale(rob.familyDiversityOk, famProgress) },
+    { key: 'shocks', num: 3, ok: rob.shockSurvivalOk, scale: calibratedPillarScale(rob.shockSurvivalOk, shockProgress) },
+    { key: 'months', num: 4, ok: rob.seasonalityOk, scale: calibratedPillarScale(rob.seasonalityOk, monthProgress) },
+  ];
+
+  const strongCount = rob.strongPillars;
+  const weakestPillar: QuatrefoilPillarKey | null = strongCount >= 4
+    ? null
+    : ([...pillars].filter((p) => !p.ok).sort((a, b) => a.scale - b.scale)[0]?.key ?? null);
+
+  return { pillars, strongCount, backedUpJobs, weakestPillar };
+}
+
+export function pillarLabel(key: QuatrefoilPillarKey): string {
+  switch (key) {
+    case 'jobs': return T('ns.pillar.jobs');
+    case 'families': return T('ns.pillar.families');
+    case 'shocks': return T('ns.pillar.shocks');
+    case 'months': return T('ns.pillar.months');
+  }
 }
 
 // A6: Non-fruit/seed-harvested (leaf, root, flower, fodder, fibre, clonal) & parthenocarpic genera

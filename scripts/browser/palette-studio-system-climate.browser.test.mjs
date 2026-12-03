@@ -4,6 +4,14 @@ import assert from 'node:assert/strict';
 import { has, useHarness } from './helpers.mjs';
 import { clickNth, closeDrawerWithEscape, horizontalOverflow, openSuggestedPalette, pageErrorsOf, PFAF_PATTERN, RAW_TECH_PATTERN } from './studio-helpers.mjs';
 
+async function setNativeInput(page, id, value) {
+  await page.evaluate((elId, nextVal) => {
+    const el = document.getElementById(elId);
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, nextVal);
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  }, id, value);
+}
+
 useHarness();
 
 test('Climate & Guild Atlas (Why?): Shift Passport, Walter-Lieth SVG, Water Tank, and 10-Scenario Matrix @real-data', async () => {
@@ -156,11 +164,7 @@ test('Live regressions: Studio Top Bar site/overflow menu stacking, anchored ove
   assert.ok(before.fits > 0, `starter guild starts with thriving plants (${before.txt})`);
 
   // Extreme pH (4.5) drops thriving count live
-  await page.evaluate(() => {
-    const el = document.getElementById('ph-input');
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, '4.5');
-    el.dispatchEvent(new Event('input', { bubbles: true }));
-  });
+  await setNativeInput(page, 'ph-input', '4.5');
   const afterPh = await waitForFits('lt', before.fits);
   assert.ok(afterPh.fits < before.fits, `tuning pH to 4.5 lowers Guild Pulse count (${before.txt} -> ${afterPh.txt})`);
 
@@ -170,22 +174,14 @@ test('Live regressions: Studio Top Bar site/overflow menu stacking, anchored ove
   assert.equal(afterPhReset.fits, before.fits, `resetting pH restores Guild Pulse count (${afterPhReset.txt})`);
 
   // Extreme freeze (-30 C) drops thriving count live
-  await page.evaluate(() => {
-    const el = document.getElementById('freeze-input');
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, '-30');
-    el.dispatchEvent(new Event('input', { bubbles: true }));
-  });
+  await setNativeInput(page, 'freeze-input', '-30');
   const afterFreeze = await waitForFits('lt', before.fits);
   assert.ok(afterFreeze.fits < before.fits, `tuning freeze to -30 C lowers Guild Pulse count (${before.txt} -> ${afterFreeze.txt})`);
 
   // Reset freeze, then test extreme dry spell (120 d)
   await page.click('.tune-details .edit-reset');
   await waitForFits('eq', before.fits);
-  await page.evaluate(() => {
-    const el = document.getElementById('cdd-input');
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, '120');
-    el.dispatchEvent(new Event('input', { bubbles: true }));
-  });
+  await setNativeInput(page, 'cdd-input', '120');
   const afterCdd = await waitForFits('lt', before.fits);
   assert.ok(afterCdd.fits < before.fits, `tuning dry spell to 120 d lowers Guild Pulse count (${before.txt} -> ${afterCdd.txt})`);
 
@@ -277,4 +273,109 @@ test('Wave 2: A2 Guild Elevation silhouettes & canopy light bands + A7 Herbarium
   assert.ok(dossier.phMarkers >= 1, 'distinct triangle .ph-marker polygons render on pH track');
   assert.ok(/Height|unknown/i.test(dossier.scaleMeta), `A7 Scale & Root HTML captions carry words (${dossier.scaleMeta})`);
   assert.deepEqual(await pageErrorsOf(page), [], 'zero console/page errors across Wave 2 A2 + A7');
+});
+
+test('Climate Quatrefoil sync: petal colours, Design Board weakest-pillar agreement, scale ordering, and 1..4 markers @real-data', async () => {
+  const inspectQuatrefoil = async (page) => page.evaluate(() => {
+    const pill = document.querySelector('.pulse-chips button[data-weakest-pillar]');
+    const pillText = pill?.textContent?.trim() ?? '';
+    const pillMatch = pillText.match(/(\d)\s*(?:\/|of)\s*4/i);
+    const strongCount = pillMatch ? Number(pillMatch[1]) : -1;
+    const pillWeakest = pill?.getAttribute('data-weakest-pillar') ?? '';
+    const qf = document.querySelector('.drawer .qf-layout');
+    const qfWeakest = qf?.getAttribute('data-weakest-pillar') ?? '';
+    const weakCardHead = qf?.querySelector('.qf-quad.weak .qf-q-head span')?.textContent?.trim() ?? '';
+    const petals = [...document.querySelectorAll('.drawer .qf-svg [data-qf-petal]')].map((el) => ({
+      key: el.getAttribute('data-qf-petal'),
+      status: el.getAttribute('data-qf-status'),
+      weakest: el.getAttribute('data-qf-weakest') === 'true',
+      scale: Number(el.getAttribute('data-qf-scale')),
+      stroke: el.getAttribute('stroke'),
+      strokeWidth: Number(el.getAttribute('stroke-width')),
+    }));
+    const markers = [...document.querySelectorAll('.drawer .qf-svg .qf-marker')].map((g) => {
+      const r = g.getBoundingClientRect();
+      return {
+        num: g.getAttribute('data-qf-marker'),
+        pillar: g.getAttribute('data-qf-pillar'),
+        text: g.querySelector('text')?.textContent?.trim() ?? '',
+        visible: r.width > 0 && r.height > 0,
+      };
+    });
+    return { pillText, strongCount, pillWeakest, qfWeakest, weakCardHead, petals, markers };
+  });
+
+  const assertQuatrefoilInvariants = (info, label) => {
+    assert.ok(info.strongCount >= 0 && info.strongCount <= 4, `${label}: valid strongCount (${info.pillText})`);
+    assert.equal(info.pillWeakest, info.qfWeakest, `${label}: Design Board pill and Atlas Quatrefoil agree on weakestPillar`);
+    if (info.qfWeakest) {
+      const cleanCardName = info.weakCardHead.replace(/^\d+\.\s*/, '');
+      assert.ok(
+        info.pillText.toLowerCase().includes(cleanCardName.toLowerCase()),
+        `${label}: Design Board pill (${info.pillText}) matches Atlas weakest card (${info.weakCardHead})`,
+      );
+    }
+    assert.equal(info.petals.length, 4, `${label}: renders all 4 pillar petals`);
+    const okPetals = info.petals.filter((p) => p.status === 'ok');
+    const failPetals = info.petals.filter((p) => p.status === 'check');
+    assert.equal(okPetals.length, info.strongCount, `${label}: strongCount (${info.strongCount}) green petals`);
+    assert.equal(failPetals.length, 4 - info.strongCount, `${label}: 4 - strongCount ochre petals`);
+    assert.ok(okPetals.every((p) => p.stroke === 'var(--plant-green)'), `${label}: every Fits petal uses --plant-green`);
+    assert.ok(failPetals.every((p) => p.stroke === 'var(--accent)'), `${label}: every Check petal uses --accent (ochre)`);
+    if (failPetals.length > 0) {
+      const weakOnes = failPetals.filter((p) => p.weakest);
+      assert.equal(weakOnes.length, 1, `${label}: exactly 1 weakest failing petal`);
+      for (const other of failPetals.filter((p) => !p.weakest)) {
+        assert.ok(
+          weakOnes[0].strokeWidth > other.strokeWidth,
+          `${label}: weakest petal stroke (${weakOnes[0].strokeWidth}) > non-weakest failing petal (${other.strokeWidth})`,
+        );
+      }
+    }
+    if (okPetals.length > 0 && failPetals.length > 0) {
+      const maxFail = Math.max(...failPetals.map((p) => p.scale));
+      const minOk = Math.min(...okPetals.map((p) => p.scale));
+      assert.ok(maxFail < minOk, `${label}: failing scale (${maxFail}) < passing scale (${minOk})`);
+    }
+    assert.deepEqual(
+      info.markers.map((m) => [m.num, m.pillar, m.text, m.visible]),
+      [
+        ['1', 'jobs', '1', true],
+        ['2', 'families', '2', true],
+        ['3', 'shocks', '3', true],
+        ['4', 'months', '4', true],
+      ],
+      `${label}: 1..4 quadrant SVG markers render visibly for jobs/families/shocks/months`,
+    );
+  };
+
+  // 1. Desktop (1280px, docked 480px Right Wing where .qf-leader is hidden)
+  const desktop = await openSuggestedPalette({ width: 1280, theme: 'light' });
+  await clickNth(desktop, '.studio-right .bar-btn:not(.bar-btn-add)', 0);
+  assert.ok(await has(desktop, '.drawer .qf-svg', 8_000), 'Quatrefoil SVG renders in desktop Atlas wing');
+  assertQuatrefoilInvariants(await inspectQuatrefoil(desktop), 'desktop-1280-initial');
+
+  // Tune freeze to -30 C (Left Wing auto-parks Right Wing at 1280px), then re-open Atlas to verify multi-failing ochre sync
+  await clickNth(desktop, '.place-pill', 0);
+  await desktop.waitForSelector('.land-panel[role="complementary"]', { timeout: 4_000 });
+  await clickNth(desktop, '.land-panel .tune-details summary', 0);
+  await desktop.waitForSelector('#freeze-input', { timeout: 4_000 });
+  await setNativeInput(desktop, 'freeze-input', '-30');
+  await clickNth(desktop, '.studio-right .bar-btn:not(.bar-btn-add)', 0);
+  assert.ok(await has(desktop, '.drawer .qf-svg', 8_000), 'Quatrefoil SVG re-opens after tuning freeze');
+  await desktop.waitForFunction(
+    () => document.querySelectorAll('.drawer .qf-svg [data-qf-petal][data-qf-status="check"]').length >= 2,
+    { timeout: 4_000 },
+  );
+  assertQuatrefoilInvariants(await inspectQuatrefoil(desktop), 'desktop-1280-multi-fail');
+  assert.ok((await horizontalOverflow(desktop)) <= 1, 'zero horizontal overflow on desktop Atlas');
+  assert.deepEqual(await pageErrorsOf(desktop), [], 'zero console/page errors on desktop Atlas');
+
+  // 2. Mobile (390px, full-screen Atlas drawer where .qf-leader is hidden)
+  const mobile = await openSuggestedPalette({ width: 390, theme: 'dark' });
+  await mobile.click('.pulse-chips button[data-weakest-pillar]');
+  assert.ok(await has(mobile, '.drawer .qf-svg', 8_000), 'Quatrefoil SVG renders on mobile Atlas');
+  assertQuatrefoilInvariants(await inspectQuatrefoil(mobile), 'mobile-390-dark');
+  assert.ok((await horizontalOverflow(mobile)) <= 1, 'zero horizontal overflow on mobile Atlas');
+  assert.deepEqual(await pageErrorsOf(mobile), [], 'zero console/page errors on mobile Atlas');
 });

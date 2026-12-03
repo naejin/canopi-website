@@ -14,6 +14,7 @@ import {
   type CalCellState,
 } from './PhenologyRibbon.tsx';
 import {
+  computeQuatrefoilPillars,
   fmtNum,
   jobGlyphName,
   jobLabel,
@@ -26,6 +27,7 @@ import {
   phaseSpanText,
   phaseWordLabel,
   phaseYearLabel,
+  pillarLabel,
   plantLightKey,
   plantNicheLightKey,
   pollinationShortWarn,
@@ -256,15 +258,8 @@ function PulseCard({ rep }: { rep: PaletteReport }) {
     ? T('ns.pulse.crownOver', { x: Math.round(crownBudget.budgetPct / 100) })
     : T('ns.pulse.crownBudget', { pct: Math.round(crownBudget.budgetPct), m2: `${Math.round(crownBudget.netPlotM2)} m²` });
 
-  const weakestLabel = missingJobs.length > 0
-    ? T('ns.pillar.jobs')
-    : robustness.monocultureWarn
-      ? T('ns.pillar.families')
-      : robustness.survivesAllCore < rep.taxa.length && robustness.worstScenario
-        ? scenarioShort(robustness.worstScenario.id)
-        : !robustness.seasonalityOk
-          ? T('ns.pillar.months')
-          : null;
+  const { weakestPillar } = computeQuatrefoilPillars(rep);
+  const weakestLabel = weakestPillar ? pillarLabel(weakestPillar) : null;
 
   const lightCounts: Record<LightKey, number> = { full_sun: 0, mostly_sun: 0, part_shade: 0, shade: 0, unknown: 0 };
   for (const t of rep.taxa) lightCounts[plantLightKey(t)]++;
@@ -289,6 +284,7 @@ function PulseCard({ rep }: { rep: PaletteReport }) {
         <button
           type="button"
           class={`pill pill-btn ${robustness.strongPillars < 4 ? 'pill-warn' : 'pill-ok'}`}
+          data-weakest-pillar={weakestPillar ?? ''}
           onClick={() => openRightWing({ kind: 'atlas', tab: 'climate' })}
         >
           {T('ns.pulse.robustness', { strong: robustness.strongPillars })}
