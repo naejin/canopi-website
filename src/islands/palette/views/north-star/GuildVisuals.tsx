@@ -14,7 +14,7 @@ import {
   type HabitSilhouetteKind,
 } from '../../../../lib/botanical-silhouettes.ts';
 import type { EffectiveSiteClimate, PaletteReport, PlantId, Taxon } from '../../../../lib/palette/index.ts';
-import { isStructuralVine, months as MONTHS, vineSupportTree } from '../../../../lib/palette/index.ts';
+import { isStructuralVine, months as MONTHS, sizeClassOf, vineSupportTree } from '../../../../lib/palette/index.ts';
 import { T } from '../../strings.ts';
 import { Glyph } from '../kit/Glyph.tsx';
 import {
@@ -190,18 +190,26 @@ export function GuildProfileSvg({ rep }: { rep: PaletteReport }) {
   const ordered = [...rep.taxa].sort(
     (a, b) => (a.traits.height_m?.max ?? 1) - (b.traits.height_m?.max ?? 1) || taxCommonName(a).localeCompare(taxCommonName(b)),
   );
-  const shown = ordered.length <= 10 ? ordered : ordered.filter((_, i) => i % Math.ceil(ordered.length / 10) === 0).slice(0, 10);
-  const maxH = Math.max(3, ...shown.map((p) => p.traits.height_m?.max ?? 0));
+  const shown = ordered.length <= 10
+    ? ordered
+    : Array.from({ length: 10 }, (_, k) => ordered[Math.round((k * (ordered.length - 1)) / 9)]);
   const maxRoomM = rep.eff.roomLimitM;
+  const drawnHeightM = (p: Taxon): number | null => {
+    const rawH = p.traits.height_m?.max ?? null;
+    if (!isStructuralVine(p)) return rawH;
+    const supH = vineSupportTree(p, rep.taxa)?.traits.height_m?.max ?? null;
+    if (supH != null) return rawH != null ? Math.min(rawH, supH) : supH;
+    return rawH != null ? Math.min(rawH, maxRoomM ?? 3) : null;
+  };
+  const maxH = Math.max(3, ...shown.map((p) => drawnHeightM(p) ?? 0));
   const scaleTopM = Math.max(maxH, maxRoomM != null && maxH <= maxRoomM * 1.4 ? maxRoomM + 1 : 0);
   const hasAnyTree = shown.some((p) => {
     const k = classifyHabitSilhouette(p.traits.habit, p.traits.height_m?.max ?? null, p.traits.width_max_m ?? null);
     return k === 'round_tree' || k === 'columnar_tree' || k === 'spreading_tree';
   });
-  const anyTallerThanRoom = maxRoomM != null && shown.some((p) => {
-    const h = isStructuralVine(p) ? (vineSupportTree(p, rep.taxa)?.traits.height_m?.max ?? null) : (p.traits.height_m?.max ?? null);
-    return h != null && h > maxRoomM;
-  });
+  const isTallerThanRoom = (p: Taxon): boolean =>
+    maxRoomM != null && sizeClassOf(p) !== 'climber' && p.traits.height_m?.max != null && p.traits.height_m.max > maxRoomM;
+  const anyTallerThanRoom = shown.some(isTallerThanRoom);
   const W = 780, soilY = 148, aboveH = 114, leftPad = 136, rightPad = hasAnyTree ? 106 : 22;
   const plotLeft = 78;
   const topY = soilY - aboveH;
@@ -220,9 +228,10 @@ export function GuildProfileSvg({ rep }: { rep: PaletteReport }) {
   const placed = shown.map((p, idx) => {
     const cx = leftPad + (idx + 0.5) * slotW;
     const hVal = p.traits.height_m?.max ?? null;
+    const drawH = drawnHeightM(p);
     const wVal = p.traits.width_max_m ?? null;
     const kind = classifyHabitSilhouette(p.traits.habit, hVal, wVal);
-    const pH = hVal != null ? Math.max(10, Math.min(aboveH - 4, hVal * pxPerM)) : 38;
+    const pH = drawH != null ? Math.max(10, Math.min(aboveH - 4, drawH * pxPerM)) : 38;
     const pW = wVal != null ? Math.max(16, Math.min(slotW * 0.9, wVal * pxPerM)) : Math.max(18, Math.min(slotW * 0.72, pH * 0.65));
     posById.set(p.id, { cx, topY: soilY - pH });
     return { p, idx, cx, hVal, wVal, kind, pH, pW };
@@ -237,23 +246,38 @@ export function GuildProfileSvg({ rep }: { rep: PaletteReport }) {
   const yShrubTop = soilY - bands.shrubTopM * pxPerM;
   const shadeW = Math.max(24, bands.shadeRightX - bands.shadeLeftX);
 
-  let stressedCount = 0;
+  let fitsCount = 0;
+  let checkCount = 0;
+  let atRiskCount = 0;
+  let unknownCount = 0;
   const items = placed.map(({ p, idx, cx, hVal, wVal, kind, pH, pW }) => {
     const v = rep.verdicts.get(p.id);
+    const lvl = v?.level ?? 'unknown';
+    if (lvl === 'fits') fitsCount++;
+    else if (lvl === 'check') checkCount++;
+    else if (lvl === 'at_risk') atRiskCount++;
+    else unknownCount++;
     const stressed = v != null && v.level !== 'fits';
-    if (stressed) stressedCount++;
     const isPartner = activePair != null && (activePair.a === p.id || activePair.b === p.id);
-    const col = v?.level === 'fits' ? 'var(--plant-green)' : v?.level === 'check' ? 'var(--accent)' : 'var(--pal-bad)';
+    const col = lvl === 'fits'
+      ? 'var(--plant-green)'
+      : lvl === 'check'
+        ? 'var(--accent)'
+        : lvl === 'at_risk'
+          ? 'var(--pal-bad)'
+          : 'var(--text-muted)';
+    const pillInk = lvl === 'check'
+      ? 'var(--pal-warn)'
+      : lvl === 'at_risk'
+        ? 'var(--pal-bad)'
+        : 'var(--text-secondary)';
     const fullName = taxCommonName(p);
     const lines = wrapElevationLabel(fullName, 12);
     const hTag = hVal != null ? `${fmtNum(hVal)} m` : T('ns.elev.heightUnknown');
     const lightNeed = lightSpanLabel(p);
     const metaText = `${hTag} · ${lightNeed}`;
     const metaLines = wrapElevationLabel(metaText, 22);
-    const isVine = isStructuralVine(p);
-    const vineSup = isVine ? vineSupportTree(p, rep.taxa) : null;
-    const effHForRoom = isVine ? (vineSup ? (vineSup.traits.height_m?.max ?? null) : null) : hVal;
-    const tallerNote = maxRoomM != null && effHForRoom != null && effHForRoom > maxRoomM ? T('ns.elev.tallerThanRoom') : null;
+    const tallerNote = isTallerThanRoom(p) ? T('ns.elev.tallerThanRoom') : null;
     const maxLabelW = Math.max(
       ...lines.map((ln) => estimateTextWidth(ln, 11.5)),
       ...metaLines.map((ml) => estimateTextWidth(ml, 11)),
@@ -300,7 +324,7 @@ export function GuildProfileSvg({ rep }: { rep: PaletteReport }) {
         {stressed && v && (
           <g aria-hidden="true">
             <rect x={(cx - 32).toFixed(1)} y={Math.max(4, soilY - pH - 19).toFixed(1)} width="64" height="15" rx="7" fill="var(--surface)" stroke={col} stroke-width="1.2" />
-            <text x={cx.toFixed(1)} y={Math.max(15, soilY - pH - 8).toFixed(1)} text-anchor="middle" font-size="11" font-weight="600" fill={v.level === 'check' ? 'var(--pal-warn)' : 'var(--pal-bad)'}>
+            <text x={cx.toFixed(1)} y={Math.max(15, soilY - pH - 8).toFixed(1)} text-anchor="middle" font-size="11" font-weight="600" fill={pillInk}>
               {verdictSymbolLabel(v.level)}
             </text>
           </g>
@@ -339,12 +363,17 @@ export function GuildProfileSvg({ rep }: { rep: PaletteReport }) {
   const partTextY = Math.min(partMidY + 4, shadeTextY - 17);
   const shadeCalloutX = shadeRightEdge + 11;
 
+  const svgAriaParts: string[] = [`${fitsCount} ${T('ns.verdict.fits')}`];
+  if (checkCount > 0) svgAriaParts.push(`${checkCount} ${T('ns.verdict.check')}`);
+  if (atRiskCount > 0) svgAriaParts.push(`${atRiskCount} ${T('ns.verdict.atRisk')}`);
+  if (unknownCount > 0) svgAriaParts.push(`${unknownCount} ${T('ns.verdict.unknown')}`);
+
   return (
     <div class="guild-profile-plate">
       <div class="guild-profile-head">
         <span>
           <strong>{T('ns.elev.aria')} ({activeScenShort})</strong> · {T('ns.elev.caption')}
-          {ordered.length > shown.length ? ` (10 / ${ordered.length})` : ''}
+          {ordered.length > shown.length ? ` (${shown.length} / ${ordered.length})` : ''}
         </span>
         <span>{T('ns.elev.canopyCaption')}</span>
       </div>
@@ -353,7 +382,7 @@ export function GuildProfileSvg({ rep }: { rep: PaletteReport }) {
           class="guild-profile-svg"
           viewBox={`0 0 ${W} ${H}`}
           role="img"
-          aria-label={`${T('ns.elev.aria')} (${activeScenShort}): ${shown.length - stressedCount} ${T('ns.verdict.fits')}, ${stressedCount} ${T('ns.verdict.check')}`}
+          aria-label={`${T('ns.elev.aria')} (${activeScenShort}): ${svgAriaParts.join(', ')}`}
         >
           {/* Canopy-derived light bands: Full sun across open sky; Part shade & Shade strictly under tree crowns */}
           <rect x={plotLeft} y={topY} width={W - plotLeft - 10} height={aboveH} fill="var(--sun-full-bg)" />
@@ -494,13 +523,14 @@ export function WalterLiethSvg({ eff, rep }: { eff: EffectiveSiteClimate; rep: P
         const yP = yPrecip(p);
         const yT = yTemp(mT[i]);
         const yBaseTop = Math.max(y100, yP);
-        const hBase = Math.max(2, padT + plotH - yBaseTop);
+        const hBase = p > 0 ? Math.max(2, yZero - yBaseTop) : 0;
+        const yBaseDraw = yZero - hBase;
         const isDry = mT[i] > 0 && p < mT[i] * 2;
         const isOver100 = p > 100 && yP < y100;
         return (
           <g key={i}>
             {isDry && <rect x={x.toFixed(1)} y={yT.toFixed(1)} width={w.toFixed(1)} height={Math.max(2, yP - yT).toFixed(1)} rx="2" fill="var(--accent)" opacity="0.22" />}
-            <rect x={x.toFixed(1)} y={yBaseTop.toFixed(1)} width={w.toFixed(1)} height={hBase.toFixed(1)} rx={isOver100 ? '0' : '2'} fill="var(--climate-rain)" fill-opacity="0.38" stroke="var(--climate-rain)" stroke-width="1" />
+            {hBase > 0 && <rect x={x.toFixed(1)} y={yBaseDraw.toFixed(1)} width={w.toFixed(1)} height={hBase.toFixed(1)} rx={isOver100 ? '0' : '2'} fill="var(--climate-rain)" fill-opacity="0.38" stroke="var(--climate-rain)" stroke-width="1" />}
             {isOver100 && <rect x={x.toFixed(1)} y={yP.toFixed(1)} width={w.toFixed(1)} height={Math.max(2, y100 - yP).toFixed(1)} rx="2" fill="var(--climate-rain)" fill-opacity="0.92" stroke="var(--climate-rain)" stroke-width="1" />}
           </g>
         );

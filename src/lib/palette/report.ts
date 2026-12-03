@@ -178,11 +178,16 @@ export function resolveEffectiveSite(
   const ovClayPct = finiteNum(overrides.clayPct);
   const ovStonesPct = finiteNum(overrides.stonesPct);
 
+  const isSouthHem = (lookup?.lat ?? 1) < 0;
   const elevBase = v07?.terrain?.elevM ?? null;
   const elevEff = ovElevM !== null ? ovElevM : elevBase;
   const elevDeltaC = elevBase != null && elevEff != null ? round1(((elevBase - elevEff) / 100) * 0.65) : 0;
   const aspect: SiteAspect = overrides.aspect ?? 'neutral';
-  const aspectDeltaC = aspect === 'south' ? 1.0 : aspect === 'north' ? -1.0 : 0;
+  const aspectDeltaC = aspect === 'south'
+    ? (isSouthHem ? -1.0 : 1.0)
+    : aspect === 'north'
+      ? (isSouthHem ? 1.0 : -1.0)
+      : 0;
   const coldAir: SiteColdAir = overrides.coldAir ?? 'normal';
   const hollowDeltaC = coldAir === 'hollow' ? -2.5 : coldAir === 'higher' ? -1.5 : 0;
   const coldTerrainShift = round1(elevDeltaC + hollowDeltaC + aspectDeltaC);
@@ -253,27 +258,28 @@ export function resolveEffectiveSite(
   }
 
   // Monthly T/P curves: real tiles for Today, 2050s & 2080s SSP2-4.5; delta-shifted for other SSPs/what-ifs; null if slot missing
+  const meanTempShift = (effectiveColdShift + effectiveWarmShift) / 2;
   let monthlyT: readonly number[] | null = null;
   let monthlyP: readonly number[] | null = null;
   let monthlyEst = false;
   if (activeSlot !== null && v07?.monthly) {
     if (horizon === 'today') {
-      monthlyT = v07.monthly.tmeanTodayC.map((t) => round1(t + (nightsShift + daysShift) / 2));
+      monthlyT = v07.monthly.tmeanTodayC.map((t) => round1(t + meanTempShift));
       monthlyP = v07.monthly.precipTodayMm;
       monthlyEst = false;
     } else if (horizon === 'y2050') {
-      monthlyT = v07.monthly.tmean2050C.map((t) => round1(t + (nightsShift + daysShift) / 2));
+      monthlyT = v07.monthly.tmean2050C.map((t) => round1(t + meanTempShift));
       monthlyP = v07.monthly.precip2050Mm;
       monthlyEst = false;
     } else if (horizon === 'y2080_ssp245' && v07.monthly.tmean2080C.length === 12) {
-      monthlyT = v07.monthly.tmean2080C.map((t) => round1(t + (nightsShift + daysShift) / 2));
+      monthlyT = v07.monthly.tmean2080C.map((t) => round1(t + meanTempShift));
       monthlyP = v07.monthly.precip2080Mm?.length === 12 ? v07.monthly.precip2080Mm : v07.monthly.precip2050Mm;
       monthlyEst = v07.monthly.precip2080Mm?.length !== 12;
     } else {
       const meanDelta = todaySlot
         ? ((activeSlot.tmeanColdC - todaySlot.tmeanColdC) + (activeSlot.tmeanWarmC - todaySlot.tmeanWarmC)) / 2
         : 0;
-      const shiftT = meanDelta + (nightsShift + daysShift) / 2 + (freezeDelta + heatDelta) / 2;
+      const shiftT = meanDelta + meanTempShift + (freezeDelta + heatDelta) / 2;
       const pRatio = todaySlot && todaySlot.precipMm > 0
         ? (activeSlot.precipMm / todaySlot.precipMm) * precipFactor
         : precipFactor;
@@ -305,7 +311,7 @@ export function resolveEffectiveSite(
     hasClimate: activeSlot !== null,
     lat: lookup?.lat ?? null,
     lon: lookup?.lon ?? null,
-    hemisphere: (lookup?.lat ?? 1) < 0 ? 'S' : 'N',
+    hemisphere: isSouthHem ? 'S' : 'N',
     country: lookup?.regions?.isoA2 ?? null,
     wgsrpdL3: lookup?.regions?.wgsrpdL3 ?? null,
     koppen: activeSlot?.koppen ?? '',
@@ -634,9 +640,7 @@ function evaluatePlantVerdictUncached(
 
   // 3. Topsoil pH + Subsoil pH Trap (subsoil ONLY when root_depth_min_cm >= 45 or taproot_persistent)
   const ph = taxon.traits.soil_ph;
-  const phOutside = (val: number): boolean => Boolean(
-    ph && ((ph.min !== null && cents(ph.min - val) > 30) || (ph.max !== null && cents(val - ph.max) > 30)),
-  );
+  const phOutside = (val: number): boolean => isSoilPhOutside(ph, val);
   let subsoilPhTrap = false;
   if (ph && eff.soilPh !== null && phOutside(eff.soilPh)) {
     level = elevateSite(level, 'check');
@@ -872,9 +876,32 @@ export function crownAreaM2(taxon: Taxon): number | null {
   return sizeClassOf(taxon) === 'climber' ? Math.min(area, 2.5) : area;
 }
 
-export function computeCrownBudget(taxa: readonly Taxon[], plotM2: number): CrownBudget {
+export function isSoilPhOutside(
+  ph: { min: number | null; max: number | null } | null | undefined,
+  sitePh: number,
+): boolean {
+  return Boolean(
+    ph && ((ph.min !== null && cents(ph.min - sitePh) > 30) || (ph.max !== null && cents(sitePh - ph.max) > 30)),
+  );
+}
+
+export interface CrownBudgetOptions {
+  qtyById?: Readonly<Record<string, number>>;
+  pathPct?: number;
+}
+
+export function computeCrownBudget(
+  taxa: readonly Taxon[],
+  plotM2: number,
+  options?: CrownBudgetOptions,
+): CrownBudget {
   const safePlot = Math.max(1, Math.round(Number.isFinite(plotM2) ? plotM2 : 150));
-  const netPlotM2 = Math.max(1, Math.round(safePlot * 0.8));
+  const rawPathPct = options?.pathPct;
+  const safePathPct = typeof rawPathPct === 'number' && Number.isFinite(rawPathPct)
+    ? Math.max(0, Math.min(50, Math.round(rawPathPct)))
+    : 20;
+  const netPlotM2 = Math.max(1, Math.round(safePlot * (1 - safePathPct / 100)));
+  const qtyById = options?.qtyById;
   let total = 0;
   let measuredCount = 0;
   let unrecordedWidthCount = 0;
@@ -882,7 +909,9 @@ export function computeCrownBudget(taxa: readonly Taxon[], plotM2: number): Crow
     const a = crownAreaM2(t);
     if (a === null) unrecordedWidthCount++;
     else {
-      total += a;
+      const rawQty = qtyById?.[t.id];
+      const qty = typeof rawQty === 'number' && Number.isFinite(rawQty) && rawQty >= 1 ? Math.round(rawQty) : 1;
+      total += a * qty;
       measuredCount++;
     }
   }
@@ -1029,6 +1058,8 @@ export interface PaletteReportInput {
   layerValuesByPlant?: ReadonlyMap<PlantId, readonly LayerValue[]>;
   existingIds?: ReadonlySet<PlantId>;
   plantsPerJob?: number;
+  qtyById?: Readonly<Record<string, number>>;
+  pathPct?: number;
 }
 
 export interface PaletteReport {
@@ -1146,7 +1177,7 @@ export function computeReport(input: PaletteReportInput): PaletteReport {
   );
 
   const redundancyOk = missingJobs.length === 0 && noBackupJobs.length === 0;
-  const familyDiversityOk = !monocultureWarn && input.taxa.length > 0;
+  const familyDiversityOk = !monocultureWarn && knownFamilyPlants > 0;
   const shockSurvivalOk = input.taxa.length > 0 && survivesAllCore === input.taxa.length;
   const seasonalityOk = growingYear.activeMonths.length >= 6;
   const strongPillars = [redundancyOk, familyDiversityOk, shockSurvivalOk, seasonalityOk].filter(Boolean).length;
@@ -1189,7 +1220,7 @@ export function computeReport(input: PaletteReportInput): PaletteReport {
       worstScenario: worstScenario && worstScenario.brokenCount > 0 ? worstScenario : null,
     },
     growingYear,
-    crownBudget: computeCrownBudget(input.taxa, eff.plotM2),
+    crownBudget: computeCrownBudget(input.taxa, eff.plotM2, { qtyById: input.qtyById, pathPct: input.pathPct }),
     subsoilTrapCount,
   };
 }

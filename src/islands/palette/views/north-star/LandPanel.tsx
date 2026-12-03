@@ -93,8 +93,8 @@ export function LandPanel({ rep, returnFocusTo }: { rep: PaletteReport; returnFo
   const baseCdd = loc?.lookup?.v07?.waterBalance?.cddDays ?? null;
   const terrain = loc?.lookup?.v07?.terrain ?? null;
 
-  const phEdited = rawOv.soilPh != null && rawOv.soilPh !== basePh;
-  const drainEdited = rawOv.drainage != null;
+  const phEdited = ov.soilPh != null && ov.soilPh !== basePh;
+  const drainEdited = ov.drainage != null;
   const stonesEdited = rawOv.stonesPct != null && rawOv.stonesPct !== baseStones;
   const freezeEdited = rawOv.freeze10 != null;
   const heatEdited = rawOv.heat10 != null;
@@ -552,8 +552,8 @@ export function LandPanel({ rep, returnFocusTo }: { rep: PaletteReport; returnFo
                   <NumericField
                     id="freeze-input"
                     value={eff.freeze10C}
-                    min={-40}
-                    max={20}
+                    min={-60}
+                    max={25}
                     allowDecimal
                     allowNegative
                     optional
@@ -572,8 +572,8 @@ export function LandPanel({ rep, returnFocusTo }: { rep: PaletteReport; returnFo
                   <NumericField
                     id="heat-input"
                     value={eff.heat10C}
-                    min={15}
-                    max={55}
+                    min={10}
+                    max={60}
                     allowDecimal
                     optional
                     isEdited={heatEdited}
@@ -592,8 +592,8 @@ export function LandPanel({ rep, returnFocusTo }: { rep: PaletteReport; returnFo
                   <NumericField
                     id="cdd-input"
                     value={eff.cddDays}
-                    min={5}
-                    max={150}
+                    min={0}
+                    max={365}
                     optional
                     isEdited={cddEdited}
                     inputMode="numeric"

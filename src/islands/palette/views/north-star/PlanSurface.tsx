@@ -69,9 +69,9 @@ export function PlanSurface({ rep }: { rep: PaletteReport }) {
     ? drainageChoiceLabel(eff.drainage)
     : soilTextureLabel(loc?.lookup?.soil?.texture);
 
-  const netM2 = Math.max(1, Math.round(eff.plotM2 * (1 - pathPct / 100)));
-  const knownCrownM2 = Math.round(rep.crownBudget.totalCrownM2 * 10) / 10;
-  const budgetPct = Math.round((knownCrownM2 / netM2) * 100);
+  const netM2 = rep.crownBudget.netPlotM2;
+  const knownCrownM2 = rep.crownBudget.totalCrownM2;
+  const budgetPct = rep.crownBudget.budgetPct;
   const unknownWidthCount = rep.crownBudget.unrecordedWidthCount;
 
   const wave1 = rep.taxa.filter((p) => (p.traits.height_m?.max ?? 0) < 5);
@@ -305,7 +305,7 @@ export function PlanSurface({ rep }: { rep: PaletteReport }) {
 
                       {st.list.length > 0 ? (
                         <ul class="tl-names" role="list">
-                          {st.list.slice(0, 8).map((x) => (
+                          {st.list.map((x) => (
                             <li key={x.p.id}>
                               <button
                                 type="button"
@@ -356,7 +356,7 @@ export function PlanSurface({ rep }: { rep: PaletteReport }) {
         {rootTraps.length > 0 && (
           <div class="land-alert">
             <strong>{T('ns.plan.rootTrapsHead', { n: rootTraps.length })}</strong>
-            {rootTraps.slice(0, 5).map((t) => (
+            {rootTraps.map((t) => (
               <span key={t.name}>• <strong>{t.name}:</strong> {t.text}</span>
             ))}
           </div>
@@ -378,7 +378,7 @@ export function PlanSurface({ rep }: { rep: PaletteReport }) {
           <p class="small muted">{T('ns.plan.nurseryEmpty')}</p>
         ) : (
           <div class="nursery-list">
-            {toBuy.slice(0, 30).map((p) => {
+            {toBuy.map((p) => {
               const defQty = defaultQtyFor(p);
               const qty = qtyMap[p.id] ?? defQty;
               const ck = checked.has(p.id);

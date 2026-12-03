@@ -20,6 +20,7 @@ import {
   findCompatibleSwaps,
   formatAreaName,
   formatCountryName,
+  isSoilPhOutside,
   isStructuralVine,
   isWinterCrop,
   jobIds,
@@ -249,7 +250,7 @@ function fmtSoilPhFit(p: Taxon, sitePh: number | null | undefined): { text: stri
   if (ph?.min == null && ph?.max == null) return { text: T('ns.notRecorded'), ok: null };
   const range = `${ph.min != null ? fmtNum(ph.min) : '—'}–${ph.max != null ? fmtNum(ph.max) : '—'}`;
   if (sitePh == null) return { text: `pH ${range}`, ok: null };
-  const fits = (ph.min == null || sitePh >= ph.min) && (ph.max == null || sitePh <= ph.max);
+  const fits = !isSoilPhOutside(ph, sitePh);
   return {
     text: fits
       ? T('ns.compare.phFits', { range })
@@ -417,6 +418,8 @@ function CompareDrawer({
   const candBloom = candTrack?.bloom ?? [];
   const curFruit = curTrack?.fruiting ?? [];
   const candFruit = candTrack?.fruiting ?? [];
+  const curHasPheno = curBloom.length > 0 || curFruit.length > 0;
+  const candHasPheno = candBloom.length > 0 || candFruit.length > 0;
   const bloomOverlap = curBloom.filter((m) => candBloom.includes(m)).length;
   const fruitOverlap = curFruit.filter((m) => candFruit.includes(m)).length;
 
@@ -547,9 +550,11 @@ function CompareDrawer({
           </tr>
           <tr>
             <td colSpan={3} class="compare-overlap small muted">
-              {bloomOverlap > 0 || fruitOverlap > 0
-                ? `${T('ns.compare.bloomOverlap', { n: bloomOverlap })} · ${T('ns.compare.fruitOverlap', { n: fruitOverlap })}`
-                : T('ns.compare.noOverlap')}
+              {!curHasPheno || !candHasPheno
+                ? T('ns.notRecorded')
+                : bloomOverlap > 0 || fruitOverlap > 0
+                  ? `${T('ns.compare.bloomOverlap', { n: bloomOverlap })} · ${T('ns.compare.fruitOverlap', { n: fruitOverlap })}`
+                  : T('ns.compare.noOverlap')}
             </td>
           </tr>
           <tr>
@@ -755,7 +760,7 @@ function PickerDrawer({ rep, initialJob }: { rep: PaletteReport; initialJob: Job
     if (st.fitsPh) {
       const ph = t.traits.soil_ph;
       const sitePh = rep.eff.soilPh;
-      if (sitePh != null && ph && ((ph.min != null && sitePh < ph.min) || (ph.max != null && sitePh > ph.max))) return false;
+      if (sitePh != null && isSoilPhOutside(ph, sitePh)) return false;
     }
     if (st.selfFertile && t.traits.self_fertile !== true) return false;
     if (st.edible && (t.traits.edibility_rating ?? 0) < 3) return false;
@@ -1263,7 +1268,10 @@ function AtlasDrawer({ rep, swapFor }: { rep: PaletteReport; swapFor?: PlantId }
   const pctPh = (val: number) => Math.max(0, Math.min(100, ((val - 4.0) / 5.0) * 100));
   const topFamily = rob.familiesSorted[0] ?? ['—', 0];
 
-  // Aggregate unique bloom & fruiting months across the palette for Q4 A1b ribbon
+  // Aggregate unique sowing, bloom & fruiting months across the palette for Q4 A1b ribbon
+  const aggSow = MONTHS.filter((m) =>
+    rep.taxa.some((t) => rep.growingYear.tracks.get(t.id)?.sowing.includes(m)),
+  );
   const aggBloom = MONTHS.filter((m) =>
     rep.taxa.some((t) => rep.growingYear.tracks.get(t.id)?.bloom.includes(m)),
   );
@@ -1486,9 +1494,9 @@ function AtlasDrawer({ rep, swapFor }: { rep: PaletteReport; swapFor?: PlantId }
               </span>
             </div>
             <div class="qf-q-score tnum">{T('ns.pillar.score.months', { n: rep.growingYear.activeMonths.length })}</div>
-            {(aggBloom.length > 0 || aggFruit.length > 0) && (
+            {(aggSow.length > 0 || aggBloom.length > 0 || aggFruit.length > 0) && (
               <div style={{ marginTop: '3px' }}>
-                <MiniYearRibbon bloom={aggBloom} fruiting={aggFruit} />
+                <MiniYearRibbon sowing={aggSow} bloom={aggBloom} fruiting={aggFruit} />
               </div>
             )}
             {weakestPillar === 'months' && <p class="qf-weak-sent">{T('ns.pillar.weak.months')}</p>}
@@ -1513,8 +1521,18 @@ function AtlasDrawer({ rep, swapFor }: { rep: PaletteReport; swapFor?: PlantId }
         </div>
         <div class="scen-matrix">
           {rob.allScenarioBreaks.map((sb) => {
-            const okPct = rep.taxa.length > 0 ? Math.round((sb.fitsCount / rep.taxa.length) * 100) : 100;
+            const isEmpty = rep.taxa.length === 0;
+            const okPct = !isEmpty ? Math.round((sb.fitsCount / rep.taxa.length) * 100) : 0;
+            const badPct = !isEmpty ? Math.round((sb.brokenCount / rep.taxa.length) * 100) : 0;
             const active = nsScenario.value === sb.id;
+            const countColor = isEmpty
+              ? 'var(--text-muted)'
+              : sb.brokenCount > 0
+                ? 'var(--pal-warn)'
+                : sb.fitsCount === 0
+                  ? 'var(--text-muted)'
+                  : 'var(--pal-ok)';
+            const countMark = isEmpty ? '—' : sb.brokenCount > 0 ? '▲' : sb.fitsCount === 0 ? '?' : '✓';
             return (
               <button
                 key={sb.id}
@@ -1525,11 +1543,11 @@ function AtlasDrawer({ rep, swapFor }: { rep: PaletteReport; swapFor?: PlantId }
               >
                 <span style={{ fontSize: '13px', fontWeight: 600 }}>{active ? '● ' : ''}{scenarioShort(sb.id)}</span>
                 <span class="scen-bar-track" aria-hidden="true">
-                  <span class="scen-bar-ok" style={{ width: `${okPct}%` }} />
-                  {sb.brokenCount > 0 && <span class="scen-bar-bad" style={{ width: `${100 - okPct}%` }} />}
+                  {okPct > 0 && <span class="scen-bar-ok" style={{ width: `${okPct}%` }} />}
+                  {badPct > 0 && <span class="scen-bar-bad" style={{ width: `${badPct}%` }} />}
                 </span>
-                <span style={{ fontSize: '12px', fontWeight: 600, textAlign: 'right', color: sb.brokenCount > 0 ? 'var(--pal-warn)' : 'var(--pal-ok)' }}>
-                  {sb.brokenCount === 0 ? '✓' : '▲'} {sb.fitsCount}/{rep.taxa.length}
+                <span style={{ fontSize: '12px', fontWeight: 600, textAlign: 'right', color: countColor }}>
+                  {countMark} {sb.fitsCount}/{rep.taxa.length}
                 </span>
               </button>
             );

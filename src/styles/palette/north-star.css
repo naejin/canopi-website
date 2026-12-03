@@ -597,12 +597,13 @@ input[type="range"] { accent-color: var(--accent); width: 100%; min-height: 44px
   display: flex;
   flex-direction: column;
   gap: 1px;
-  height: 7px;
+  min-height: 7px;
 }
 .mini-trk {
   height: 3px;
   background: transparent;
 }
+.mini-trk.sow { background: var(--soil-2); }
 .mini-trk.bloom { background: var(--accent); }
 .mini-trk.fruit { background: var(--plant-green); }
 .mini-trk.cap-l { border-radius: 1.5px 0 0 1.5px; }

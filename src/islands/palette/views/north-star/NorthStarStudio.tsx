@@ -34,6 +34,7 @@ import {
   closeLeftWing,
   closeRightWing,
   DUAL_WING_MIN_WIDTH,
+  effectiveOverrides,
   nsDrawer,
   nsIsMobile,
   nsLandOpen,
@@ -153,14 +154,15 @@ export function NorthStarStudio() {
   const fileStatus = nsFileStatus.value;
 
   const rawOv = nsOverrides.value;
+  const effOv = effectiveOverrides.value;
   const loc = store.location.value;
   const basePh = loc?.lookup?.soil?.phH2o ?? null;
   const baseStones = loc?.lookup?.v07?.soilPlus?.cfvo0_30 ?? null;
   const baseCdd = loc?.lookup?.v07?.waterBalance?.cddDays ?? null;
   const terrain = loc?.lookup?.v07?.terrain ?? null;
   const editCount = [
-    rawOv.soilPh != null && rawOv.soilPh !== basePh,
-    rawOv.drainage != null,
+    effOv.soilPh != null && effOv.soilPh !== basePh,
+    effOv.drainage != null,
     rawOv.stonesPct != null && rawOv.stonesPct !== baseStones,
     rawOv.freeze10 != null,
     rawOv.heat10 != null,

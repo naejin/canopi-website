@@ -22,8 +22,10 @@ import {
   formatAreaName,
   formatCountryName,
   locales,
+  NO_EDITS,
   resolveEffectiveSite,
   selectStarterPalette,
+  siteEditsOf,
   type CanopiCustomPlant,
   type CanopiNonSpeciesEntry,
   type CanopiPaletteStudioMeta,
@@ -403,7 +405,26 @@ export const nsLayerValues = signal<ReadonlyMap<PlantId, readonly LayerValue[]>>
 export const nsCatalogLayerValues = signal<ReadonlyMap<PlantId, readonly LayerValue[]>>(new Map());
 export const nsAllNames = signal<readonly PlantNames[] | null>(null);
 export const nsAllTaxa = signal<readonly Taxon[] | null>(null);
-export const nsGuestZoneById = signal<ReadonlyMap<PlantId, ClimateZone>>(new Map());
+const nsPlantZonesById = signal<ReadonlyMap<PlantId, readonly ClimateZone[]>>(new Map());
+export const nsGuestZoneById = computed<ReadonlyMap<PlantId, ClimateZone>>(() => {
+  const activeZ = store.climate.value;
+  const ownIds = new Set(activePool.value.map((t) => t.id));
+  const out = new Map<PlantId, ClimateZone>();
+  for (const [id, zones] of nsPlantZonesById.value) {
+    if (activeZ && (ownIds.has(id) || zones.includes(activeZ))) continue;
+    const first = zones[0];
+    if (first && first !== activeZ) out.set(id, first);
+  }
+  if (nsPlantZonesById.value.size === 0) {
+    for (const [z, list] of Object.entries(store.pools.value)) {
+      if (!list || z === activeZ) continue;
+      for (const t of list) {
+        if (!ownIds.has(t.id) && !out.has(t.id)) out.set(t.id, z as ClimateZone);
+      }
+    }
+  }
+  return out;
+});
 export const nsSiteLoading = signal<boolean>(false);
 export const nsSiteError = signal<string | null>(null);
 export const nsToast = signal<{ message: string; undo?: () => void } | null>(null);
@@ -471,14 +492,38 @@ export async function openCanopiAndToast() {
   return res;
 }
 
+function syncSiteEditsFromPatch(patch: Partial<ReportSiteOverrides>): void {
+  const cur: Record<string, unknown> = { ...store.siteEdits.peek() };
+  let changed = false;
+  if (patch.watering !== undefined) {
+    cur.watering = patch.watering ?? undefined;
+    changed = true;
+  }
+  if (patch.soilPh !== undefined) {
+    cur.soilPh = patch.soilPh ?? undefined;
+    changed = true;
+  }
+  if (patch.drainage !== undefined) {
+    cur.drainage = patch.drainage === 'drains' || patch.drainage === 'wet' ? patch.drainage : undefined;
+    changed = true;
+  }
+  if (patch.nightsShiftC !== undefined) {
+    cur.nightsShiftC = patch.nightsShiftC ?? undefined;
+    changed = true;
+  }
+  if (patch.daysShiftC !== undefined) {
+    cur.daysShiftC = patch.daysShiftC ?? undefined;
+    changed = true;
+  }
+  if (changed) store.siteEdits.value = siteEditsOf(cur);
+}
+
 export function updateOverrides(patch: Partial<ReportSiteOverrides>): void {
   batch(() => {
     nsOverrides.value = { ...nsOverrides.peek(), ...patch };
     if (patch.room !== undefined && patch.room !== null) store.room.value = patch.room;
     if (patch.plotM2 !== undefined && patch.plotM2 !== null) store.plot.value = patch.plotM2;
-    if (patch.watering !== undefined) {
-      store.siteEdits.value = { ...store.siteEdits.peek(), watering: patch.watering ?? undefined };
-    }
+    syncSiteEditsFromPatch(patch);
   });
   markNsDirty();
 }
@@ -491,6 +536,8 @@ export function resetAllSiteOverrides(): void {
       ...(cur.plotM2 !== undefined ? { plotM2: cur.plotM2 } : {}),
       ...(cur.watering !== undefined ? { watering: cur.watering } : {}),
     };
+    const se = store.siteEdits.peek();
+    store.siteEdits.value = siteEditsOf(se.watering ? { watering: se.watering } : {});
   });
   markNsDirty();
 }
@@ -505,10 +552,15 @@ export function setRoomChoice(r: Room): void {
 
 export const effectiveOverrides = computed<ReportSiteOverrides>(() => {
   const ov = nsOverrides.value;
-  const sharedWatering = ov.watering ?? store.siteEdits.value.watering ?? undefined;
+  const se = store.siteEdits.value;
+  const sharedWatering = ov.watering ?? se.watering ?? undefined;
   return {
     ...ov,
     ...(sharedWatering ? { watering: sharedWatering } : {}),
+    ...(ov.soilPh === undefined && se.soilPh !== undefined ? { soilPh: se.soilPh } : {}),
+    ...(ov.drainage === undefined && se.drainage !== undefined ? { drainage: se.drainage } : {}),
+    ...(ov.nightsShiftC === undefined && se.nightsShiftC !== undefined ? { nightsShiftC: se.nightsShiftC } : {}),
+    ...(ov.daysShiftC === undefined && se.daysShiftC !== undefined ? { daysShiftC: se.daysShiftC } : {}),
     room: ov.room ?? (store.room.value && store.room.value !== 'unsure' ? store.room.value : 'small'),
     plotM2: ov.plotM2 ?? store.plot.value ?? 150,
   };
@@ -546,6 +598,8 @@ export const nsReport = computed<PaletteReport>(() => {
     layerValuesByPlant: nsLayerValues.value,
     existingIds: nsExistingIds.value,
     plantsPerJob: store.plantsPerJob.value ?? 2,
+    qtyById: nsQtyById.value,
+    pathPct: nsPathPct.value,
   });
 });
 
@@ -644,9 +698,13 @@ export function startNsWatchers(): void {
           nsOverrides.value = ov;
           if (ov.room) store.room.value = ov.room;
           if (ov.plotM2 !== undefined) store.plot.value = ov.plotM2;
-          if (ov.watering !== undefined) {
-            store.siteEdits.value = { ...store.siteEdits.peek(), watering: ov.watering ?? undefined };
-          }
+          store.siteEdits.value = siteEditsOf({
+            watering: ov.watering ?? undefined,
+            soilPh: ov.soilPh ?? undefined,
+            drainage: ov.drainage === 'drains' || ov.drainage === 'wet' ? ov.drainage : undefined,
+            nightsShiftC: ov.nightsShiftC ?? undefined,
+            daysShiftC: ov.daysShiftC ?? undefined,
+          });
         }
         if (meta.qtyById && typeof meta.qtyById === 'object') {
           const cleanQty: Record<string, number> = {};
@@ -822,18 +880,23 @@ export async function ensureAllCatalogLoaded(): Promise<void> {
     );
     const seen = new Set<PlantId>();
     const merged: Taxon[] = [];
-    const guestZones = new Map<PlantId, ClimateZone>();
+    const zonesById = new Map<PlantId, ClimateZone[]>();
     for (const { c, list } of pools) {
       for (const t of list) {
+        const zList = zonesById.get(t.id);
+        if (zList) {
+          if (!zList.includes(c)) zList.push(c);
+        } else {
+          zonesById.set(t.id, [c]);
+        }
         if (seen.has(t.id)) continue;
         seen.add(t.id);
         merged.push(t);
-        if (activeZ && c !== activeZ) guestZones.set(t.id, c);
       }
     }
     batch(() => {
       nsAllTaxa.value = merged;
-      nsGuestZoneById.value = guestZones;
+      nsPlantZonesById.value = zonesById;
     });
   } finally {
     catalogLoading = false;
@@ -916,6 +979,7 @@ export async function pickCoordinates(
           ...(prevOv.room !== undefined ? { room: prevOv.room } : {}),
           ...(prevOv.plotM2 !== undefined ? { plotM2: prevOv.plotM2 } : {}),
         };
+        store.siteEdits.value = NO_EDITS;
       }
       store.location.value = { lat, lon, source: 'search', label, placeLevel: true, lookup };
       store.climate.value = zone;
@@ -961,30 +1025,71 @@ export function launchEmpty(): void {
   });
 }
 
+function prunePlantLocalState(id: PlantId): void {
+  const qty = nsQtyById.peek();
+  if (id in qty) {
+    const nextQty = { ...qty };
+    delete nextQty[id];
+    nsQtyById.value = nextQty;
+  }
+  const existing = nsExistingIds.peek();
+  if (existing.has(id)) {
+    const nextExisting = new Set(existing);
+    nextExisting.delete(id);
+    nsExistingIds.value = nextExisting;
+  }
+  const checked = nsCheckedIds.peek();
+  if (checked.has(id)) {
+    const nextChecked = new Set(checked);
+    nextChecked.delete(id);
+    nsCheckedIds.value = nextChecked;
+  }
+}
+
 export function addPlantToPalette(id: PlantId, guestZone?: ClimateZone): void {
   const cur = store.members.peek();
   if (cur.includes(id)) return;
+  const resolvedZone = guestZone ?? nsGuestZoneById.peek().get(id);
   batch(() => {
     store.members.value = [...cur, id];
-    if (guestZone && guestZone !== store.climate.peek()) {
-      store.guests.value = { ...store.guests.peek(), [id]: guestZone };
+    if (resolvedZone && resolvedZone !== store.climate.peek()) {
+      store.guests.value = { ...store.guests.peek(), [id]: resolvedZone };
     }
   });
   markNsDirty();
 }
 
 export function removePlantFromPalette(id: PlantId): void {
-  store.members.value = store.members.peek().filter((x) => x !== id);
+  batch(() => {
+    store.members.value = store.members.peek().filter((x) => x !== id);
+    const g = store.guests.peek();
+    if (id in g) {
+      const nextG = { ...g };
+      delete nextG[id];
+      store.guests.value = nextG;
+    }
+    prunePlantLocalState(id);
+  });
   markNsDirty();
 }
 
 export function swapPlantInPalette(oldId: PlantId, newId: PlantId, guestZone?: ClimateZone): void {
   const cur = store.members.peek();
+  const resolvedZone = guestZone ?? nsGuestZoneById.peek().get(newId);
   batch(() => {
     store.members.value = [...new Set(cur.map((x) => (x === oldId ? newId : x)))];
-    if (guestZone && guestZone !== store.climate.peek()) {
-      store.guests.value = { ...store.guests.peek(), [newId]: guestZone };
+    const prevG = store.guests.peek();
+    const needsDropOld = oldId !== newId && oldId in prevG;
+    const needsSetNew = Boolean(resolvedZone && resolvedZone !== store.climate.peek());
+    const needsDropNew = !needsSetNew && newId in prevG;
+    if (needsDropOld || needsSetNew || needsDropNew) {
+      const nextG = { ...prevG };
+      if (needsDropOld) delete nextG[oldId];
+      if (needsSetNew && resolvedZone) nextG[newId] = resolvedZone;
+      else if (needsDropNew) delete nextG[newId];
+      store.guests.value = nextG;
     }
+    if (oldId !== newId) prunePlantLocalState(oldId);
   });
   closeRightWing();
   markNsDirty();

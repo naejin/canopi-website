@@ -26,7 +26,8 @@ export function SharePopover({ onClose }: { onClose: () => void }) {
   const loc = store.location.value;
   const origin = cellCentre(loc?.lookup ?? null);
   const c = store.country.value;
-  const hasPlace = origin !== null || (c.code !== null && c.source !== 'guess');
+  const hasSiteEdits = Object.keys(store.siteEdits.value).length > 0;
+  const hasPlace = origin !== null || (c.code !== null && c.source !== 'guess') || hasSiteEdits;
   const fragment = withPlace && hasPlace
     ? (currentFragment({ origin, place: true, name: linkName(loc) }) ?? shown)
     : shown;
