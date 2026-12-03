@@ -2528,7 +2528,7 @@
   "consortium.ns.land.changePlace": "更换地点",
   "consortium.ns.tune.watering": "灌溉",
   "consortium.ns.tune.wind": "风力暴露",
-  "consortium.ns.tune.reset": "重置微调",
+  "consortium.ns.tune.reset": "重置",
   "consortium.ns.elev.aria": "群落高度剖面图",
   "consortium.ns.pulse.title": "群落概况",
   "consortium.ns.jobs.stripAria": "生态功能",
@@ -3140,5 +3140,6 @@
   "consortium.ns.compare.phFits": "pH {range}（适配场地）",
   "consortium.ns.compare.phCheck": "pH {range}（超出场地 {site}）",
   "consortium.ns.compare.emptyGuild": "请先向群落添加至少一种植物以进行并排对比。",
+  "consortium.ns.picker.sortLabel": "排序植物",
   "consortium.block.end": "End of the consortium stream blocks: every stream adds its keys above this line, after its own block key."
 }

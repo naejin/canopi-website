@@ -3140,5 +3140,6 @@
   "consortium.ns.compare.phFits": "pH {range}（適性内）",
   "consortium.ns.compare.phCheck": "pH {range}（現地 {site} の範囲外）",
   "consortium.ns.compare.emptyGuild": "並べて比較するには、ギルドに1種以上の植物を追加してください。",
+  "consortium.ns.picker.sortLabel": "植物を並べ替え",
   "consortium.block.end": "End of the consortium stream blocks: every stream adds its keys above this line, after its own block key."
 }

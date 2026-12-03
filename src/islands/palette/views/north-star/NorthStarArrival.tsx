@@ -64,6 +64,7 @@ export function NorthStarArrival() {
   // Start session watchers (restoring any session site from language switch / reload),
   // otherwise auto-load default Montpellier site on clean first arrival.
   useEffect(() => {
+    if (typeof document !== 'undefined') delete document.body.dataset.studioActive;
     startNsWatchers();
     if (!store.location.value && !nsSiteLoading.value) {
       const def = NS_PRESETS[0];

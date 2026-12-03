@@ -2528,7 +2528,7 @@
   "consortium.ns.land.changePlace": "Change place",
   "consortium.ns.tune.watering": "Watering",
   "consortium.ns.tune.wind": "Wind exposure",
-  "consortium.ns.tune.reset": "Reset overrides",
+  "consortium.ns.tune.reset": "Reset",
   "consortium.ns.elev.aria": "Guild elevation profile",
   "consortium.ns.pulse.title": "Guild pulse",
   "consortium.ns.jobs.stripAria": "Ecological jobs",
@@ -3140,5 +3140,6 @@
   "consortium.ns.compare.phFits": "pH {range} (fits site)",
   "consortium.ns.compare.phCheck": "pH {range} (outside site {site})",
   "consortium.ns.compare.emptyGuild": "Add at least one plant to your guild to compare side-by-side.",
+  "consortium.ns.picker.sortLabel": "Sort plants",
   "consortium.block.end": "End of the consortium stream blocks: every stream adds its keys above this line, after its own block key."
 }

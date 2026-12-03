@@ -17,6 +17,7 @@ import type { EffectiveSiteClimate, PaletteReport, PlantId, Taxon } from '../../
 import { isStructuralVine, months as MONTHS, sizeClassOf, vineSupportTree } from '../../../../lib/palette/index.ts';
 import { T } from '../../strings.ts';
 import { Glyph } from '../kit/Glyph.tsx';
+import { localizedMonthLabels } from './PhenologyRibbon.tsx';
 import {
   fmtNum,
   habitLabel,
@@ -498,6 +499,7 @@ export function WalterLiethSvg({ eff, rep }: { eff: EffectiveSiteClimate; rep: P
 
   const winSet = new Set(eff.hemisphere === 'S' ? [5, 6, 7, 8] : [11, 12, 1, 2]);
   const hasDryMonths = mP.some((p, i) => mT[i] > 0 && p < mT[i] * 2);
+  const monthLabels = localizedMonthLabels();
 
   return (
     <svg class="wl-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={T('ns.atlas.wlAria')}>
@@ -544,9 +546,11 @@ export function WalterLiethSvg({ eff, rep }: { eff: EffectiveSiteClimate; rep: P
       {MONTHS.map((m, i) => {
         const mNum = i + 1;
         const sym = mT[i] < 2 ? '❄' : (eff.isMildWinter && winSet.has(mNum) ? '●' : '');
+        const rawLbl = monthLabels[i] ?? m;
+        const mInitial = /^\d/.test(rawLbl) ? rawLbl : (Array.from(rawLbl)[0] ?? m[0]).toUpperCase();
         return (
           <g key={m}>
-            <text x={xOf(i).toFixed(1)} y={H - 17} text-anchor="middle" font-size="10" font-weight="600" fill="var(--text-secondary)">{m[0]}</text>
+            <text x={xOf(i).toFixed(1)} y={H - 17} text-anchor="middle" font-size="10" font-weight="600" fill="var(--text-secondary)">{mInitial}</text>
             {sym && <text x={xOf(i).toFixed(1)} y={H - 5} text-anchor="middle" font-size="9" fill="var(--text-muted)">{sym}</text>}
           </g>
         );

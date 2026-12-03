@@ -3140,5 +3140,6 @@
   "consortium.ns.compare.phFits": "pH {range} (부지 적합)",
   "consortium.ns.compare.phCheck": "pH {range} (부지 {site} 범위 밖)",
   "consortium.ns.compare.emptyGuild": "나란히 비교하려면 길드에 식물을 하나 이상 추가하세요.",
+  "consortium.ns.picker.sortLabel": "식물 정렬",
   "consortium.block.end": "End of the consortium stream blocks: every stream adds its keys above this line, after its own block key."
 }

@@ -3140,5 +3140,6 @@
   "consortium.ns.compare.phFits": "pH {range} (adapté au site)",
   "consortium.ns.compare.phCheck": "pH {range} (hors site {site})",
   "consortium.ns.compare.emptyGuild": "Ajoutez au moins une plante à votre guilde pour comparer côte à côte.",
+  "consortium.ns.picker.sortLabel": "Trier les plantes",
   "consortium.block.end": "End of the consortium stream blocks: every stream adds its keys above this line, after its own block key."
 }

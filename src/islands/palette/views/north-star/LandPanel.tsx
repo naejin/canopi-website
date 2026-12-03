@@ -212,6 +212,7 @@ export function LandPanel({ rep, returnFocusTo }: { rep: PaletteReport; returnFo
                 class="link-button small tap-link"
                 onClick={() => {
                   closeLeftWing();
+                  if (typeof document !== 'undefined') delete document.body.dataset.studioActive;
                   store.view.value = 'start';
                 }}
               >

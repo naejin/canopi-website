@@ -966,10 +966,11 @@ function PickerDrawer({ rep, initialJob }: { rep: PaletteReport; initialJob: Job
               {T('ns.picker.clear')}
             </button>
           )}
-          <label class="sr-only" for="picker-sort">{T('ns.picker.sortFit')}</label>
+          <label class="sr-only" for="picker-sort">{T('ns.picker.sortLabel')}</label>
           <select
             id="picker-sort"
             class="picker-sort"
+            aria-label={T('ns.picker.sortLabel')}
             value={sortBy}
             onChange={(e) => setSortBy((e.target as HTMLSelectElement).value as 'recommended' | 'fit' | 'gaps' | 'height' | 'az')}
           >
@@ -1507,7 +1508,7 @@ function AtlasDrawer({ rep, swapFor }: { rep: PaletteReport; swapFor?: PlantId }
       {/* 3. Walter-Lieth Climate Rhythm */}
       <section class="atlas-card" aria-label={T('ns.atlas.wlTitle')}>
         <div class="viz-head">
-          <span>{T('ns.atlas.wlTitle')} ({activeScenShort} vs {nsScenario.value === 'today' ? '2050s' : T('ns.today')})</span>
+          <span>{T('ns.atlas.wlTitle')} ({activeScenShort} vs {nsScenario.value === 'today' ? scenarioShort('y2050') : T('ns.today')})</span>
           <span class="small muted">❄ · ●</span>
         </div>
         <WalterLiethSvg eff={eff} rep={rep} />
@@ -1561,7 +1562,7 @@ function AtlasDrawer({ rep, swapFor }: { rep: PaletteReport; swapFor?: PlantId }
           <span>{T('ns.land.waterTank')} ({T('ns.today')}), pH</span>
           {waterBuffer != null && (
             <span class={`badge ${waterBuffer >= 0 ? 'badge-ok' : 'badge-warn'}`}>
-              {waterBuffer >= 0 ? `✓ +${waterBuffer} ${T('ns.unit.dayShort')}` : `▲ ${Math.abs(waterBuffer)} ${T('ns.unit.dayShort')}`}
+              {waterBuffer >= 0 ? `✓ +${waterBuffer} ${T('ns.unit.dayShort')}` : `▲ -${Math.abs(waterBuffer)} ${T('ns.unit.dayShort')}`}
             </span>
           )}
         </div>

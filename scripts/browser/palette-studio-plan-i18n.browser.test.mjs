@@ -243,7 +243,7 @@ test('Wave 7.2: NumericField editing (clear, decimal comma, clamp notice, Escape
     await clearFieldWithBackspace(page, '#freeze-input');
     await page.keyboard.type('-99');
     await page.evaluate(() => document.querySelector('#freeze-input')?.blur());
-    assert.equal(await page.evaluate(() => document.querySelector('#freeze-input')?.value), '-40', 'out-of-range freeze clamps to -40');
+    assert.equal(await page.evaluate(() => document.querySelector('#freeze-input')?.value), '-60', 'out-of-range freeze clamps to -60');
     assert.ok(await has(page, '[data-clamp-note="freeze-input"]', 2_000), 'clamp status note renders');
 
     // Clearing optional freeze and blurring restores map default

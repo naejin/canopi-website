@@ -384,3 +384,110 @@ test('Climate Quatrefoil sync: petal colours, Design Board weakest-pillar agreem
   assert.ok((await horizontalOverflow(mobile)) <= 1, 'zero horizontal overflow on mobile Atlas');
   assert.deepEqual(await pageErrorsOf(mobile), [], 'zero console/page errors on mobile Atlas');
 });
+
+test('Audit wave: Walter-Lieth 0°C anchor, Share URL land edits, extreme inputs, empty matrix, Picker sort a11y, and Arrival cleanup', async () => {
+  const page = await openSuggestedPalette({ width: 1280, theme: 'light' });
+
+  // 1. P0 #1: Walter-Lieth rain bars never extend below the 0°C dashed baseline
+  await clickNth(page, '.studio-right .bar-btn:not(.bar-btn-add)', 0);
+  await page.waitForSelector('.drawer .wl-svg', { timeout: 6_000 });
+  const wlCheck = await page.evaluate(() => {
+    const svg = document.querySelector('.drawer .wl-svg');
+    if (!svg) return null;
+    const zeroLine = svg.querySelector('line[stroke-dasharray="3 3"]');
+    const yZero = zeroLine ? Number(zeroLine.getAttribute('y1')) : NaN;
+    const rainBars = [...svg.querySelectorAll('rect[fill="var(--climate-rain)"]')].map((r) => ({
+      y: Number(r.getAttribute('y')),
+      h: Number(r.getAttribute('height')),
+      bottom: Number(r.getAttribute('y')) + Number(r.getAttribute('height')),
+    }));
+    return { yZero, rainBars };
+  });
+  assert.ok(wlCheck && Number.isFinite(wlCheck.yZero), 'Walter-Lieth renders 0°C baseline');
+  assert.ok(wlCheck.rainBars.length > 0, 'Walter-Lieth renders rain bars');
+  for (const bar of wlCheck.rainBars) {
+    assert.ok(
+      bar.bottom <= wlCheck.yZero + 0.5,
+      `rain bar bottom (${bar.bottom}) must not extend below 0°C baseline (${wlCheck.yZero})`,
+    );
+  }
+
+  // 2. P1 #14 & P0 #4 & UX #18: Extreme inputs, per-field "Reset" label, and Share URL includes land soilPh (b=)
+  await clickNth(page, '.place-pill', 0);
+  await page.waitForSelector('.land-panel[role="complementary"]', { timeout: 4_000 });
+  // Open Soil & Drainage and Microclimate details
+  const detailsCount = await page.evaluate(() => document.querySelectorAll('.land-panel .tune-details summary').length);
+  for (let i = 0; i < detailsCount; i++) {
+    const isOpen = await page.evaluate((idx) => document.querySelectorAll('.land-panel .tune-details')[idx]?.hasAttribute('open'), i);
+    if (!isOpen) await clickNth(page, '.land-panel .tune-details summary', i);
+  }
+  await page.waitForSelector('#ph-input', { timeout: 4_000 });
+  await page.evaluate(() => {
+    const el = document.getElementById('ph-input');
+    if (!el) return;
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+    setter?.call(el, '6.2');
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  await page.waitForSelector('.land-panel .edit-badge .edit-reset', { timeout: 4_000 });
+  const resetLabels = await page.evaluate(() => ({
+    badge: document.querySelector('.land-panel .edit-badge .edit-reset')?.textContent?.trim(),
+    all: document.querySelector('.land-panel .land-section-head .edit-reset')?.textContent?.trim(),
+  }));
+  assert.equal(resetLabels.badge, 'Reset', 'per-field reset button says Reset (not Reset overrides)');
+  assert.notEqual(resetLabels.badge, resetLabels.all, 'per-field reset is distinct from Reset all edits');
+
+  await page.waitForSelector('#freeze-input', { timeout: 4_000 });
+  await setNativeInput(page, 'freeze-input', '-50');
+  await setNativeInput(page, 'cdd-input', '200');
+  const extremeVals = await page.evaluate(() => ({
+    freeze: document.getElementById('freeze-input')?.value,
+    cdd: document.getElementById('cdd-input')?.value,
+  }));
+  assert.equal(extremeVals.freeze, '-50', 'freeze-input accepts -50°C');
+  assert.equal(extremeVals.cdd, '200', 'cdd-input accepts 200 days');
+
+  // Open Share popover, tick "Include my place", verify b=62 is in the Share URL
+  await clickNth(page, '.share-popover-wrap > button', 0);
+  await page.waitForSelector('.share-popover #ns-share-url', { timeout: 4_000 });
+  await page.click('.share-popover .share-place-toggle input[type="checkbox"]');
+  const shareUrlVal = await page.evaluate(() => document.getElementById('ns-share-url')?.value ?? '');
+  assert.ok(shareUrlVal.includes('b=62'), `Share URL with place includes soilPh b=62, got: ${shareUrlVal}`);
+
+  // 3. UX #21: Picker sort select has non-empty aria-label
+  await clickNth(page, '.studio-right .bar-btn-add', 0);
+  await page.waitForSelector('#picker-sort', { timeout: 4_000 });
+  const sortAria = await page.evaluate(() => document.getElementById('picker-sort')?.getAttribute('aria-label')?.trim() ?? '');
+  assert.ok(sortAria.length > 0, 'Picker sort select has non-empty aria-label');
+
+  // 4. UX #19: Returning to Arrival via Change place clears data-studio-active
+  await clickNth(page, '.place-pill', 0);
+  await page.waitForSelector('.land-panel .land-head-acts button', { timeout: 4_000 });
+  await clickNth(page, '.land-panel .land-head-acts button', 0);
+  await page.waitForSelector('.land-change-box .tap-link', { timeout: 4_000 });
+  await page.click('.land-change-box .tap-link');
+  await page.waitForSelector('.arrival-card', { timeout: 6_000 });
+  const studioAttr = await page.evaluate(() => document.body.dataset.studioActive ?? null);
+  assert.equal(studioAttr, null, 'data-studio-active is cleared on Arrival');
+
+  // 5. P1 #12: Start empty -> Atlas 10-Scenario Matrix has no green ✓ 0/0 bars
+  await page.evaluate(() => {
+    const btn = [...document.querySelectorAll('.place-actions button')].find((b) => /scratch/i.test(b.textContent ?? ''));
+    if (!btn) throw new Error('Start from scratch button not found');
+    btn.click();
+  });
+  await page.waitForSelector('.studio-bar', { timeout: 6_000 });
+  await clickNth(page, '.studio-right .bar-btn:not(.bar-btn-add)', 0);
+  await page.waitForSelector('.drawer .scen-matrix .scen-row', { timeout: 6_000 });
+  const emptyMatrix = await page.evaluate(() => {
+    const rows = [...document.querySelectorAll('.drawer .scen-matrix .scen-row')];
+    return rows.map((r) => ({
+      text: r.textContent ?? '',
+      okBars: r.querySelectorAll('.scen-bar-ok').length,
+    }));
+  });
+  assert.ok(emptyMatrix.length > 0, '10-Scenario Matrix renders rows on empty palette');
+  assert.ok(emptyMatrix.every((r) => r.okBars === 0 && !r.text.includes('✓')), 'empty palette shows 0 green bars and no ✓ checkmark');
+  assert.deepEqual(await pageErrorsOf(page), [], 'zero console/page errors across audit wave browser test');
+});

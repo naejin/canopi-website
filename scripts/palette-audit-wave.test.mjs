@@ -23,115 +23,58 @@ import {
   updateOverrides,
 } from '../src/islands/palette/views/north-star/ns-state.ts';
 
-function makeTaxon(overrides = {}) {
+function fixtureTaxon(opts = {}) {
   return {
-    id: overrides.id ?? '11111111-1111-1111-1111-111111111111',
-    canonical_name: overrides.canonical_name ?? 'Malus domestica',
-    family: 'family' in overrides ? overrides.family : 'Rosaceae',
-    names: { en: overrides.en ?? 'Apple' },
-    stratum: overrides.stratum !== undefined ? overrides.stratum : { value: 'high', accepted: true },
-    phases: overrides.phases !== undefined ? overrides.phases : { start: 'secondary1', end: 'climax', accepted: true },
+    id: opts.id ?? 'audit-taxon-1',
+    canonical_name: opts.canonical_name ?? 'Malus domestica',
+    family: 'family' in opts ? opts.family : 'Rosaceae',
+    names: { en: opts.en ?? 'Apple' },
+    stratum: { value: 'high', accepted: true },
+    phases: { start: 'secondary1', end: 'climax', accepted: true },
     light: { preferred: 'full', sunniest: 'full', shadiest: 'part' },
-    traits: {
-      is_annual: false,
-      grown_as_annual: false,
-      height_m: { min: 4, max: 8 },
-      width_max_m: 6,
-      edibility_rating: 5,
-      soil_ph: { min: 6.0, max: 7.0 },
-      root_depth_min_cm: 60,
-      taproot_persistent: false,
-      drought_tolerance: 'low',
-      moisture_use: 'medium',
-      well_drained: true,
-      nitrogen_fixer: false,
-      habit: 'tree',
-      ...(overrides.traits ?? {}),
-    },
-    role: overrides.role ?? 'crop',
-    functions: overrides.functions ?? [{ function: 'pollinator_forage' }],
-    climate: {
-      cells: 1200,
-      tminCold: { low: -15, high: 8 },
-      tmaxWarm: { low: 15, high: 36 },
-      tmeanYear: { low: 6, high: 20 },
-      tmeanWarm: { low: 14, high: 28 },
-      precip: { low: 500, high: 1600 },
-      aridity: { low: 0.62, high: 2.0 },
-      dryMonths: { low: 0, high: 4 },
-      ...(overrides.climate ?? {}),
-    },
-    extremes: {
-      tminExtreme: { low: -10, high: 5, weak: false },
-      tmaxExtreme: { low: 20, high: 40, weak: false },
-      coldTailC: -10,
-      heatDomeC: 40,
-      ...(overrides.extremes ?? {}),
-    },
+    role: 'crop',
+    functions: [{ function: 'pollinator_forage' }],
     frost: [],
     warnings: { toxicity: null, cautions: [], allergens: [] },
     native_l3: [],
     introduced_l3: [],
+    traits: {
+      is_annual: false, grown_as_annual: false, habit: 'tree',
+      height_m: { min: 4, max: 8 }, width_max_m: 6, edibility_rating: 5,
+      soil_ph: { min: 6.0, max: 7.0 }, root_depth_min_cm: 60, taproot_persistent: false,
+      drought_tolerance: 'low', moisture_use: 'medium', well_drained: true, nitrogen_fixer: false,
+      ...(opts.traits ?? {}),
+    },
+    climate: {
+      cells: 900,
+      dryMonths: { low: 0, high: 4 },
+      aridity: { low: 0.6, high: 2.0 },
+      precip: { low: 500, high: 1500 },
+      tmeanWarm: { low: 14, high: 28 },
+      tmeanYear: { low: 6, high: 20 },
+      tmaxWarm: { low: 15, high: 36 },
+      tminCold: { low: -15, high: 8 },
+    },
+    extremes: {
+      tminExtreme: { low: -10, high: 5, weak: false }, tmaxExtreme: { low: 20, high: 40, weak: false },
+      coldTailC: -10, heatDomeC: 40,
+    },
   };
 }
 
-function makeLookup(lat = 45.5) {
+function fixtureLookup(lat = 45.5) {
+  const slot = (period, scenario, koppen, d) => ({
+    period, scenario, koppen, koppenTemperatureMarginC: 2,
+    tminColdC: -1 + d, tmaxWarmC: 27 + d, tmeanColdC: 2 + d, tmeanWarmC: 21 + d,
+    precipMm: 900 - d * 25, dryMonths: 1 + Math.max(0, Math.floor(d / 2)), aridityIndex: 0.64 - d * 0.03,
+  });
   return {
-    lat,
-    lon: 5.5,
-    climate: {
-      cellLat: lat,
-      cellLon: 5.55,
-      periods: [
-        {
-          period: '1991-2020',
-          scenario: 'historical',
-          koppen: 'Cfb',
-          koppenTemperatureMarginC: 2,
-          tminColdC: -1.0,
-          tmaxWarmC: 27.0,
-          tmeanColdC: 2.0,
-          tmeanWarmC: 21.0,
-          precipMm: 900,
-          dryMonths: 1,
-          aridityIndex: 0.64,
-        },
-        {
-          period: '2041-2070',
-          scenario: 'ssp245',
-          koppen: 'Cfa',
-          koppenTemperatureMarginC: 2,
-          tminColdC: 1.0,
-          tmaxWarmC: 30.0,
-          tmeanColdC: 4.0,
-          tmeanWarmC: 24.0,
-          precipMm: 850,
-          dryMonths: 2,
-          aridityIndex: 0.58,
-        },
-      ],
-    },
-    soil: {
-      phH2o: 6.5,
-      sandPct: 35,
-      clayPct: 20,
-      filled: false,
-      fillDistanceCells: 0,
-      distanceCells: 0,
-    },
+    lat, lon: 5.5,
+    climate: { cellLat: lat, cellLon: 5.55, periods: [slot('1991-2020', 'historical', 'Cfb', 0), slot('2041-2070', 'ssp245', 'Cfa', 2)] },
+    soil: { phH2o: 6.5, sandPct: 35, clayPct: 20, filled: false, fillDistanceCells: 0, distanceCells: 0 },
     v07: {
-      extremes: {
-        tminExtremeC: -8.0,
-        tmaxExtremeC: 35.0,
-        futureTminExtremeC: -6.0,
-        futureTmaxExtremeC: 38.0,
-      },
-      extremesTail: {
-        coldTail10yrC: -10.0,
-        heatDome10yrC: 38.0,
-        tminP10GapC: -2.0,
-        tmaxP90GapC: 3.0,
-      },
+      extremes: { tminExtremeC: -8, tmaxExtremeC: 35, futureTminExtremeC: -6, futureTmaxExtremeC: 38 },
+      extremesTail: { coldTail10yrC: -10, heatDome10yrC: 38, tminP10GapC: -2, tmaxP90GapC: 3 },
       monthly: {
         tmeanTodayC: [2, 3, 7, 11, 15, 19, 21, 21, 17, 12, 6, 3],
         precipTodayMm: [60, 55, 65, 70, 80, 75, 60, 65, 80, 90, 85, 70],
@@ -145,8 +88,8 @@ function makeLookup(lat = 45.5) {
 }
 
 test('P1 #13: Southern Hemisphere aspect microclimate flips sign (north +1°C, south -1°C)', () => {
-  const northSite = makeLookup(45.5);
-  const southSite = makeLookup(-33.9);
+  const northSite = fixtureLookup(45.5);
+  const southSite = fixtureLookup(-33.9);
 
   assert.equal(core.resolveEffectiveSite(northSite, 'today', { aspect: 'south' }).aspectDeltaC, 1.0);
   assert.equal(core.resolveEffectiveSite(northSite, 'today', { aspect: 'north' }).aspectDeltaC, -1.0);
@@ -158,7 +101,7 @@ test('P1 #13: Southern Hemisphere aspect microclimate flips sign (north +1°C, s
 });
 
 test('P1 #15: freeze10 and heat10 overrides shift monthlyT and tmeanYearC', () => {
-  const lookup = makeLookup(45.5);
+  const lookup = fixtureLookup(45.5);
   const base = core.resolveEffectiveSite(lookup, 'today', {});
   // Override freeze10 from -10 to -16 (-6°C shift) and heat10 from 38 to 40 (+2°C shift) => mean shift -2°C
   const shifted = core.resolveEffectiveSite(lookup, 'today', { freeze10: -16, heat10: 40 });
@@ -178,11 +121,11 @@ test('P1 #8: isSoilPhOutside enforces ±0.3 tolerance identically to verdict eng
 });
 
 test('P1 #11: familyDiversityOk is false when all plants have null family', () => {
-  const unknownFamA = makeTaxon({ id: 'a1', canonical_name: 'Plantus alpha', family: null });
-  const unknownFamB = makeTaxon({ id: 'a2', canonical_name: 'Plantus beta', family: null });
+  const unknownFamA = fixtureTaxon({ id: 'a1', canonical_name: 'Plantus alpha', family: null });
+  const unknownFamB = fixtureTaxon({ id: 'a2', canonical_name: 'Plantus beta', family: null });
   const rep = core.computeReport({
     taxa: [unknownFamA, unknownFamB],
-    lookup: makeLookup(45.5),
+    lookup: fixtureLookup(45.5),
     climateZone: 'Temperate',
   });
   assert.equal(rep.robustness.familyCount, 0);
@@ -191,7 +134,7 @@ test('P1 #11: familyDiversityOk is false when all plants have null family', () =
 });
 
 test('P1 #17a: computeCrownBudget respects qtyById and pathPct', () => {
-  const tree = makeTaxon({ id: 'tree-1', traits: { width_max_m: 4 } }); // area = pi * 2^2 = 12.566 m²
+  const tree = fixtureTaxon({ id: 'tree-1', traits: { width_max_m: 4 } }); // area = pi * 2^2 = 12.566 m²
   const base = core.computeCrownBudget([tree], 100);
   assert.equal(base.netPlotM2, 80); // default 20% paths
   assert.equal(base.totalCrownM2, 12.6);
@@ -203,9 +146,9 @@ test('P1 #17a: computeCrownBudget respects qtyById and pathPct', () => {
 });
 
 test('P0 #2 & #3: reactive nsGuestZoneById across climate switches + cleanup on remove/swap', async () => {
-  const tempOnly = makeTaxon({ id: 'temp-only', canonical_name: 'Malus temp', en: 'Temp Apple' });
-  const medOnly = makeTaxon({ id: 'med-only', canonical_name: 'Olea med', en: 'Med Olive' });
-  const medOnly2 = makeTaxon({ id: 'med-only-2', canonical_name: 'Ficus med', en: 'Med Fig' });
+  const tempOnly = fixtureTaxon({ id: 'temp-only', canonical_name: 'Malus temp', en: 'Temp Apple' });
+  const medOnly = fixtureTaxon({ id: 'med-only', canonical_name: 'Olea med', en: 'Med Olive' });
+  const medOnly2 = fixtureTaxon({ id: 'med-only-2', canonical_name: 'Ficus med', en: 'Med Fig' });
 
   const prevSource = store.source.peek();
   const prevPools = store.pools.peek();
@@ -291,7 +234,7 @@ test('P0 #4 & P1 #17: Your Land edits sync to v5 share fragment and incoming v5 
   const prevPath = nsPathPct.peek();
 
   try {
-    const t1 = makeTaxon({ id: 'p-1', traits: { width_max_m: 4 } });
+    const t1 = fixtureTaxon({ id: 'p-1', traits: { width_max_m: 4 } });
     store.climate.value = 'Temperate';
     store.pools.value = { Temperate: [t1] };
     store.members.value = ['p-1'];

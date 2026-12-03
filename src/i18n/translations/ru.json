@@ -3140,5 +3140,6 @@
   "consortium.ns.compare.phFits": "pH {range} (подходит)",
   "consortium.ns.compare.phCheck": "pH {range} (вне участка {site})",
   "consortium.ns.compare.emptyGuild": "Добавьте хотя бы одно растение в гильдию для сравнения.",
+  "consortium.ns.picker.sortLabel": "Сортировка растений",
   "consortium.block.end": "End of the consortium stream blocks: every stream adds its keys above this line, after its own block key."
 }
