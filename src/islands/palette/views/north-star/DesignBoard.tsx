@@ -100,7 +100,10 @@ function PlantRow({ taxon, rep, primaryJobId }: { taxon: Taxon; rep: PaletteRepo
   const vTone = v ? verdictStampTone(v.level) : 'unk';
   const v50Tone = v50 ? verdictStampTone(v50.level) : 'unk';
   const isInspected = nsDrawer.value?.kind === 'dossier' && nsDrawer.value.id === taxon.id;
-  const isVerdictDelta = nsVerdictDeltaIds.value.has(taxon.id);
+  const deltaSeq = nsVerdictDeltaIds.value.get(taxon.id) ?? 0;
+  const deltaAttrs = deltaSeq
+    ? { 'data-verdict-delta': 'true', 'data-verdict-delta-pulse': deltaSeq % 2 === 0 ? 'b' : 'a' }
+    : {};
 
   if (isCompact) {
     return (
@@ -110,7 +113,7 @@ function PlantRow({ taxon, rep, primaryJobId }: { taxon: Taxon; rep: PaletteRepo
         data-tox-focus={toxFocus}
         data-pair-hl={isPairHl ? 'true' : 'false'}
         data-inspected={isInspected ? 'true' : 'false'}
-        data-verdict-delta={isVerdictDelta ? 'true' : undefined}
+        {...deltaAttrs}
       >
         <button
           class="plant-open"
@@ -151,7 +154,7 @@ function PlantRow({ taxon, rep, primaryJobId }: { taxon: Taxon; rep: PaletteRepo
       data-tox-focus={toxFocus}
       data-pair-hl={isPairHl ? 'true' : 'false'}
       data-inspected={isInspected ? 'true' : 'false'}
-      data-verdict-delta={isVerdictDelta ? 'true' : undefined}
+      {...deltaAttrs}
     >
       <button
         class="plant-open"
@@ -603,9 +606,11 @@ export function DesignBoard({ rep }: { rep: PaletteReport }) {
   const isCompact = rep.taxa.length > 40;
   const cardStateAttrs = (id: PlantId) => {
     const inspected = nsDrawer.value?.kind === 'dossier' && nsDrawer.value.id === id;
+    const deltaSeq = nsVerdictDeltaIds.value.get(id) ?? 0;
     return {
       'data-inspected': inspected ? 'true' : 'false',
-      'data-verdict-delta': nsVerdictDeltaIds.value.has(id) ? 'true' : undefined,
+      'data-verdict-delta': deltaSeq ? 'true' : undefined,
+      'data-verdict-delta-pulse': deltaSeq ? (deltaSeq % 2 === 0 ? 'b' : 'a') : undefined,
       'aria-current': inspected ? ('true' as const) : undefined,
     };
   };

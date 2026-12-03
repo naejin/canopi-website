@@ -231,7 +231,7 @@ export const nsLightbox = signal<NsLightboxState | null>(null);
 export const nsDrawer = signal<NsDrawer>(initialDrawer);
 export const nsLastActiveWing = signal<'left' | 'right' | null>(initialDrawer ? 'right' : null);
 export const nsPickerPreview = signal<PickerPreviewState | null>(null);
-export const nsVerdictDeltaIds = signal<ReadonlySet<PlantId>>(new Set());
+export const nsVerdictDeltaIds = signal<ReadonlyMap<PlantId, number>>(new Map());
 let lastRightDrawer: Exclude<NsDrawer, null> = initialDrawer ?? { kind: 'picker', job: 'all' };
 export const nsLandSoilOpen = signal<boolean>(false);
 export const nsLandMicroOpen = signal<boolean>(false);
@@ -752,21 +752,21 @@ export function startNsWatchers(): void {
         if (prev !== undefined && prev !== lvl) changed.push(id);
       }
       if (changed.length > 0) {
-        const nextSet = new Set(nsVerdictDeltaIds.peek());
+        const nextMap = new Map(nsVerdictDeltaIds.peek());
         for (const id of changed) {
-          nextSet.add(id);
+          nextMap.set(id, (nextMap.get(id) ?? 0) + 1);
           const prevTimer = deltaTimers.get(id);
           if (prevTimer) clearTimeout(prevTimer);
           deltaTimers.set(id, setTimeout(() => {
             deltaTimers.delete(id);
             const cur = nsVerdictDeltaIds.peek();
             if (!cur.has(id)) return;
-            const pruned = new Set(cur);
+            const pruned = new Map(cur);
             pruned.delete(id);
             nsVerdictDeltaIds.value = pruned;
           }, 1250));
         }
-        nsVerdictDeltaIds.value = nextSet;
+        nsVerdictDeltaIds.value = nextMap;
       }
     }
     prevSiteSig = siteSig;
@@ -784,18 +784,22 @@ export async function ensureAllNamesLoaded(): Promise<void> {
 }
 
 let catalogLayersKey = '';
+let catalogLayersInFlight: string | null = null;
 export async function ensureCatalogLayerValues(ids: readonly PlantId[]): Promise<void> {
   const src = store.source.peek();
   const z = store.climate.peek();
   if (!src || !z || !ids.length) return;
   const key = `${z}:${ids.length}`;
-  if (catalogLayersKey === key && nsCatalogLayerValues.peek().size > 0) return;
+  if (catalogLayersInFlight === key || (catalogLayersKey === key && nsCatalogLayerValues.peek().size > 0)) return;
   catalogLayersKey = key;
+  catalogLayersInFlight = key;
   try {
     const map = await src.layerValues(ids, z);
     if (catalogLayersKey === key) nsCatalogLayerValues.value = map;
   } catch {
     if (catalogLayersKey === key) catalogLayersKey = '';
+  } finally {
+    if (catalogLayersInFlight === key) catalogLayersInFlight = null;
   }
 }
 

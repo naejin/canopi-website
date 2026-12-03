@@ -392,7 +392,7 @@ function PickerDrawer({ rep, initialJob }: { rep: PaletteReport; initialJob: Job
     if (!cur) return;
     const tr = pickerTracks.get(cur.id);
     if (!tr) return;
-    if (tr.bloom.length !== cur.bloom.length || tr.fruiting.length !== cur.fruiting.length) {
+    if (tr.bloom.join(',') !== cur.bloom.join(',') || tr.fruiting.join(',') !== cur.fruiting.join(',')) {
       nsPickerPreview.value = { ...cur, bloom: tr.bloom, fruiting: tr.fruiting };
     }
   }, [pickerTracks]);

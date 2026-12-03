@@ -429,39 +429,99 @@ test('Stage 3 Polish: Picker hover/focus preview, verdict-delta highlight, keybo
   assert.ok(await has(page, '.land-panel .tune-body .tuner-group', 4_000), 'Soil fine-tune expands');
   const rowHBefore = await page.evaluate(() => Math.round(document.querySelector('.plant-row')?.getBoundingClientRect().height ?? 0));
   // Set soil pH to 4.0 (acidic) to trigger fit verdict deltas on Mediterranean/neutral starter plants
-  const phChanged = await page.evaluate(() => {
+  const setPh = (val) => page.evaluate((v) => {
     const phInput = document.getElementById('ph-input');
     if (!phInput) return false;
-    phInput.value = '4.0';
+    phInput.value = v;
     phInput.dispatchEvent(new Event('input', { bubbles: true }));
     phInput.dispatchEvent(new Event('change', { bubbles: true }));
     return true;
-  });
-  assert.ok(phChanged, 'soil pH numeric input found and edited in Your Land');
+  }, val);
+  assert.ok(await setPh('4.0'), 'soil pH numeric input found and edited in Your Land');
   await page.waitForFunction(
     () => document.querySelectorAll('.plant-row[data-verdict-delta="true"]').length > 0,
     { timeout: 4_000 },
   );
   const deltaInfo = await page.evaluate(() => ({
     deltaCount: document.querySelectorAll('.plant-row[data-verdict-delta="true"]').length,
+    pulseA: document.querySelectorAll('.plant-row[data-verdict-delta="true"][data-verdict-delta-pulse="a"]').length,
     rowHAfter: Math.round(document.querySelector('.plant-row')?.getBoundingClientRect().height ?? 0),
   }));
   assert.ok(deltaInfo.deltaCount > 0, 'site edit highlights verdict-changed plant rows with data-verdict-delta="true"');
+  assert.ok(deltaInfo.pulseA > 0, 'initial verdict delta uses pulse "a"');
   assert.ok(Math.abs(deltaInfo.rowHAfter - rowHBefore) <= 1, 'zero layout shift during verdict-delta highlight');
+
+  // Rapid consecutive edit within 1.2s flips pulse "a" -> "b" to restart the fade animation cleanly
+  assert.ok(await setPh('6.8'), 'second rapid soil pH edit');
+  await page.waitForFunction(
+    () => document.querySelectorAll('.plant-row[data-verdict-delta="true"][data-verdict-delta-pulse="b"]').length > 0,
+    { timeout: 4_000 },
+  );
   await page.waitForFunction(
     () => document.querySelectorAll('.plant-row[data-verdict-delta="true"]').length === 0,
     { timeout: 3_000 },
   );
 
-  // 6. PhotoLightbox blocks [, ], / shortcuts and uses local-only gallery photos from static JSON
+  // Under prefers-reduced-motion: reduce, verdict-delta disables animation while keeping ochre border highlight
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  assert.ok(await setPh('4.0'), 'soil pH edit under reduced motion');
+  await page.waitForFunction(
+    () => document.querySelectorAll('.plant-row[data-verdict-delta="true"]').length > 0,
+    { timeout: 4_000 },
+  );
+  const reducedMotionCheck = await page.evaluate(() => {
+    const row = document.querySelector('.plant-row[data-verdict-delta="true"]');
+    if (!row) return null;
+    const cs = getComputedStyle(row);
+    return { animationName: cs.animationName, boxShadow: cs.boxShadow };
+  });
+  assert.equal(reducedMotionCheck?.animationName, 'none', 'prefers-reduced-motion disables verdict-delta keyframe animation');
+  assert.notEqual(reducedMotionCheck?.boxShadow, 'none', 'prefers-reduced-motion keeps static ochre highlight');
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'no-preference' }]);
+  await page.waitForFunction(
+    () => document.querySelectorAll('.plant-row[data-verdict-delta="true"]').length === 0,
+    { timeout: 3_000 },
+  );
+
+  // 6. Native <dialog open> and [contenteditable] block [, ], / shortcuts
   await page.keyboard.press('['); // close Left Wing
   await page.waitForFunction(() => !document.querySelector('.land-panel'), { timeout: 4_000 });
+  await page.evaluate(() => {
+    const dlg = document.createElement('dialog');
+    dlg.id = 'stage3-test-dialog';
+    dlg.setAttribute('open', '');
+    document.body.appendChild(dlg);
+  });
+  await page.keyboard.press('[');
+  await page.keyboard.press(']');
+  await page.keyboard.press('/');
+  assert.equal(await page.evaluate(() => !!document.querySelector('.land-panel') || !!document.querySelector('.right-wing.drawer')), false, 'native <dialog open> blocks [, ], / shortcuts');
+  await page.evaluate(() => { document.getElementById('stage3-test-dialog')?.remove(); });
+
+  await page.evaluate(() => {
+    const ce = document.createElement('div');
+    ce.id = 'stage3-test-ce';
+    ce.setAttribute('contenteditable', 'true');
+    ce.tabIndex = 0;
+    document.body.appendChild(ce);
+    ce.focus();
+  });
+  await page.keyboard.press('[');
+  assert.equal(await page.evaluate(() => !!document.querySelector('.land-panel')), false, '[contenteditable] focus blocks "[" shortcut');
+  await page.evaluate(() => { document.getElementById('stage3-test-ce')?.remove(); });
+
+  // 7. Static gallery JSON actually fetched & populates multi-role Dossier + PhotoLightbox (blocking shortcuts)
+  const galleryFetched = await page.evaluate((url) =>
+    performance.getEntriesByType('resource').some((r) => r.name.includes(url)),
+    pageDataCheck.galleryUrl,
+  );
+  assert.ok(galleryFetched, 'static gallery JSON asset was fetched by the browser');
   await clickNth(page, '.plant-row .plant-open', 0);
   assert.ok(await has(page, '.right-wing .herbarium-zoom-btn', 6_000), 'Dossier opens with hero zoom button');
   const dossierImgs = await page.evaluate(() =>
     [...document.querySelectorAll('.right-wing img')].map((img) => img.getAttribute('src') ?? '').filter(Boolean),
   );
-  assert.ok(dossierImgs.every((src) => src.startsWith('/')), `all Dossier images are local-only (got: ${JSON.stringify(dossierImgs)})`);
+  assert.ok(dossierImgs.length > 0 && dossierImgs.every((src) => src.startsWith('/')), `all Dossier images are local-only (got: ${JSON.stringify(dossierImgs)})`);
   await clickNth(page, '.right-wing .herbarium-zoom-btn', 0);
   assert.ok(await has(page, '.photo-lightbox-backdrop', 4_000), 'PhotoLightbox opens');
   await page.keyboard.press('[');
