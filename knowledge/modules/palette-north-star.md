@@ -4,7 +4,7 @@ title: Plant Palette North Star UI
 description: Clean-sheet North Star Plant Palette Builder UI (Arrival, 3-zone docked workbench with unified Studio Top Bar, Design Board, Plan Surface, Left/Right wings, Share popover, and PhotoLightbox) wired to computeReport() and Schema 4.11 across 11 locales.
 generated: { by: antigravity/deepcoder, at: 2026-12-03T08:47:40Z }
 verified:
-  - { by: antigravity/deepcoder, at: 2026-12-03T08:47:41Z }
+  - { by: antigravity/deepcoder, at: 2026-12-03T09:09:54Z }
 sources:
   - id: report-ts
     resource: ../../src/lib/palette/report.ts
@@ -29,13 +29,13 @@ sources:
   - id: plansurface-tsx
     resource: ../../src/islands/palette/views/north-star/PlanSurface.tsx
     title: src/islands/palette/views/north-star/PlanSurface.tsx
-    digest: sha256:8b57bee112049206
-    last_modified: 2026-12-03T00:11:48Z
+    digest: sha256:a1b9db84750513a3
+    last_modified: 2026-12-03T09:09:53Z
   - id: drawers-tsx
     resource: ../../src/islands/palette/views/north-star/Drawers.tsx
     title: src/islands/palette/views/north-star/Drawers.tsx
-    digest: sha256:7b66a66dc6e4af8c
-    last_modified: 2026-12-03T07:53:27Z
+    digest: sha256:e2c0608f87c61f04
+    last_modified: 2026-12-03T09:09:53Z
   - id: north-star-css
     resource: ../../src/styles/palette/north-star.css
     title: src/styles/palette/north-star.css

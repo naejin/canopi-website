@@ -9,7 +9,7 @@ verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-19T12:21:11Z }
   - { by: antigravity/gemini, at: 2026-11-23T15:46:10Z }
   - { by: antigravity/gemini-3-pro, at: 2026-11-23T22:35:57Z }
-  - { by: antigravity/deepcoder, at: 2026-12-03T08:47:42Z }
+  - { by: antigravity/deepcoder, at: 2026-12-03T09:09:54Z }
 sources:
   - id: types-ts
     resource: ../../src/lib/palette/types.ts
@@ -39,8 +39,8 @@ sources:
   - id: install-consortium-mjs
     resource: ../../scripts/install-consortium.mjs
     title: scripts/install-consortium.mjs
-    digest: sha256:9911c9ec1d59a060
-    last_modified: 2026-12-03T07:53:48Z
+    digest: sha256:ea52568bd68f136e
+    last_modified: 2026-12-03T09:09:53Z
   - id: consortium-schema-mjs
     resource: ../../scripts/palette-schema.mjs
     title: scripts/palette-schema.mjs
@@ -60,7 +60,7 @@ sources:
     resource: ../../src/data/palette-index.json
     title: src/data/palette-index.json
     digest: sha256:a5b7c8eb5848e754
-    last_modified: 2026-12-03T08:38:55Z
+    last_modified: 2026-12-03T08:48:37Z
   - id: site-ts
     resource: ../../src/lib/palette/site.ts
     title: src/lib/palette/site.ts
@@ -179,8 +179,8 @@ sources:
   - id: sqlite-source-ts
     resource: ../../src/islands/palette/data/sqlite-source.ts
     title: src/islands/palette/data/sqlite-source.ts
-    digest: sha256:b3601c367097c315
-    last_modified: 2026-12-03T07:53:26Z
+    digest: sha256:68ea2b5330d8375b
+    last_modified: 2026-12-03T09:09:53Z
   - id: placed-ts
     resource: ../../src/lib/palette/placed.ts
     title: src/lib/palette/placed.ts
