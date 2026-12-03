@@ -689,6 +689,11 @@ test('schema 4.10 plant_gallery: exact role order, local-first hero substitution
   const dLocal = await createSqliteSource(copy.db, { images, gallery: localGallery }).details(chestnutId, 'Temperate', 'en');
   assert.equal(dLocal.gallery[0].url, images[chestnutId]);
   assert.equal(dLocal.gallery[1].url, localGallery[chestnutId].leaf);
+  assert.equal(
+    dLocal.gallery[2].url,
+    'https://upload.wikimedia.org/wikipedia/commons/thumb/3/33/Leaf2.jpg/960px-Leaf2.jpg',
+    'rank-2 row for the same role is not overwritten with rank-1 vendored local file',
+  );
   assert.equal(dLocal.gallery[3].url, localGallery[chestnutId].flower);
   assert.equal(dLocal.gallery[6].url, localGallery[chestnutId].fruit);
 });

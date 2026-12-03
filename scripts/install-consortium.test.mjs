@@ -605,6 +605,9 @@ test('schema 4.10 plant_gallery vendoring: reuses hero file, downloads distinct 
   assert.equal(syncCalls1.length, 2, 'only downloads the 2 non-hero role photos');
 
   const syncCalls2 = [];
+  // Drop a stale/orphaned gallery file into images/ to confirm syncGalleryPhotos prunes unreferenced files before verifyInstall.
+  const orphanPath = join(out1, 'images', `${plant1Id}.leaf.000000000000.jpg`);
+  writeFileSync(orphanPath, LEAF_JPG);
   const sync2 = await syncGalleryPhotos({
     outDir: out1,
     indexPath: join(out1, 'palette-index.json'),
@@ -613,6 +616,7 @@ test('schema 4.10 plant_gallery vendoring: reuses hero file, downloads distinct 
     stagingDir: join(w.root, 'sync-staging-2'),
     log: quiet,
   });
+  assert.equal(existsSync(orphanPath), false, 'syncGalleryPhotos prunes orphaned image files');
   assert.equal(sync2.vendored, 3);
   assert.equal(sync2.reusedHero, 1);
   assert.equal(sync2.reusedGallery, 2);

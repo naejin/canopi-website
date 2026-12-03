@@ -36,7 +36,7 @@ import { P, T } from '../../strings.ts';
 import { Glyph } from '../kit/Glyph.tsx';
 import { PlantThumb, ScaleRootSvg, WalterLiethSvg } from './GuildVisuals.tsx';
 import { computeTrackCaps, localizedMonthLabels, MiniYearRibbon } from './PhenologyRibbon.tsx';
-import { licenceUrlFor, safeHttpHref, type LightboxPhoto } from './PhotoLightbox.tsx';
+import { buildLocalGalleryItems, licenceUrlFor, safeHttpHref, type LightboxPhoto } from './PhotoLightbox.tsx';
 import {
   doyToDateLabel,
   fmtNum,
@@ -1309,18 +1309,20 @@ function DossierDrawer({ rep, id }: { rep: PaletteReport; id: PlantId }) {
     [rep.taxa, activePool.value, nsAllTaxa.value, id],
   );
 
+  const src = store.source.value;
+  const z = store.climate.value;
+  useEffect(() => {
+    setRoleIdx(0);
+  }, [id]);
   useEffect(() => {
     let cancelled = false;
-    const src = store.source.value;
-    const z = store.climate.value;
     if (!src || !z) return;
     setDetails(null);
-    setRoleIdx(0);
     void src.details(id, z, currentLocale()).then((d) => {
       if (!cancelled) setDetails(d);
     }).catch(() => {});
     return () => { cancelled = true; };
-  }, [id]);
+  }, [id, src, z]);
 
   if (!taxon) return <div class="drawer-body"><p class="small muted">{T('ns.loadingPlants')}</p></div>;
 
@@ -1355,33 +1357,7 @@ function DossierDrawer({ rep, id }: { rep: PaletteReport; id: PlantId }) {
     nsLightbox.value = null;
   }, [id]);
   const galleryItems = useMemo(() => {
-    const out: { role: string; url: string | null; credit: string | null; licence: string | null; sourcePageUrl: string | null }[] = [];
-    const seenRoles = new Set<string>();
-    const seenUrls = new Set<string>();
-    if (details?.gallery?.length) {
-      for (const g of details.gallery) {
-        if (g.url && g.url.startsWith('/') && !seenRoles.has(g.role)) {
-          seenRoles.add(g.role);
-          seenUrls.add(g.url);
-          out.push({
-            role: g.role,
-            url: g.url,
-            credit: g.credit,
-            licence: g.licence,
-            sourcePageUrl: g.source_page_url,
-          });
-        }
-      }
-    }
-    if (taxon.image?.url && taxon.image.url.startsWith('/') && !seenUrls.has(taxon.image.url) && !seenRoles.has('overall')) {
-      out.unshift({
-        role: 'overall',
-        url: taxon.image.url,
-        credit: taxon.image.credit,
-        licence: taxon.image.licence,
-        sourcePageUrl: taxon.image.source_page_url,
-      });
-    }
+    const out: { role: string; url: string | null; credit: string | null; licence: string | null; sourcePageUrl: string | null }[] = buildLocalGalleryItems(taxon, details);
     if (!out.length) {
       out.push({ role: 'overall', url: null, credit: null, licence: null, sourcePageUrl: null });
     }

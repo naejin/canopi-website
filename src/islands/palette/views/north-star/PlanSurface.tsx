@@ -1,14 +1,14 @@
 /** @jsxImportSource preact */
 // Verbatim 1:1 port of mockup-v73.html renderPlan (L3308).
-import { useRef, useState } from 'preact/hooks';
-import type { PaletteReport, Taxon } from '../../../../lib/palette/index.ts';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import type { Details, PaletteReport, Taxon } from '../../../../lib/palette/index.ts';
 import { buildSilhouetteGeometry, classifyHabitSilhouette } from '../../../../lib/botanical-silhouettes.ts';
 import * as store from '../../store.ts';
 import { P, T } from '../../strings.ts';
 import { drainageChoiceLabel, soilTextureLabel } from '../../rules/soil-labels.ts';
 import { PlantThumb } from './GuildVisuals.tsx';
 import { NumericField } from './NumericField.tsx';
-import { PhotoLightbox } from './PhotoLightbox.tsx';
+import { buildLocalGalleryItems, PhotoLightbox } from './PhotoLightbox.tsx';
 import {
   defaultQtyFor,
   fmtNum,
@@ -23,6 +23,7 @@ import {
   nsUnrecognizedPlants,
 } from './ns-file.ts';
 import {
+  currentLocale,
   nsCheckedIds,
   nsDrawer,
   nsPathPct,
@@ -37,7 +38,23 @@ import {
 
 export function PlanSurface({ rep }: { rep: PaletteReport }) {
   const [lightboxTaxon, setLightboxTaxon] = useState<Taxon | null>(null);
+  const [lightboxDetails, setLightboxDetails] = useState<Details | null>(null);
   const lightboxTriggerRef = useRef<HTMLElement | null>(null);
+  const src = store.source.value;
+  const climateZone = store.climate.value;
+  useEffect(() => {
+    let cancelled = false;
+    setLightboxDetails(null);
+    if (!lightboxTaxon || !src || !climateZone) return;
+    void src.details(lightboxTaxon.id, climateZone, currentLocale()).then((d) => {
+      if (!cancelled) setLightboxDetails(d);
+    }).catch(() => {});
+    return () => { cancelled = true; };
+  }, [lightboxTaxon?.id, src, climateZone]);
+  const lightboxItems = useMemo(
+    () => (lightboxTaxon ? buildLocalGalleryItems(lightboxTaxon, lightboxDetails) : []),
+    [lightboxTaxon, lightboxDetails],
+  );
   const checked = nsCheckedIds.value;
   const qtyMap = nsQtyById.value;
   const pathPct = nsPathPct.value;
@@ -448,15 +465,9 @@ export function PlanSurface({ rep }: { rep: PaletteReport }) {
           </details>
         )}
       </section>
-      {lightboxTaxon && lightboxTaxon.image?.url && (
+      {lightboxTaxon && lightboxItems.length > 0 && (
         <PhotoLightbox
-          items={[{
-            role: 'overall',
-            url: lightboxTaxon.image.url,
-            credit: lightboxTaxon.image.credit,
-            licence: lightboxTaxon.image.licence,
-            sourcePageUrl: lightboxTaxon.image.source_page_url,
-          }]}
+          items={lightboxItems}
           taxonName={taxCommonName(lightboxTaxon)}
           canonicalName={lightboxTaxon.canonical_name}
           onClose={() => setLightboxTaxon(null)}

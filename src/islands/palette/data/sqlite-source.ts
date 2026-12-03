@@ -537,6 +537,7 @@ export function createSqliteSource(db: Db, options: SourceOptions): PlantSource 
       if (hasGalleryTable) {
         const localHero = options.images[id];
         const localGallery = options.gallery?.[id];
+        const usedLocalRoles = new Set<string>();
         const heroRemoteUrl = imageRow ? str(imageRow.url) : null;
         gallery = db
           .selectObjects(
@@ -553,7 +554,8 @@ export function createSqliteSource(db: Db, options: SourceOptions): PlantSource 
             const rawUrl = str(gr.url);
             if (!rawUrl) return [];
             const role = str(gr.role) ?? 'overall';
-            const localRoleUrl = localGallery?.[role];
+            const localRoleUrl = !usedLocalRoles.has(role) ? localGallery?.[role] : undefined;
+            if (localRoleUrl) usedLocalRoles.add(role);
             const url = localRoleUrl
               ?? (localHero && heroRemoteUrl && rawUrl === heroRemoteUrl ? localHero : galleryDisplayUrl(rawUrl));
             return [{

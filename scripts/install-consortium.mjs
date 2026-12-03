@@ -1086,12 +1086,18 @@ export async function syncGalleryPhotos({
         }
       },
     });
-    // Ensure any newly downloaded files are on disk and write final sorted index.
+    // Ensure any newly downloaded files are on disk, write final sorted index, and prune any
+    // orphaned image files no longer referenced by either hero images or gallery roles.
     for (const { name, bytes } of result.files.values()) {
       const dest = join(imagesDir, name);
       if (!existsSync(dest)) writeFileSync(dest, bytes);
     }
     const updatedIndex = writeGalleryIndex(result.files);
+    const galleryPaths = Object.values(updatedIndex.gallery ?? {}).flatMap((roles) => Object.values(roles));
+    const wanted = new Set([...Object.values(updatedIndex.images), ...galleryPaths].map((p) => p.slice(IMAGE_BASE.length)));
+    for (const name of readdirSync(imagesDir)) {
+      if (!wanted.has(name)) rmSync(join(imagesDir, name), { force: true });
+    }
     verifyInstall(out, updatedIndex, { log });
     log(`Gallery photos synced: ${result.files.size} of ${result.total} vendored (${result.reusedHero} reused hero, ${result.reusedGallery} reused gallery, ${result.downloaded} downloaded${result.failed.length ? `, ${result.failed.length} failed` : ''}).`);
     return {

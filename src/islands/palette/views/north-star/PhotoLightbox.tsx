@@ -5,6 +5,7 @@
 // - Real CC BY-SA attribution with clickable source_page_url & licence link
 // - Focus trap, Escape closes lightbox only (restoring focus to trigger), touch swipe, 44px close button
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
+import type { Details, Taxon } from '../../../../lib/palette/index.ts';
 import { T } from '../../strings.ts';
 
 export interface LightboxPhoto {
@@ -13,6 +14,45 @@ export interface LightboxPhoto {
   credit: string | null;
   licence: string | null;
   sourcePageUrl: string | null;
+}
+
+/**
+ * Builds the deduplicated list of local-only (`/`) gallery photos for a taxon,
+ * preserving the canonical role order from `details.gallery` and falling back
+ * to `taxon.image` as `overall` only when not already represented.
+ */
+export function buildLocalGalleryItems(
+  taxon: Pick<Taxon, 'image'>,
+  details: Pick<Details, 'gallery'> | null | undefined,
+): LightboxPhoto[] {
+  const out: LightboxPhoto[] = [];
+  const seenRoles = new Set<string>();
+  const seenUrls = new Set<string>();
+  if (details?.gallery?.length) {
+    for (const g of details.gallery) {
+      if (g.url && g.url.startsWith('/') && !seenRoles.has(g.role)) {
+        seenRoles.add(g.role);
+        seenUrls.add(g.url);
+        out.push({
+          role: g.role,
+          url: g.url,
+          credit: g.credit,
+          licence: g.licence,
+          sourcePageUrl: g.source_page_url,
+        });
+      }
+    }
+  }
+  if (taxon.image?.url && taxon.image.url.startsWith('/') && !seenUrls.has(taxon.image.url) && !seenRoles.has('overall')) {
+    out.unshift({
+      role: 'overall',
+      url: taxon.image.url,
+      credit: taxon.image.credit,
+      licence: taxon.image.licence,
+      sourcePageUrl: taxon.image.source_page_url,
+    });
+  }
+  return out;
 }
 
 export interface PhotoLightboxProps {
