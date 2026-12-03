@@ -9,6 +9,7 @@ Landing page and web tools for `projectcanopi.com`, the Canopi agroecological de
 - **Dependencies:** Run `npm ci --no-audit --no-fund` inside your worktree. **Never symlink `node_modules`** across worktrees (shared Astro/Vite caches leak content between branches).
 - **Preview & test ports:** Never use port `4321` (reserved for the user's dev server). Use a distinct `--port` for `astro preview`, stop it when done, and offset `CANOPI_BROWSER_PORT` if running browser tests in parallel.
 - **No direct `master` push:** Commit cleanly in your worktree branch and hand off for review. Never push to `master`, push `deploy`, or merge without explicit Operator/Orchestrator approval.
+- **Agent Initiative (Separate Commits):** Green light for local craft, UX, or a11y polish in areas you already touch. Isolate any unplanned polish in its own commit (`polish(...)` or `refactor(...)`) — never mix it into the main feature commit — and call it out explicitly at handoff.
 - **Full delivery runbook:** See `knowledge/runbooks/agentic-delivery.md`.
 
 ## CI, Deploy Gate & Hooks
