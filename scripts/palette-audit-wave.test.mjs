@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import * as core from '../src/lib/palette/index.ts';
 import * as store from '../src/islands/palette/store.ts';
 import { currentFragment } from '../src/islands/palette/state/persist.ts';
+import { drainageChoiceLabel } from '../src/islands/palette/rules/soil-labels.ts';
 import {
   addPlantToPalette,
   effectiveOverrides,
@@ -259,13 +260,27 @@ test('P0 #4 & P1 #17: Your Land edits sync to v5 share fragment and incoming v5 
 
     // 3. Incoming v5 link sets store.siteEdits directly -> effectiveOverrides picks up all 4 fields
     nsOverrides.value = {};
-    store.siteEdits.value = { soilPh: 5.8, drainage: 'wet', nightsShiftC: -2.5, daysShiftC: 1.5, watering: 'all-year' };
+    store.siteEdits.value = { soilPh: 5.8, drainage: 'drains', nightsShiftC: -2.5, daysShiftC: 1.5, watering: 'all-year' };
     const effOv = effectiveOverrides.value;
     assert.equal(effOv.soilPh, 5.8);
-    assert.equal(effOv.drainage, 'wet');
+    assert.equal(effOv.drainage, 'drains');
     assert.equal(effOv.nightsShiftC, -2.5);
     assert.equal(effOv.daysShiftC, 1.5);
     assert.equal(effOv.watering, 'all-year');
+    assert.equal(
+      drainageChoiceLabel('drains', (k) => k),
+      'studio.tuner.drain.drains',
+      'drainageChoiceLabel formats drains as drains (never Waterlogged/wet)',
+    );
+
+    // 3b. Even after per-field null reset in nsOverrides, a subsequent incoming v5 link still flows through
+    updateOverrides({ soilPh: null, drainage: null, nightsShiftC: null, daysShiftC: null });
+    assert.equal(effectiveOverrides.value.soilPh, null);
+    store.siteEdits.value = { soilPh: 6.4, drainage: 'wet', nightsShiftC: -1.5, daysShiftC: 1.0 };
+    assert.equal(effectiveOverrides.value.soilPh, 6.4);
+    assert.equal(effectiveOverrides.value.drainage, 'wet');
+    assert.equal(effectiveOverrides.value.nightsShiftC, -1.5);
+    assert.equal(effectiveOverrides.value.daysShiftC, 1.0);
 
     // 4. nsReport.crownBudget reacts to nsQtyById and nsPathPct
     updateOverrides({ plotM2: 100 });

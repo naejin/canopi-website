@@ -26,13 +26,14 @@ export function soilTextureLabel(
 }
 
 /**
- * Format a `ReportDrainage` override (`'sandy' | 'clay' | 'wet'`) into its
- * localized label via `ns.land.drain*`.
+ * Format a `ReportDrainage` override (`'drains' | 'sandy' | 'clay' | 'wet'`) into its
+ * localized label.
  */
 export function drainageChoiceLabel(
   drainage: ReportDrainage,
   t: (key: string) => string = T,
 ): string {
+  if (drainage === 'drains') return t('studio.tuner.drain.drains');
   if (drainage === 'sandy') return t('ns.land.drainSandy');
   if (drainage === 'clay') return t('ns.land.drainClay');
   return t('ns.land.drainWet');

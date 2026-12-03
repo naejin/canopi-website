@@ -471,13 +471,47 @@ test('Audit wave: Walter-Lieth 0°C anchor, Share URL land edits, extreme inputs
   const studioAttr = await page.evaluate(() => document.body.dataset.studioActive ?? null);
   assert.equal(studioAttr, null, 'data-studio-active is cleared on Arrival');
 
-  // 5. P1 #12: Start empty -> Atlas 10-Scenario Matrix has no green ✓ 0/0 bars
+  // 5. P1 #13 (UI parity): Southern Hemisphere (Cape Town) Sun-facing aspect maps to north (+1 °C, not -1 °C)
+  await page.evaluate(() => {
+    const btn = [...document.querySelectorAll('.sample-strip button')].find((b) => /cape town/i.test(b.textContent ?? ''));
+    if (!btn) throw new Error('Cape Town preset button not found');
+    btn.click();
+  });
+  await page.waitForFunction(
+    () => /cape town/i.test(document.querySelector('.arrival-card')?.textContent ?? ''),
+    { timeout: 8_000 },
+  );
+
+  // 6. P1 #12: Start empty -> Atlas 10-Scenario Matrix has no green ✓ 0/0 bars
   await page.evaluate(() => {
     const btn = [...document.querySelectorAll('.place-actions button')].find((b) => /scratch/i.test(b.textContent ?? ''));
     if (!btn) throw new Error('Start from scratch button not found');
     btn.click();
   });
   await page.waitForSelector('.studio-bar', { timeout: 6_000 });
+  await clickNth(page, '.place-pill', 0);
+  await page.waitForSelector('.land-panel[role="complementary"]', { timeout: 4_000 });
+  const ctDetails = await page.evaluate(() => document.querySelectorAll('.land-panel .tune-details summary').length);
+  for (let i = 0; i < ctDetails; i++) {
+    const isOpen = await page.evaluate((idx) => document.querySelectorAll('.land-panel .tune-details')[idx]?.hasAttribute('open'), i);
+    if (!isOpen) await clickNth(page, '.land-panel .tune-details summary', i);
+  }
+  await page.waitForSelector('#aspect-select', { timeout: 4_000 });
+  const southAspectCheck = await page.evaluate(() => {
+    const sel = document.getElementById('aspect-select');
+    if (!sel) return null;
+    const warmOpt = [...sel.options].find((o) => /\+1/.test(o.textContent ?? ''));
+    if (!warmOpt) return null;
+    sel.value = warmOpt.value;
+    sel.dispatchEvent(new Event('change', { bubbles: true }));
+    return { warmValue: warmOpt.value };
+  });
+  assert.equal(southAspectCheck?.warmValue, 'north', 'Cape Town warm sun-facing option maps to north');
+  await page.waitForFunction(
+    () => /\+1/.test(document.querySelector('#aspect-select')?.closest('.tuner-group')?.querySelector('.edit-badge')?.textContent ?? ''),
+    { timeout: 4_000 },
+  );
+
   await clickNth(page, '.studio-right .bar-btn:not(.bar-btn-add)', 0);
   await page.waitForSelector('.drawer .scen-matrix .scen-row', { timeout: 6_000 });
   const emptyMatrix = await page.evaluate(() => {

@@ -557,10 +557,10 @@ export const effectiveOverrides = computed<ReportSiteOverrides>(() => {
   return {
     ...ov,
     ...(sharedWatering ? { watering: sharedWatering } : {}),
-    ...(ov.soilPh === undefined && se.soilPh !== undefined ? { soilPh: se.soilPh } : {}),
-    ...(ov.drainage === undefined && se.drainage !== undefined ? { drainage: se.drainage } : {}),
-    ...(ov.nightsShiftC === undefined && se.nightsShiftC !== undefined ? { nightsShiftC: se.nightsShiftC } : {}),
-    ...(ov.daysShiftC === undefined && se.daysShiftC !== undefined ? { daysShiftC: se.daysShiftC } : {}),
+    ...(ov.soilPh == null && se.soilPh !== undefined ? { soilPh: se.soilPh } : {}),
+    ...(ov.drainage == null && se.drainage !== undefined ? { drainage: se.drainage } : {}),
+    ...(ov.nightsShiftC == null && se.nightsShiftC !== undefined ? { nightsShiftC: se.nightsShiftC } : {}),
+    ...(ov.daysShiftC == null && se.daysShiftC !== undefined ? { daysShiftC: se.daysShiftC } : {}),
     room: ov.room ?? (store.room.value && store.room.value !== 'unsure' ? store.room.value : 'small'),
     plotM2: ov.plotM2 ?? store.plot.value ?? 150,
   };

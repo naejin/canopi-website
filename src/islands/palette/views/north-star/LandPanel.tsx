@@ -96,8 +96,8 @@ export function LandPanel({ rep, returnFocusTo }: { rep: PaletteReport; returnFo
   const phEdited = ov.soilPh != null && ov.soilPh !== basePh;
   const drainEdited = ov.drainage != null;
   const stonesEdited = rawOv.stonesPct != null && rawOv.stonesPct !== baseStones;
-  const freezeEdited = rawOv.freeze10 != null;
-  const heatEdited = rawOv.heat10 != null;
+  const freezeEdited = rawOv.freeze10 != null || (ov.nightsShiftC != null && ov.nightsShiftC !== 0);
+  const heatEdited = rawOv.heat10 != null || (ov.daysShiftC != null && ov.daysShiftC !== 0);
   const cddEdited = rawOv.cddDays != null && rawOv.cddDays !== baseCdd;
   const windEdited = rawOv.wind != null && rawOv.wind !== 'moderate';
   const lightEdited = rawOv.siteLight != null && rawOv.siteLight !== 'full_sun';
@@ -421,6 +421,7 @@ export function LandPanel({ rep, returnFocusTo }: { rep: PaletteReport; returnFo
                     }}
                   >
                     <option value="sandy">{T('ns.land.drainSandy')}</option>
+                    {ov.drainage === 'drains' && <option value="drains">{T('studio.tuner.drain.drains')}</option>}
                     <option value="">{T('ns.land.drainDefault', { tex: soilTextureLabel(baseTexture) })}</option>
                     <option value="clay">{T('ns.land.drainClay')}</option>
                     <option value="wet">{T('ns.land.drainWet')}</option>
@@ -518,8 +519,8 @@ export function LandPanel({ rep, returnFocusTo }: { rep: PaletteReport; returnFo
                     onChange={(e) => updateOverrides({ aspect: (e.target as HTMLSelectElement).value as SiteAspect })}
                   >
                     <option value="neutral">{T('ns.land.aspectNeutral')}</option>
-                    <option value="south">{T('ns.land.aspectSouth')}</option>
-                    <option value="north">{T('ns.land.aspectNorth')}</option>
+                    <option value={eff.hemisphere === 'S' ? 'north' : 'south'}>{T('ns.land.aspectSouth')}</option>
+                    <option value={eff.hemisphere === 'S' ? 'south' : 'north'}>{T('ns.land.aspectNorth')}</option>
                   </select>
                 </div>
 
@@ -548,7 +549,7 @@ export function LandPanel({ rep, returnFocusTo }: { rep: PaletteReport; returnFo
                 <div class="tuner-group">
                   <div class="tuner-label">
                     <label for="freeze-input">{T('ns.land.freeze10Input')}</label>
-                    {freezeEdited && <EditResetBadge onReset={() => { updateOverrides({ freeze10: null }); bumpReset(); }} />}
+                    {freezeEdited && <EditResetBadge onReset={() => { updateOverrides({ freeze10: null, nightsShiftC: null }); bumpReset(); }} />}
                   </div>
                   <NumericField
                     id="freeze-input"
@@ -568,7 +569,7 @@ export function LandPanel({ rep, returnFocusTo }: { rep: PaletteReport; returnFo
                 <div class="tuner-group">
                   <div class="tuner-label">
                     <label for="heat-input">{T('ns.land.heat10Input')}</label>
-                    {heatEdited && <EditResetBadge onReset={() => { updateOverrides({ heat10: null }); bumpReset(); }} />}
+                    {heatEdited && <EditResetBadge onReset={() => { updateOverrides({ heat10: null, daysShiftC: null }); bumpReset(); }} />}
                   </div>
                   <NumericField
                     id="heat-input"

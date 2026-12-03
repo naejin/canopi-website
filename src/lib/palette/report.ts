@@ -84,8 +84,8 @@ export interface ReportSiteOverrides {
   freeze10?: number | null;
   heat10?: number | null;
   cddDays?: number | null;
-  nightsShiftC?: number;
-  daysShiftC?: number;
+  nightsShiftC?: number | null;
+  daysShiftC?: number | null;
 }
 
 export interface EffectiveSiteClimate {
