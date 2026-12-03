@@ -5,22 +5,23 @@ description: Clean-sheet North Star Plant Palette Builder UI (Arrival, 3-zone do
 generated: { by: antigravity/deepcoder, at: 2026-12-03T12:53:18Z }
 verified:
   - { by: antigravity/deepcoder, at: 2026-12-03T19:30:28Z }
+  - { by: antigravity/gemini-2.5-pro, at: 2026-12-03T21:35:13Z }
 sources:
   - id: report-ts
     resource: ../../src/lib/palette/report.ts
     title: src/lib/palette/report.ts
-    digest: sha256:2c7d7c1426bd5eb0
-    last_modified: 2026-11-26T20:27:44Z
+    digest: sha256:8a4e9b1b7fb0b70f
+    last_modified: 2026-12-03T20:48:34Z
   - id: northstararrival-tsx
     resource: ../../src/islands/palette/views/north-star/NorthStarArrival.tsx
     title: src/islands/palette/views/north-star/NorthStarArrival.tsx
-    digest: sha256:13cfe1d7d47eeda7
-    last_modified: 2026-11-26T18:57:08Z
+    digest: sha256:15e83206526d8eb2
+    last_modified: 2026-12-03T20:33:24Z
   - id: northstarstudio-tsx
     resource: ../../src/islands/palette/views/north-star/NorthStarStudio.tsx
     title: src/islands/palette/views/north-star/NorthStarStudio.tsx
-    digest: sha256:11ba8fd1531cfb97
-    last_modified: 2026-12-03T13:00:03Z
+    digest: sha256:66f2a8a296dcd006
+    last_modified: 2026-12-03T20:48:34Z
   - id: designboard-tsx
     resource: ../../src/islands/palette/views/north-star/DesignBoard.tsx
     title: src/islands/palette/views/north-star/DesignBoard.tsx
@@ -29,18 +30,18 @@ sources:
   - id: plansurface-tsx
     resource: ../../src/islands/palette/views/north-star/PlanSurface.tsx
     title: src/islands/palette/views/north-star/PlanSurface.tsx
-    digest: sha256:bc8627092e6717d3
-    last_modified: 2026-12-03T13:21:40Z
+    digest: sha256:fa56580469a1dd73
+    last_modified: 2026-12-03T20:14:43Z
   - id: drawers-tsx
     resource: ../../src/islands/palette/views/north-star/Drawers.tsx
     title: src/islands/palette/views/north-star/Drawers.tsx
-    digest: sha256:5adea4d6a4b62d25
-    last_modified: 2026-12-03T19:21:40Z
+    digest: sha256:1460509a13ee82ae
+    last_modified: 2026-12-03T21:14:23Z
   - id: north-star-css
     resource: ../../src/styles/palette/north-star.css
     title: src/styles/palette/north-star.css
-    digest: sha256:3418a8aaf75a4c59
-    last_modified: 2026-12-03T13:21:40Z
+    digest: sha256:54303aeb34b8c223
+    last_modified: 2026-12-03T21:14:48Z
   - id: print-css
     resource: ../../src/styles/palette/print.css
     title: src/styles/palette/print.css

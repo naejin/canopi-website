@@ -9,12 +9,13 @@ verified:
   - { by: antigravity/gemini, at: 2026-11-23T18:52:38Z }
   - { by: antigravity/gemini-3-pro, at: 2026-11-23T22:35:52Z }
   - { by: antigravity/deepcoder, at: 2026-12-03T19:30:28Z }
+  - { by: antigravity/gemini-2.5-pro, at: 2026-12-03T21:35:14Z }
 sources:
   - id: consortium
     resource: ../../src/islands/palette
     title: src/islands/palette/
-    digest: sha256:01ddb5c1bb9e06f6
-    last_modified: 2026-12-03T19:21:41Z
+    digest: sha256:4ebb7849178d949f
+    last_modified: 2026-12-03T21:14:23Z
   - id: index-ts
     resource: ../../src/lib/palette/index.ts
     title: src/lib/palette/index.ts

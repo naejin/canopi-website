@@ -606,6 +606,46 @@ test('In-Wing Side-by-Side Plant Comparison: Picker -> Compare, Dossier -> Compa
   await clickNth(page, '.right-wing .drawer-back-btn', 0);
   assert.ok(await has(page, '.right-wing .unified-plate', 6_000), 'Back button returns cleanly to Dossier');
 
+  // 6b. Climate swaps with Left Wing open: layout, Compare -> Specimen -> Back -> Compare -> Back -> Climate, and Swap Specimen -> Escape -> Climate
+  await clickNth(page, '.place-pill', 0);
+  await clickNth(page, '.studio-right .bar-btn:not(.bar-btn-add)', 0);
+  assert.ok(await has(page, '.right-wing #swap-target', 6_000), 'Climate drawer opens with swap target selector');
+  assert.ok(await has(page, '.right-wing .swap-card .swap-cmp-btn', 6_000), 'Climate renders stacked .swap-card with Compare button');
+  const swapLayout = await page.evaluate(() => {
+    const meta = document.querySelector('.right-wing .swap-card-meta');
+    const targetVal = document.querySelector('#swap-target')?.value ?? '';
+    return {
+      bothOpen: document.querySelector('.studio-workbench')?.getAttribute('data-both-open'),
+      metaWidth: meta ? Math.round(meta.getBoundingClientRect().width) : 0,
+      targetVal,
+    };
+  });
+  assert.equal(swapLayout.bothOpen, 'true', 'Both Left and Right wings are docked open at 1440px');
+  assert.ok(swapLayout.metaWidth >= 260, `Swap card metadata has generous width with Left Wing open (got ${swapLayout.metaWidth}px)`);
+  assert.ok((await horizontalOverflow(page)) <= 1, 'zero horizontal overflow with Left Wing + Climate swaps open');
+
+  await clickNth(page, '.right-wing .swap-cmp-btn', 0);
+  assert.ok(await has(page, '.right-wing .compare-body', 6_000), 'Climate swap Compare button opens in-wing CompareDrawer');
+  const climateCmpState = await page.evaluate(() => ({
+    backText: document.querySelector('.right-wing .drawer-back-btn')?.textContent ?? '',
+    targetVal: document.querySelector('#compare-target')?.value ?? '',
+  }));
+  assert.ok(climateCmpState.backText.includes('Back to climate atlas'), `Compare from Climate shows Back to climate atlas (got "${climateCmpState.backText}")`);
+  assert.equal(climateCmpState.targetVal, swapLayout.targetVal, 'Compare pre-selects the Climate swap target plant');
+
+  await clickNth(page, '.right-wing .compare-name-btn', 1);
+  assert.ok(await has(page, '.right-wing .unified-plate', 6_000), 'Clicking candidate name in Compare opens Specimen');
+  await clickNth(page, '.right-wing .drawer-back-btn', 0);
+  assert.ok(await has(page, '.right-wing .compare-body', 6_000), 'Back from Specimen returns to Compare');
+  await clickNth(page, '.right-wing .drawer-back-btn', 0);
+  assert.ok(await has(page, '.right-wing #swap-target', 6_000), 'Back from Compare returns to Climate');
+
+  await clickNth(page, '.right-wing .swap-card-open', 0);
+  assert.ok(await has(page, '.right-wing .unified-plate', 6_000), 'Clicking swap card identity opens Specimen');
+  await page.evaluate(() => document.querySelector('.right-wing .drawer-back-btn')?.focus());
+  await page.keyboard.press('Escape');
+  assert.ok(await has(page, '.right-wing #swap-target', 6_000), 'Escape from Specimen opened via Climate returns to Climate');
+
   assert.ok((await horizontalOverflow(page)) <= 1, 'zero horizontal overflow in Compare view');
   assert.deepEqual(await pageErrorsOf(page), [], 'zero console/page errors in EN Compare flow');
 

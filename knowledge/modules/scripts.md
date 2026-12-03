@@ -12,6 +12,7 @@ verified:
   - { by: antigravity/gemini, at: 2026-11-23T14:27:44Z }
   - { by: antigravity/gemini-3-pro, at: 2026-11-23T22:36:04Z }
   - { by: antigravity/deepcoder, at: 2026-12-03T19:30:29Z }
+  - { by: antigravity/gemini-2.5-pro, at: 2026-12-03T21:35:14Z }
 sources:
   - id: consortium-boundary-test-mjs
     resource: ../../scripts/palette-boundary.test.mjs
@@ -26,8 +27,8 @@ sources:
   - id: scripts
     resource: ../../scripts
     title: scripts/
-    digest: sha256:bf4e6627e51ec340
-    last_modified: 2026-12-03T19:25:47Z
+    digest: sha256:c4147a8202cc072c
+    last_modified: 2026-12-03T21:28:49Z
   - id: package-json
     resource: ../../package.json
     title: package.json

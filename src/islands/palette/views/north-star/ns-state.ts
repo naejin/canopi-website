@@ -61,10 +61,11 @@ export function currentLocale(): Locale {
 
 export type NsSurface = 'design' | 'plan';
 export type NsViewMode = 'job' | 'matrix' | 'grid';
-type NsReturnTarget =
+export type NsReturnTarget =
   | { kind: 'picker'; job: JobId | 'all' }
   | { kind: 'atlas'; tab?: 'climate' | 'swaps'; swapFor?: PlantId }
-  | { kind: 'dossier'; id: PlantId };
+  | { kind: 'dossier'; id: PlantId; returnTo?: NsReturnTarget }
+  | { kind: 'compare'; candId: PlantId; targetId?: PlantId; returnTo?: NsReturnTarget };
 export type NsDrawer =
   | { kind: 'picker'; job: JobId | 'all' }
   | { kind: 'atlas'; tab?: 'climate' | 'swaps'; swapFor?: PlantId }
@@ -241,7 +242,6 @@ export const nsLandSoilOpen = signal<boolean>(false);
 export const nsLandMicroOpen = signal<boolean>(false);
 export const nsLandScrollTop = signal<number>(0);
 export const nsAtlasTargetId = signal<PlantId | null>(null);
-export const nsAtlasCompareId = signal<PlantId | null>(null);
 export const nsAtlasScrollTop = signal<number>(0);
 export const nsDossierScrollById = new Map<PlantId, number>();
 

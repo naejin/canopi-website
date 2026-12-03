@@ -413,13 +413,13 @@ body:has(.ns-studio) > .site-header { display: none; }
   background: var(--pal-warn-bg); border: 1px solid var(--accent);
   font-size: 13px; display: grid; gap: 6px;
 }
-.tuner-group { display: grid; gap: 6px; }
+.tuner-group { display: grid; gap: 6px; min-width: 0; }
 .tuner-label {
   display: flex; align-items: center; justify-content: space-between; gap: 6px;
   font-size: 13px; font-weight: 600; color: var(--text-secondary);
 }
 .tuner-input, .tuner-select {
-  width: 100%; min-height: 44px; padding: 6px 10px;
+  width: 100%; max-width: 100%; min-width: 0; min-height: 44px; padding: 6px 10px;
   border: 1px solid var(--border-strong); border-radius: var(--radius);
   background: var(--bg); font-size: 14px;
 }
@@ -2002,9 +2002,75 @@ input[type="range"] { accent-color: var(--accent); width: 100%; min-height: 44px
 .compare-table .mini-text,
 .compare-table .mini-seg { white-space: normal; overflow-wrap: anywhere; }
 .compare-overlap { font-style: italic; }
+/* ---------- Climate Swap Proposition Cards ---------- */
+.swap-list { display: grid; gap: 8px; }
+.swap-card {
+  display: grid;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  min-width: 0;
+}
+.swap-card-open {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: none;
+  padding: 0;
+  min-width: 0;
+  cursor: pointer;
+  color: inherit;
+}
+.swap-card-open:hover .swap-card-name {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.swap-card-meta {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: 4px;
+}
+.swap-card-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
+  line-height: 1.3;
+}
+.swap-card-name {
+  font-weight: 600;
+  color: var(--text);
+}
+.swap-card-bot {
+  font-style: italic;
+  overflow-wrap: anywhere;
+}
+.swap-card-acts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.swap-cmp-btn,
+.swap-use-btn {
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 13px;
+  white-space: nowrap;
+}
 @media (max-width: 639px) {
   .picker-cmp-btn,
   .drawer-cmp-btn { min-height: 44px; padding: 0 12px; }
+  .swap-cmp-btn,
+  .swap-use-btn { min-height: 44px; flex: 1 1 auto; }
   .compare-cards { grid-template-columns: minmax(0, 1fr); }
   .compare-table th,
   .compare-table td { padding: 6px 5px; font-size: 12px; }

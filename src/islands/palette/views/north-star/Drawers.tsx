@@ -82,7 +82,6 @@ import {
   ensureCatalogLayerValues,
   nsAllNames,
   nsAllTaxa,
-  nsAtlasCompareId,
   nsAtlasScrollTop,
   nsAtlasTargetId,
   nsCatalogLayerValues,
@@ -109,6 +108,7 @@ import {
   siteAnalogueLabel,
   swapPlantInPalette,
   toggleExisting,
+  type NsReturnTarget,
   type PickerFilterState,
   type PickerSortBy,
 } from './ns-state.ts';
@@ -331,10 +331,12 @@ function CompareDrawer({
   rep,
   candId,
   initialTargetId,
+  returnTo,
 }: {
   rep: PaletteReport;
   candId: PlantId;
   initialTargetId?: PlantId;
+  returnTo?: NsReturnTarget;
 }) {
   useEffect(() => {
     void ensureAllCatalogLoaded();
@@ -464,7 +466,11 @@ function CompareDrawer({
                 <button
                   type="button"
                   class="link-button compare-name-btn"
-                  onClick={() => openRightWing({ kind: 'dossier', id: plant.id })}
+                  onClick={() => openRightWing({
+                    kind: 'dossier',
+                    id: plant.id,
+                    returnTo: { kind: 'compare', candId, targetId: curPlant.id, returnTo },
+                  })}
                 >
                   {taxCommonName(plant)}
                 </button>
@@ -1213,8 +1219,6 @@ function AtlasDrawer({ rep, swapFor }: { rep: PaletteReport; swapFor?: PlantId }
     ? nsAtlasTargetId.value
     : fallbackTarget;
   const setTargetId = (next: PlantId) => { nsAtlasTargetId.value = next; };
-  const compareId = nsAtlasCompareId.value;
-  const setCompareId = (next: PlantId | null) => { nsAtlasCompareId.value = next; };
 
   useEffect(() => {
     if (swapFor) nsAtlasTargetId.value = swapFor;
@@ -1250,7 +1254,7 @@ function AtlasDrawer({ rep, swapFor }: { rep: PaletteReport; swapFor?: PlantId }
       others,
     );
   }, [targetTaxon, pool, eff, inPalette, rep.eff2050, rep.taxa, store.interactionSets.value, store.climate.value, store.location.value?.lookup, ov]);
-  const cmpCand = compareId ? pool.find((x) => x.id === compareId) ?? null : null;
+  const atlasReturnTo: NsReturnTarget = { kind: 'atlas', tab: 'climate', swapFor: targetTaxon?.id };
 
   const activeScenShort = scenarioShort(nsScenario.value);
   const analogue = siteAnalogueLabel.value;
@@ -1643,7 +1647,6 @@ function AtlasDrawer({ rep, swapFor }: { rep: PaletteReport; swapFor?: PlantId }
               value={targetTaxon?.id ?? ''}
               onChange={(e) => {
                 setTargetId((e.target as HTMLSelectElement).value);
-                setCompareId(null);
               }}
             >
               {rep.taxa.map((t) => (
@@ -1652,34 +1655,54 @@ function AtlasDrawer({ rep, swapFor }: { rep: PaletteReport; swapFor?: PlantId }
             </select>
           </div>
         )}
-        <div class="picker-list">
+        <div class="swap-list">
           {swaps.length > 0 ? swaps.map((sw) => (
-            <div key={sw.taxon.id} class="picker-row">
-              <PlantThumb taxon={sw.taxon} size={44} />
-              <div style={{ minWidth: 0 }}>
-                <div>
-                  <strong>{taxCommonName(sw.taxon)}</strong>{' '}
-                  <span class="small muted" style={{ fontStyle: 'italic' }}>{sw.taxon.canonical_name}</span>
+            <div key={sw.taxon.id} class="swap-card">
+              <button
+                type="button"
+                class="swap-card-open"
+                onClick={() => openRightWing({ kind: 'dossier', id: sw.taxon.id, returnTo: atlasReturnTo })}
+              >
+                <PlantThumb taxon={sw.taxon} size={44} />
+                <div class="swap-card-meta">
+                  <div class="swap-card-title">
+                    <span class="swap-card-name">{taxCommonName(sw.taxon)}</span>
+                    <span class="small muted swap-card-bot">{sw.taxon.canonical_name}</span>
+                  </div>
+                  <div class="plant-badges">
+                    <span class={`badge ${verdictBadgeClass(sw.verdict.level)}`}>{activeScenShort}: {verdictSymbolLabel(sw.verdict.level)}</span>
+                    <span class="badge">{lightSpanLabel(sw.taxon)}{sw.taxon.traits.height_m?.max != null ? ` · ${fmtNum(sw.taxon.traits.height_m.max)} m` : ''}</span>
+                  </div>
                 </div>
-                <div class="plant-badges" style={{ marginTop: '4px' }}>
-                  <span class={`badge ${verdictBadgeClass(sw.verdict.level)}`}>{activeScenShort}: {verdictSymbolLabel(sw.verdict.level)}</span>
-                  <span class="badge">{lightSpanLabel(sw.taxon)}{sw.taxon.traits.height_m?.max != null ? ` · ${fmtNum(sw.taxon.traits.height_m.max)} m` : ''}</span>
-                </div>
-              </div>
-              <div style={{ display: 'flex', gap: '6px' }}>
+              </button>
+              <div class="swap-card-acts">
                 <button
                   type="button"
-                  class="btn-ghost"
-                  style={{ minHeight: '44px', padding: '0 10px' }}
-                  onClick={() => setCompareId(compareId === sw.taxon.id ? null : sw.taxon.id)}
+                  class="btn-ghost swap-cmp-btn"
+                  onClick={() => openRightWing({
+                    kind: 'compare',
+                    candId: sw.taxon.id,
+                    targetId: targetTaxon?.id,
+                    returnTo: atlasReturnTo,
+                  })}
                 >
                   {T('ns.swaps.compare')}
                 </button>
                 <button
                   type="button"
-                  class="btn-primary"
-                  style={{ minHeight: '44px', padding: '0 12px' }}
-                  onClick={() => targetTaxon && swapPlantInPalette(targetTaxon.id, sw.taxon.id)}
+                  class="btn-primary swap-use-btn"
+                  onClick={() => {
+                    if (!targetTaxon) return;
+                    const prevId = targetTaxon.id;
+                    const nextId = sw.taxon.id;
+                    const prevZone = nsGuestZoneById.peek().get(prevId);
+                    const nextZone = nsGuestZoneById.peek().get(nextId);
+                    swapPlantInPalette(prevId, nextId, nextZone);
+                    showNsToast(
+                      T('ns.dossier.addedToast', { plant: taxCommonName(sw.taxon) }),
+                      () => swapPlantInPalette(nextId, prevId, prevZone),
+                    );
+                  }}
                 >
                   {T('ns.swaps.use')}
                 </button>
@@ -1687,7 +1710,6 @@ function AtlasDrawer({ rep, swapFor }: { rep: PaletteReport; swapFor?: PlantId }
             </div>
           )) : <p class="small muted">{T('ns.swaps.none')}</p>}
         </div>
-        {cmpCand && targetTaxon && <SwapDiffTable curPlant={targetTaxon} candPlant={cmpCand} rep={rep} />}
       </section>
     </div>
   );
@@ -2371,7 +2393,9 @@ export function Drawers({ rep }: { rep: PaletteReport }) {
       ? T('ns.dossier.backToSearch')
       : returnTarget.kind === 'dossier'
         ? T('ns.compare.backToSpecimen')
-        : T('ns.dossier.backToAtlas'))
+        : returnTarget.kind === 'compare'
+          ? T('ns.compare.title')
+          : T('ns.dossier.backToAtlas'))
     : null;
 
   const climateMeta = drawer.kind === 'atlas'
@@ -2420,7 +2444,7 @@ export function Drawers({ rep }: { rep: PaletteReport }) {
                 onClick={() => openRightWing({
                   kind: 'compare',
                   candId: dossierTaxon.id,
-                  returnTo: { kind: 'dossier', id: dossierTaxon.id },
+                  returnTo: { kind: 'dossier', id: dossierTaxon.id, returnTo: drawer.returnTo },
                 })}
               >
                 {T('ns.swaps.compare')}
@@ -2469,6 +2493,7 @@ export function Drawers({ rep }: { rep: PaletteReport }) {
             rep={rep}
             candId={drawer.candId}
             initialTargetId={drawer.targetId}
+            returnTo={drawer.returnTo}
           />
         )}
       </div>

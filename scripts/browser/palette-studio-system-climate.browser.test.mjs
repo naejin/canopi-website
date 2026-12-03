@@ -65,7 +65,7 @@ test('Atlas Like-for-like Swaps and site-scoped Bloom & Fruit Calendar @real-dat
   assert.ok(await has(page, '.right-wing.drawer[role="complementary"]', 8_000), 'Atlas desktop wing opens');
   const swapsInfo = await page.evaluate(() => ({
     text: document.querySelector('.drawer')?.innerText ?? '',
-    swapRows: document.querySelectorAll('.drawer .picker-row').length,
+    swapRows: document.querySelectorAll('.drawer .swap-card').length,
   }));
   assert.match(swapsInfo.text, /Like-for-like/i, 'Atlas renders Like-for-like Swaps intro');
   assert.ok(swapsInfo.swapRows >= 1, `Atlas renders at least 1 swap candidate (got ${swapsInfo.swapRows})`);
