@@ -52,7 +52,19 @@ export async function horizontalOverflow(page) {
 }
 
 export async function closeDrawerWithEscape(page) {
-  await page.waitForFunction(() => !!document.activeElement?.closest('.drawer'), { timeout: 5_000 });
+  await page.waitForSelector('.right-wing.drawer', { timeout: 5_000 });
   await page.keyboard.press('Escape');
-  await page.waitForFunction(() => !document.querySelector('.drawer'), { timeout: 5_000 });
+  await page.waitForFunction(() => !document.querySelector('.right-wing.drawer'), { timeout: 5_000 });
+}
+
+export async function closeLandPanelWithEscape(page) {
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !document.querySelector('.land-panel'), { timeout: 4_000 });
+}
+
+export async function openMobileAtlas(page) {
+  await clickNth(page, '.bar-btn-more', 0);
+  await page.waitForSelector('.more-menu[role="menu"]', { timeout: 4_000 });
+  // Mobile overflow items order: 0=Share, 1=Scenario, 2=Climate (Atlas)
+  await clickNth(page, '.more-menu .bar-mobile-only', 2);
 }

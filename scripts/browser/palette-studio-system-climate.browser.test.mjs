@@ -9,9 +9,9 @@ useHarness();
 test('Climate & Guild Atlas (Why?): Shift Passport, Walter-Lieth SVG, Water Tank, and 10-Scenario Matrix @real-data', async () => {
   const page = await openSuggestedPalette({ width: 1280, theme: 'light' });
 
-  // Open Atlas drawer via Why?
+  // Open Atlas Right Wing via Climate button
   await clickNth(page, '.studio-right .bar-btn:not(.bar-btn-add)', 0);
-  assert.ok(await has(page, '.drawer[role="dialog"]', 8_000), 'Climate & Guild Atlas drawer opens');
+  assert.ok(await has(page, '.right-wing.drawer[role="complementary"]', 8_000), 'Climate & Guild Atlas desktop wing opens');
 
   const atlasInfo = await page.evaluate(() => {
     const wl = document.querySelector('.drawer .wl-svg');
@@ -54,7 +54,7 @@ test('Atlas Like-for-like Swaps and site-scoped Bloom & Fruit Calendar @real-dat
 
   // Open Atlas -> check Like-for-like Swaps section
   await clickNth(page, '.studio-right .bar-btn:not(.bar-btn-add)', 0);
-  assert.ok(await has(page, '.drawer[role="dialog"]', 8_000), 'Atlas drawer opens');
+  assert.ok(await has(page, '.right-wing.drawer[role="complementary"]', 8_000), 'Atlas desktop wing opens');
   const swapsInfo = await page.evaluate(() => ({
     text: document.querySelector('.drawer')?.innerText ?? '',
     swapRows: document.querySelectorAll('.drawer .picker-row').length,
@@ -89,24 +89,28 @@ test('Atlas Like-for-like Swaps and site-scoped Bloom & Fruit Calendar @real-dat
   assert.deepEqual(await pageErrorsOf(page), [], 'zero console/page errors across Swaps + Calendar');
 });
 
-test('Live regressions: Header dropdown z-index, anchored overflow menu, and live Guild Pulse tuning @real-data', async () => {
+test('Live regressions: Studio Top Bar site/overflow menu stacking, anchored overflow menu, and live Guild Pulse tuning @real-data', async () => {
   const page = await openSuggestedPalette({ width: 1440, theme: 'light' });
 
-  // 1. Header language dropdown sits above sticky .studio-bar (elementFromPoint hits .lang-menu, not .studio-bar)
+  // 1. Site header is hidden in studio view; Canopi leaf site menu sits cleanly above studio workbench
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-  await page.click('.lang-menu summary');
-  await page.waitForSelector('.lang-menu[open]', { timeout: 4_000 });
-  const langAboveBar = await page.evaluate(() => {
-    const list = document.querySelector('.lang-menu ul, .lang-list');
-    const bar = document.querySelector('.studio-bar');
-    if (!list || !bar) return { ok: false, reason: 'missing element' };
-    const lr = list.getBoundingClientRect();
-    const br = bar.getBoundingClientRect();
-    const hit = document.elementFromPoint(lr.left + lr.width / 2, Math.max(lr.top + 6, br.top + 10));
-    return { ok: !!hit?.closest('.lang-menu'), hitClass: hit?.className ?? '' };
+  const headerHidden = await page.evaluate(() => {
+    const hdr = document.querySelector('header.site-header, body > header');
+    return document.body.dataset.studioActive === 'true' && (!hdr || getComputedStyle(hdr).display === 'none');
   });
-  assert.ok(langAboveBar.ok, `Header language dropdown must sit above .studio-bar (hit: ${langAboveBar.hitClass})`);
-  await page.click('.lang-menu summary');
+  assert.ok(headerHidden, 'site navbar hidden while unified Studio Top Bar is active');
+  await page.click('.studio-brand-btn');
+  await page.waitForSelector('.studio-site-menu[role="menu"]', { timeout: 4_000 });
+  const siteMenuAboveBoard = await page.evaluate(() => {
+    const menu = document.querySelector('.studio-site-menu');
+    if (!menu) return { ok: false, reason: 'missing menu' };
+    const mr = menu.getBoundingClientRect();
+    const hit = document.elementFromPoint(mr.left + mr.width / 2, mr.top + mr.height / 2);
+    return { ok: !!hit?.closest('.studio-site-menu'), hitClass: hit?.className ?? '' };
+  });
+  assert.ok(siteMenuAboveBoard.ok, `Canopi leaf site menu must sit above studio board (hit: ${siteMenuAboveBoard.hitClass})`);
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !document.querySelector('.studio-site-menu'), { timeout: 4_000 });
 
   // 2. Overflow menu (...) is anchored directly beneath its trigger button (not pinned to window right edge)
   await page.click('.more-menu-wrap button');
@@ -129,7 +133,7 @@ test('Live regressions: Header dropdown z-index, anchored overflow menu, and liv
 
   // 3. Tune site controls update Guild Pulse headline live (freeze, pH, dry spell)
   await clickNth(page, '.place-pill', 0);
-  await page.waitForSelector('.land-panel[role="dialog"]', { timeout: 4_000 });
+  await page.waitForSelector('.land-panel[role="complementary"]', { timeout: 4_000 });
   await clickNth(page, '.land-panel .tune-details summary', 0);
   await clickNth(page, '.land-panel .tune-details summary', 1);
   await page.waitForSelector('#ph-input', { timeout: 4_000 });

@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { has, useHarness } from './helpers.mjs';
-import { clickNth, closeDrawerWithEscape, horizontalOverflow, openArrival, openSuggestedPalette, pageErrorsOf, PFAF_PATTERN, RAW_TECH_PATTERN } from './studio-helpers.mjs';
+import { clickNth, closeDrawerWithEscape, closeLandPanelWithEscape, horizontalOverflow, openArrival, openMobileAtlas, openSuggestedPalette, pageErrorsOf, PFAF_PATTERN, RAW_TECH_PATTERN } from './studio-helpers.mjs';
 
 useHarness();
 
@@ -10,7 +10,7 @@ test('Plan Surface: Crown-Area Budget, Plot Area input, Harvest Timeline, Nurser
   const page = await openSuggestedPalette({ width: 1280, theme: 'dark' });
 
   // Switch to Plan surface
-  await clickNth(page, '.studio-left .seg button', 1);
+  await clickNth(page, '.studio-center .seg button', 1);
   assert.ok(await has(page, '.budget-bar[role="progressbar"]', 8_000), 'Crown-area budget progressbar renders');
 
   const planInfo = await page.evaluate(() => ({
@@ -40,7 +40,7 @@ test('Mobile 390x844: zero overflow and all interactive controls >= 44px across 
   assert.ok((await horizontalOverflow(page)) <= 1, 'zero horizontal overflow on Mobile Design');
 
   const smallDesign = await page.evaluate(() => {
-    const sels = ['.place-pill', '.studio-left .seg button', '.mobile-fab', '.btn-ghost', '.rm-btn'];
+    const sels = ['.place-pill', '.studio-center .seg button', '.mobile-fab', '.btn-ghost', '.rm-btn'];
     const bad = [];
     for (const s of sels) {
       for (const el of document.querySelectorAll(s)) {
@@ -53,11 +53,14 @@ test('Mobile 390x844: zero overflow and all interactive controls >= 44px across 
   });
   assert.deepEqual(smallDesign, [], `all Mobile Design targets >= 44px: ${JSON.stringify(smallDesign)}`);
 
-  // Mobile Atlas via Your land drawer -> Climate & guild atlas button
+  // Mobile Your land full-screen modal sheet
   await clickNth(page, '.place-pill', 0);
-  assert.ok(await has(page, '.land-panel[role="dialog"]', 4_000), 'Mobile Your land drawer opens');
-  await clickNth(page, '.land-drawer-foot .btn-ghost', 0);
-  assert.ok(await has(page, '.drawer .scen-row', 8_000), 'Mobile Atlas renders scenario rows');
+  assert.ok(await has(page, '.land-panel[role="dialog"][aria-modal="true"]', 4_000), 'Mobile Your land full-screen sheet opens as aria-modal dialog');
+  await closeLandPanelWithEscape(page);
+
+  // Mobile Atlas via ⋯ overflow menu -> Climate
+  await openMobileAtlas(page);
+  assert.ok(await has(page, '.right-wing.drawer[role="dialog"][aria-modal="true"] .scen-row', 8_000), 'Mobile Atlas renders full-screen modal sheet with scenario rows');
   const smallAtlas = await page.evaluate(() =>
     [...document.querySelectorAll('.drawer .scen-row')]
       .map((el) => Number(el.getBoundingClientRect().height.toFixed(1)))
@@ -66,15 +69,23 @@ test('Mobile 390x844: zero overflow and all interactive controls >= 44px across 
   assert.deepEqual(smallAtlas, [], 'Mobile Atlas .scen-row >= 44px');
   await closeDrawerWithEscape(page);
 
+  // Mobile Share compact bottom sheet via ⋯ overflow menu
+  await clickNth(page, '.bar-btn-more', 0);
+  await page.waitForSelector('.more-menu[role="menu"]', { timeout: 4_000 });
+  await clickNth(page, '.more-menu .bar-mobile-only', 0);
+  assert.ok(await has(page, '.share-popover[role="dialog"][aria-modal="false"]', 4_000), 'Mobile Share compact bottom sheet opens');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !document.querySelector('.share-popover'), { timeout: 4_000 });
+
   // Mobile Picker via .mobile-fab
   await clickNth(page, '.mobile-fab', 0);
-  assert.ok(await has(page, '.drawer #picker-sort', 8_000), 'Mobile Picker renders sort select');
+  assert.ok(await has(page, '.right-wing.drawer[role="dialog"][aria-modal="true"] #picker-sort', 8_000), 'Mobile Picker renders full-screen modal sheet with sort select');
   const pickerSelectH = await page.evaluate(() => Number(document.querySelector('.drawer #picker-sort')?.getBoundingClientRect().height.toFixed(1) ?? 0));
   assert.ok(pickerSelectH >= 43.9, `Mobile Picker sort select >= 44px (got ${pickerSelectH})`);
   await closeDrawerWithEscape(page);
 
   // Mobile Plan plot input >= 44px
-  await clickNth(page, '.studio-left .seg button', 1);
+  await clickNth(page, '.studio-center .seg button', 1);
   assert.ok(await has(page, '#plot-m2', 8_000), 'Mobile Plan renders plot input');
   const plotInputH = await page.evaluate(() => Number(document.querySelector('#plot-m2')?.getBoundingClientRect().height.toFixed(1) ?? 0));
   assert.ok(plotInputH >= 43.9, `Mobile Plan plot input >= 44px (got ${plotInputH})`);
@@ -87,12 +98,12 @@ test('i18n (/fr/palette/): zero English leaks, zero PFAF, zero KTMPR across Desi
   const designText = await page.evaluate(() => document.querySelector('main')?.innerText ?? '');
 
   await clickNth(page, '.studio-right .bar-btn:not(.bar-btn-add)', 0);
-  assert.ok(await has(page, '.drawer[role="dialog"]', 8_000), 'FR Atlas opens');
+  assert.ok(await has(page, '.right-wing.drawer[role="complementary"]', 8_000), 'FR Atlas opens');
   const atlasText = await page.evaluate(() => document.querySelector('.drawer')?.innerText ?? '');
   await closeDrawerWithEscape(page);
 
   await clickNth(page, '.plant-row .plant-open', 0);
-  assert.ok(await has(page, '.drawer[role="dialog"]', 8_000), 'FR Dossier opens');
+  assert.ok(await has(page, '.right-wing.drawer[role="complementary"]', 8_000), 'FR Dossier opens');
   const dossierText = await page.evaluate(() => document.querySelector('.drawer')?.innerText ?? '');
   await closeDrawerWithEscape(page);
 
@@ -147,21 +158,22 @@ test('Wave 7.2: localized soil textures (zero snake_case, unknown on null) acros
     assert.ok(await has(page, '.studio-shell', 15_000), `${path} Studio renders`);
 
     await clickNth(page, '.place-pill', 0);
-    assert.ok(await has(page, '.land-panel[role="dialog"]', 5_000), `${path} Land panel opens`);
+    assert.ok(await has(page, '.land-panel[role="dialog"][aria-modal="true"]', 5_000), `${path} Land panel opens`);
     const landText = await page.evaluate(() => document.querySelector('.land-panel')?.innerText ?? '');
     assert.ok(!landText.includes('silty_clay_loam'), `${path} Land panel must not leak raw silty_clay_loam`);
     assert.ok(landText.includes(expectedTex), `${path} Land panel renders localized "${expectedTex}"`);
+    await closeLandPanelWithEscape(page);
 
-    // Open Atlas from Land panel footer
-    await clickNth(page, '.land-drawer-foot .btn-ghost', 0);
-    assert.ok(await has(page, '.drawer[role="dialog"]', 8_000), `${path} Atlas opens`);
+    // Open Mobile Atlas from ⋯ overflow menu
+    await openMobileAtlas(page);
+    assert.ok(await has(page, '.right-wing.drawer[role="dialog"][aria-modal="true"]', 8_000), `${path} Atlas opens`);
     const atlasText = await page.evaluate(() => document.querySelector('.drawer')?.innerText ?? '');
     assert.ok(!atlasText.includes('silty_clay_loam'), `${path} Atlas must not leak raw silty_clay_loam`);
     assert.ok(atlasText.includes(expectedTex), `${path} Atlas renders localized "${expectedTex}"`);
     await closeDrawerWithEscape(page);
 
     // Switch to Plan surface
-    await clickNth(page, '.studio-left .seg button', 1);
+    await clickNth(page, '.studio-center .seg button', 1);
     assert.ok(await has(page, '.budget-bar[role="progressbar"]', 8_000), `${path} Plan renders`);
     const planText = await page.evaluate(() => document.querySelector('main')?.innerText ?? '');
     assert.ok(!planText.includes('silty_clay_loam'), `${path} Plan must not leak raw silty_clay_loam`);
@@ -184,8 +196,9 @@ test('Wave 7.2: NumericField editing (clear, decimal comma, clamp notice, Escape
     { path: '/fr/palette/', width: 390, decimalInput: '-12,5' },
   ]) {
     const page = await openSuggestedPalette({ path: cfg.path, width: cfg.width, theme: 'light' });
+    const landSel = cfg.width <= 639 ? '.land-panel[role="dialog"][aria-modal="true"]' : '.land-panel[role="complementary"]';
     await clickNth(page, '.place-pill', 0);
-    assert.ok(await has(page, '.land-panel[role="dialog"]', 5_000), `${cfg.path} Land panel opens`);
+    assert.ok(await has(page, landSel, 5_000), `${cfg.path} Land panel opens`);
 
     // Expand Climate & microclimate details to expose elev/slope/freeze/heat/cdd
     await clickNth(page, '.land-panel .tune-details summary', 1);
@@ -223,7 +236,7 @@ test('Wave 7.2: NumericField editing (clear, decimal comma, clamp notice, Escape
     await clearFieldWithBackspace(page, '#freeze-input');
     await page.keyboard.type('-3');
     await page.keyboard.press('Escape');
-    assert.ok(await has(page, '.land-panel[role="dialog"]', 2_000), 'Escape cancels draft without closing Land panel');
+    assert.ok(await has(page, landSel, 2_000), 'Escape cancels draft without closing Land panel');
     assert.equal(await page.evaluate(() => document.querySelector('#freeze-input')?.value), '-12.5', 'Escape restores committed value');
 
     // Clamping on blur announces used value
@@ -264,24 +277,24 @@ test('Wave 7.3 regressions: FR Plan/Picker/Dossier i18n, empty filter state, 1,2
 
   // 2. Picker habit chips localized & active pill not raw "ground" (Lead #5)
   await page.click('.bar-btn-add');
-  await page.waitForSelector('.drawer[role="dialog"]', { timeout: 5_000 });
+  await page.waitForSelector('.right-wing.drawer[role="complementary"]', { timeout: 5_000 });
   await page.evaluate(() => document.querySelector('.picker-controls .proto-btn')?.click());
   await page.waitForSelector('.picker-filter-panel', { timeout: 3_000 });
   const pickerPanelText = await page.evaluate(() => document.querySelector('.picker-filter-panel')?.textContent ?? '');
   assert.ok(!pickerPanelText.includes('Tree / Canopy') && !pickerPanelText.includes('Perennial / Herb'), 'FR picker habit chips localized');
   await page.keyboard.press('Escape');
-  await page.waitForFunction(() => !document.querySelector('.drawer[role="dialog"]'), { timeout: 3_000 });
+  await page.waitForFunction(() => !document.querySelector('.right-wing.drawer'), { timeout: 3_000 });
 
   // 3. Dossier correction link is /fr/contact/ (Lead #3)
   await page.click('.plant-row .plant-open');
-  await page.waitForSelector('.drawer[role="dialog"]', { timeout: 5_000 });
+  await page.waitForSelector('.right-wing.drawer[role="complementary"]', { timeout: 5_000 });
   const contactHref = await page.evaluate(() => document.querySelector('.drawer a[href*="contact"]')?.getAttribute('href') ?? '');
   assert.equal(contactHref, '/fr/contact/', 'FR dossier correction link uses /fr/contact/');
   await page.keyboard.press('Escape');
-  await page.waitForFunction(() => !document.querySelector('.drawer[role="dialog"]'), { timeout: 3_000 });
+  await page.waitForFunction(() => !document.querySelector('.right-wing.drawer'), { timeout: 3_000 });
 
   // 4. Plan surface has 0 English leaks & honest copy (Lead #1)
-  await page.evaluate(() => document.querySelectorAll('.studio-left .seg button')[1]?.click());
+  await page.evaluate(() => document.querySelectorAll('.studio-center .seg button')[1]?.click());
   await page.waitForSelector('.budget-bar[role="progressbar"]', { timeout: 5_000 });
   const planText = await page.evaluate(() => document.querySelector('.plan-grid')?.textContent ?? '');
   for (const enLeak of ['Honest crown-area budget', 'Site-prep & planting window', 'Checkmarks save on this device', 'Mobile-ready nursery pocket checklist', 'Wave 1 (']) {
@@ -292,7 +305,7 @@ test('Wave 7.3 regressions: FR Plan/Picker/Dossier i18n, empty filter state, 1,2
   // 5. EN NumericField: "1,200" plot -> 1200 & elevation 4150 m accepted (R7)
   const enPage = await openSuggestedPalette({ path: '/palette/', width: 1440, theme: 'light' });
   await enPage.click('.place-pill');
-  await enPage.waitForSelector('.land-panel[role="dialog"]', { timeout: 5_000 });
+  await enPage.waitForSelector('.land-panel[role="complementary"]', { timeout: 5_000 });
   await clearFieldWithBackspace(enPage, '#land-plot-m2');
   await enPage.keyboard.type('1,200');
   await enPage.keyboard.press('Enter');

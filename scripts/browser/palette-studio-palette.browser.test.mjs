@@ -55,9 +55,15 @@ test('Design Board: Your land + Tune site, By job / 7-phase Sun x Succession / P
   await clickNth(page, '.board-bar .seg button', 0);
   assert.ok(await has(page, '.plant-row', 8_000), 'By job view restores');
 
-  // Open Your land left slide-over drawer via place-pill and expand Soil fine-tune
+  // Open Your land left docked wing via place-pill and expand Soil fine-tune
   await clickNth(page, '.place-pill', 0);
-  assert.ok(await has(page, '.land-panel[role="dialog"]', 4_000), 'Your land slide-over drawer opens');
+  assert.ok(await has(page, '.land-panel[role="complementary"]', 4_000), 'Your land desktop wing opens non-modally');
+  const landBackdrop = await page.evaluate(() => ({
+    hasBackdrop: !!document.querySelector('.drawer-backdrop'),
+    ariaModal: document.querySelector('.land-panel')?.getAttribute('aria-modal'),
+  }));
+  assert.equal(landBackdrop.hasBackdrop, false, 'no desktop .drawer-backdrop');
+  assert.equal(landBackdrop.ariaModal, null, 'desktop Left Wing omits aria-modal');
   await clickNth(page, '.land-panel .tune-details summary', 0);
   assert.ok(await has(page, '.land-panel .tune-body .tuner-group', 4_000), 'Tune site fields expand cleanly');
   await page.keyboard.press('Escape');
@@ -66,18 +72,34 @@ test('Design Board: Your land + Tune site, By job / 7-phase Sun x Succession / P
   assert.deepEqual(await pageErrorsOf(page), [], 'zero console/page errors on Design Board');
 });
 
-test('Botanical Picker (761-species search) and Visual Field Dossier (clean provenance, Escape close) @real-data', async () => {
+test('Botanical Picker (761-species search) and Visual Field Dossier (clean provenance, inspected outline, Escape close) @real-data', async () => {
   const page = await openSuggestedPalette({ width: 1280, theme: 'light' });
   const beforeCount = await page.evaluate(() => document.querySelectorAll('.plant-row').length);
 
-  // Open Botanical Picker via + Add plant
+  // Open Botanical Picker via + Add plant (desktop non-modal Right Wing, no in-wing tab bar)
   await clickNth(page, '.bar-btn-add', 0);
-  assert.ok(await has(page, '.drawer[role="dialog"]', 8_000), 'Botanical Picker drawer opens');
+  assert.ok(await has(page, '.right-wing.drawer[role="complementary"]', 8_000), 'Botanical Picker desktop wing opens non-modally');
+  const pickerChrome = await page.evaluate(() => ({
+    hasBackdrop: !!document.querySelector('.drawer-backdrop'),
+    ariaModal: document.querySelector('.right-wing.drawer')?.getAttribute('aria-modal'),
+    hasWingTabs: !!document.querySelector('.right-wing .wing-tabs'),
+  }));
+  assert.equal(pickerChrome.hasBackdrop, false, 'no desktop .drawer-backdrop for Picker');
+  assert.equal(pickerChrome.ariaModal, null, 'desktop Right Wing omits aria-modal');
+  assert.equal(pickerChrome.hasWingTabs, false, 'Top Bar owns Right Wing switching (no in-wing tab bar)');
 
   // Search botanical catalog for "olive" (not in Montpellier's Fig-anchored starter)
   const input = await page.waitForSelector('.drawer #picker-search', { timeout: 6_000 });
   await input.type('olive');
   await page.waitForFunction(() => /Olea|Olive/i.test(document.querySelector('.drawer')?.innerText ?? ''), { timeout: 10_000 });
+
+  // Drill down into Dossier from Picker, then ← Back preserves Picker search query
+  await clickNth(page, '.picker-row-open', 0);
+  assert.ok(await has(page, '.drawer .drawer-back-btn', 6_000), 'Dossier drill-down from Picker renders ← Back button');
+  await clickNth(page, '.drawer .drawer-back-btn', 0);
+  assert.ok(await has(page, '.drawer #picker-search', 6_000), '← Back returns to Picker');
+  const preservedQuery = await page.evaluate(() => document.querySelector('.drawer #picker-search')?.value ?? '');
+  assert.equal(preservedQuery, 'olive', 'Picker search query preserved across Dossier drill-down and ← Back');
 
   // Add first not-yet-in-palette match
   await clickNth(page, '.picker-row-v7 .btn-primary, .picker-row .btn-primary', 0);
@@ -86,17 +108,168 @@ test('Botanical Picker (761-species search) and Visual Field Dossier (clean prov
   const afterCount = await page.evaluate(() => document.querySelectorAll('.plant-row').length);
   assert.equal(afterCount, beforeCount + 1, 'adding from Picker increments palette count');
 
-  // Open Visual Field Dossier on first plant
+  // Open Visual Field Dossier on first plant and verify active inspected-card outline on Center Board
   await clickNth(page, '.plant-row .plant-open', 0);
-  assert.ok(await has(page, '.drawer[role="dialog"]', 8_000), 'Field Dossier drawer opens');
-  const dossierText = await page.evaluate(() => document.querySelector('.drawer')?.innerText ?? '');
-  assert.ok(dossierText.length > 80, 'Field Dossier renders botanical content');
-  assert.ok(!PFAF_PATTERN.test(dossierText), 'zero PFAF in Field Dossier');
-  assert.ok(!RAW_TECH_PATTERN.test(dossierText), 'zero KTMPR / llm-knowledge in Field Dossier');
+  assert.ok(await has(page, '.right-wing.drawer[role="complementary"]', 8_000), 'Field Dossier desktop wing opens');
+  const inspectedInfo = await page.evaluate(() => ({
+    inspectedRows: document.querySelectorAll('.plant-row[data-inspected="true"]').length,
+    ariaCurrentBtns: document.querySelectorAll('.plant-row .plant-open[aria-current="true"]').length,
+    dossierText: document.querySelector('.drawer')?.innerText ?? '',
+  }));
+  assert.equal(inspectedInfo.inspectedRows, 1, 'Center Board marks active inspected plant row with data-inspected="true"');
+  assert.equal(inspectedInfo.ariaCurrentBtns, 1, 'Center Board marks inspected plant trigger with aria-current="true"');
+  assert.ok(inspectedInfo.dossierText.length > 80, 'Field Dossier renders botanical content');
+  assert.ok(!PFAF_PATTERN.test(inspectedInfo.dossierText), 'zero PFAF in Field Dossier');
+  assert.ok(!RAW_TECH_PATTERN.test(inspectedInfo.dossierText), 'zero KTMPR / llm-knowledge in Field Dossier');
 
-  // Escape closes Dossier and restores focus to opener
+  // Escape closes Dossier and clears inspected state
   await closeDrawerWithEscape(page);
-  const restoredToRow = await page.evaluate(() => !!document.activeElement?.closest('.plant-row'));
-  assert.ok(restoredToRow, 'closing Dossier restores focus to opener plant row');
+  const afterClose = await page.evaluate(() => ({
+    inspectedRows: document.querySelectorAll('.plant-row[data-inspected="true"]').length,
+    restoredToRow: !!document.activeElement?.closest('.plant-row'),
+  }));
+  assert.equal(afterClose.inspectedRows, 0, 'closing Dossier clears inspected-card outline');
+  assert.ok(afterClose.restoredToRow, 'closing Dossier keeps/restores focus on opener plant row');
   assert.deepEqual(await pageErrorsOf(page), [], 'zero console/page errors across Picker + Dossier');
+});
+
+test('3-Zone Workbench: unified Studio Top Bar (0px shift, site menu, theme, lang, Save in ⋯), dual-wing >=1360px vs auto-park 1280px, Share popover & PhotoLightbox @real-data', async () => {
+  const page = await openSuggestedPalette({ width: 1440, theme: 'light' });
+
+  // 1. Unified ~52px full-bleed Studio Top Bar; site header hidden; clean right bar; no dirty dot / Unsaved banner
+  const barInfo = await page.evaluate(() => {
+    const hdr = document.querySelector('header.site-header, body > header');
+    const bar = document.querySelector('.studio-bar');
+    const rightBtns = [...document.querySelectorAll('.studio-right > button, .studio-right > .share-popover-wrap > button, .studio-right > .more-menu-wrap > button')]
+      .filter((el) => getComputedStyle(el).display !== 'none')
+      .map((el) => el.textContent?.trim() ?? '');
+    return {
+      headerDisplay: hdr ? getComputedStyle(hdr).display : '',
+      barHeight: bar ? Math.round(bar.getBoundingClientRect().height) : 0,
+      rightBtns,
+      hasDirtyDot: !!document.querySelector('.bar-dirty-dot'),
+      hasFileStatus: !!document.querySelector('.studio-file-status'),
+    };
+  });
+  assert.equal(barInfo.headerDisplay, 'none', 'site navbar hidden in studio view');
+  assert.ok(barInfo.barHeight >= 44 && barInfo.barHeight <= 64, `Studio Top Bar ~52px (got ${barInfo.barHeight}px)`);
+  assert.equal(barInfo.rightBtns.length, 4, `ultra-clean right bar has 4 controls (Climate, + Add plant, Share, ⋯), got: ${JSON.stringify(barInfo.rightBtns)}`);
+  assert.equal(barInfo.hasDirtyDot, false, 'no dirty dot for unlinked localStorage session');
+  assert.equal(barInfo.hasFileStatus, false, 'no Unsaved changes top-bar banner for unlinked session');
+
+  // 2. Measure top-bar button x-positions; open Left Wing then Right Wing at 1440px (>=1360px dual-wing) with 0px bar shift
+  const readBarRects = () => page.evaluate(() => {
+    const pick = (sel) => {
+      const r = document.querySelector(sel)?.getBoundingClientRect();
+      return r ? Math.round(r.left) : -1;
+    };
+    return {
+      brand: pick('.studio-brand-btn'),
+      place: pick('.place-pill'),
+      seg: pick('.studio-center .seg'),
+      add: pick('.bar-btn-add'),
+      more: pick('.bar-btn-more'),
+    };
+  });
+  const rectsClosed = await readBarRects();
+
+  await clickNth(page, '.place-pill', 0);
+  assert.ok(await has(page, '.land-panel[role="complementary"]', 4_000), '1440px Left Wing opens');
+  const rectsLeft = await readBarRects();
+  for (const k of Object.keys(rectsClosed)) {
+    assert.ok(Math.abs(rectsLeft[k] - rectsClosed[k]) <= 1, `0px top-bar shift on Left Wing open (${k}: ${rectsClosed[k]} -> ${rectsLeft[k]})`);
+  }
+
+  await clickNth(page, '.bar-btn-add', 0);
+  assert.ok(await has(page, '.right-wing.drawer[role="complementary"]', 6_000), '1440px Right Wing opens alongside Left Wing');
+  const dualState = await page.evaluate(() => ({
+    bothOpen: document.querySelector('.studio-workbench')?.getAttribute('data-both-open'),
+    hasLeft: !!document.querySelector('.land-panel'),
+    hasRight: !!document.querySelector('.right-wing.drawer'),
+    hasBackdrop: !!document.querySelector('.drawer-backdrop'),
+  }));
+  assert.equal(dualState.bothOpen, 'true', '>=1360px supports dual-wing mode');
+  assert.ok(dualState.hasLeft && dualState.hasRight, 'both Left and Right wings remain open at 1440px');
+  assert.equal(dualState.hasBackdrop, false, 'zero .drawer-backdrop in dual-wing mode');
+  const rectsBoth = await readBarRects();
+  for (const k of Object.keys(rectsClosed)) {
+    assert.ok(Math.abs(rectsBoth[k] - rectsClosed[k]) <= 1, `0px top-bar shift on dual-wing open (${k}: ${rectsClosed[k]} -> ${rectsBoth[k]})`);
+  }
+
+  // 3. Top Bar switches Right Wing from Picker to Climate (Atlas) directly
+  await clickNth(page, '.studio-right .bar-btn:not(.bar-btn-add)', 0);
+  assert.ok(await has(page, '.right-wing .shift-passport', 6_000), 'Top Bar Climate button switches Right Wing to Atlas');
+
+  // 4. Non-dimming Share popover opens and dismisses with Escape without closing open wings
+  await clickNth(page, '.share-popover-wrap > button', 0);
+  assert.ok(await has(page, '.share-popover[role="dialog"][aria-modal="false"]', 4_000), 'non-dimming Share popover opens');
+  assert.equal(await page.evaluate(() => !!document.querySelector('.drawer-backdrop')), false, 'Share popover renders zero backdrop');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !document.querySelector('.share-popover'), { timeout: 4_000 });
+  assert.ok(
+    await page.evaluate(() => !!document.querySelector('.land-panel') && !!document.querySelector('.right-wing.drawer')),
+    'dismissing Share popover leaves open Left and Right wings intact',
+  );
+
+  // 5. Canopi leaf site menu opens with nav links and Escape closes it
+  await clickNth(page, '.studio-brand-btn', 0);
+  assert.ok(await has(page, '.studio-site-menu[role="menu"] .studio-site-home', 4_000), 'Canopi leaf site menu opens');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !document.querySelector('.studio-site-menu'), { timeout: 4_000 });
+
+  // 6. Overflow menu (⋯) houses Save / Save as / Open, working Theme toggle, and 11-locale Language switcher
+  await clickNth(page, '.bar-btn-more', 0);
+  assert.ok(await has(page, '.more-menu[role="menu"]', 4_000), 'overflow menu opens');
+  const moreInfo = await page.evaluate(() => ({
+    text: document.querySelector('.more-menu')?.innerText ?? '',
+    hasThemeBtn: !!document.querySelector('.more-menu-theme'),
+    hasLangSummary: !!document.querySelector('.more-lang-summary'),
+  }));
+  assert.match(moreInfo.text, /Save/i, 'Save inside ⋯ overflow menu');
+  assert.match(moreInfo.text, /Open/i, 'Open inside ⋯ overflow menu');
+  assert.ok(moreInfo.hasThemeBtn, 'theme toggle present in ⋯ menu');
+  assert.ok(moreInfo.hasLangSummary, 'language switcher present in ⋯ menu');
+
+  await clickNth(page, '.more-menu-theme', 0);
+  assert.equal(await page.evaluate(() => document.documentElement.getAttribute('data-theme')), 'dark', 'studio bar theme toggle switches to dark');
+  await clickNth(page, '.more-menu-theme', 0);
+  assert.equal(await page.evaluate(() => document.documentElement.getAttribute('data-theme')), 'light', 'studio bar theme toggle switches back to light');
+
+  await clickNth(page, '.more-lang-summary', 0);
+  assert.ok(await has(page, '.more-lang-grid a[role="menuitem"]', 4_000), 'language grid expands inside ⋯ menu');
+  const langCount = await page.evaluate(() => document.querySelectorAll('.more-lang-grid a[role="menuitem"]').length);
+  assert.equal(langCount, 11, `studio bar language switcher lists all 11 locales (got ${langCount})`);
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !document.querySelector('.more-menu'), { timeout: 4_000 });
+
+  // 7. PhotoLightbox is the sole dimmed modal, sits above .studio-bar, and Escape closes it without closing Dossier
+  await clickNth(page, '.plant-row .plant-open', 0);
+  assert.ok(await has(page, '.right-wing .herbarium-zoom-btn', 6_000), 'Dossier hero photo zoom button renders');
+  await clickNth(page, '.right-wing .herbarium-zoom-btn', 0);
+  assert.ok(await has(page, '.photo-lightbox-backdrop', 4_000), 'PhotoLightbox dimmed modal opens');
+  const lbCoversBar = await page.evaluate(() => {
+    const bar = document.querySelector('.studio-bar');
+    if (!bar) return false;
+    const r = bar.getBoundingClientRect();
+    const hit = document.elementFromPoint(Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2));
+    return !!hit?.closest('.photo-lightbox-backdrop');
+  });
+  assert.ok(lbCoversBar, 'PhotoLightbox sits above and covers .studio-bar');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !document.querySelector('.photo-lightbox-backdrop'), { timeout: 4_000 });
+  assert.ok(await has(page, '.right-wing .herbarium-label', 2_000), 'closing PhotoLightbox leaves underlying Dossier open');
+  assert.ok((await horizontalOverflow(page)) <= 1, 'zero horizontal overflow at 1440px');
+  assert.deepEqual(await pageErrorsOf(page), [], 'zero console/page errors at 1440px');
+
+  // 8. 960–1359px single-wing auto-park (tested at 1280px)
+  const page1280 = await openSuggestedPalette({ width: 1280, theme: 'light' });
+  await clickNth(page1280, '.place-pill', 0);
+  assert.ok(await has(page1280, '.land-panel[role="complementary"]', 4_000), '1280px Left Wing opens');
+  await clickNth(page1280, '.bar-btn-add', 0);
+  assert.ok(await has(page1280, '.right-wing.drawer[role="complementary"]', 6_000), '1280px Right Wing opens');
+  assert.equal(await page1280.evaluate(() => !!document.querySelector('.land-panel')), false, '1280px opening Right Wing auto-parks Left Wing');
+  await clickNth(page1280, '.place-pill', 0);
+  assert.ok(await has(page1280, '.land-panel[role="complementary"]', 4_000), '1280px Left Wing re-opens');
+  assert.equal(await page1280.evaluate(() => !!document.querySelector('.right-wing.drawer')), false, '1280px opening Left Wing auto-parks Right Wing');
+  assert.deepEqual(await pageErrorsOf(page1280), [], 'zero console/page errors at 1280px');
 });

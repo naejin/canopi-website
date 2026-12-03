@@ -43,8 +43,20 @@ test('Arrival: switching site preset updates Land Brief and launches populated S
   // Launch studio
   await page.locator('.arrival-card .btn-primary').click();
   assert.ok(await has(page, '.studio-shell .plant-row', 15_000), 'Studio opens with Lyon starter plants');
-  const studioText = await page.evaluate(() => document.querySelector('main')?.innerText ?? '');
-  assert.match(studioText, /Lyon/i, 'Studio bar / Land Panel shows selected place Lyon');
+  const studioInfo = await page.evaluate(() => {
+    const hdr = document.querySelector('header.site-header, body > header');
+    const bar = document.querySelector('.studio-bar');
+    return {
+      text: document.querySelector('main')?.innerText ?? '',
+      studioActive: document.body.dataset.studioActive ?? '',
+      headerDisplay: hdr ? getComputedStyle(hdr).display : '',
+      barHeight: bar ? Math.round(bar.getBoundingClientRect().height) : 0,
+    };
+  });
+  assert.match(studioInfo.text, /Lyon/i, 'Studio bar / Land Panel shows selected place Lyon');
+  assert.equal(studioInfo.studioActive, 'true', 'body[data-studio-active="true"] set in Studio');
+  assert.equal(studioInfo.headerDisplay, 'none', 'site Header.astro hidden in Studio view');
+  assert.ok(studioInfo.barHeight >= 44 && studioInfo.barHeight <= 64, `unified Studio Top Bar ~52px (got ${studioInfo.barHeight}px)`);
   assert.ok((await horizontalOverflow(page)) <= 1, 'zero horizontal overflow after launch');
   assert.deepEqual(await pageErrorsOf(page), [], 'zero console/page errors after launch');
 });
