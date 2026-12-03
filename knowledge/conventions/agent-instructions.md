@@ -4,16 +4,17 @@ title: Existing agent instructions
 description: The durable project rules given to coding agents in AGENTS.md, summarised with where each is enforced.
 tags: [convention, agents]
 status: stable
-generated: { by: antigravity/gemini-3-pro, at: 2026-11-23T22:36:07Z }
+generated: { by: antigravity/deepcoder, at: 2026-12-03T10:35:41Z }
 verified:
   - { by: antigravity/gemini, at: 2026-11-23T14:27:40Z }
   - { by: antigravity/gemini-3-pro, at: 2026-11-23T22:35:47Z }
+  - { by: antigravity/deepcoder, at: 2026-12-03T10:35:43Z }
 sources:
   - id: agents-md
     resource: ../../AGENTS.md
     title: AGENTS.md
-    digest: sha256:fe6d888a975358e9
-    last_modified: 2026-11-23T21:07:43Z
+    digest: sha256:a8020645aeaac3c1
+    last_modified: 2026-12-03T10:20:49Z
   - id: claude-md
     resource: ../../CLAUDE.md
     title: CLAUDE.md
@@ -54,5 +55,6 @@ Canonical instruction file: [AGENTS.md](../../AGENTS.md) ([CLAUDE.md](../../CLAU
 ## Workflow
 
 - Coordinate multi-agent work via Coral board/tasks in isolated Git worktrees ([Agentic delivery adapter](/runbooks/agentic-delivery.md)); Beads (`bd`) is retired.
+- **Agent Initiative (Separate Commits):** Local craft, UX, or a11y polish in touched areas is encouraged, isolated in its own `polish(...)` / `refactor(...)` commit and called out explicitly at handoff.
 - Read `CONTEXT.md` for product terminology and `knowledge/decisions/` for ADRs.
 - Keep this OKF bundle true after code changes (`export OKF_ACTOR=antigravity/<model>`, `okf impact`, `okf sync`, `okf check`).
