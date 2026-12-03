@@ -9,12 +9,13 @@ verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-19T12:21:11Z }
   - { by: antigravity/gemini, at: 2026-11-23T15:46:10Z }
   - { by: antigravity/gemini-3-pro, at: 2026-11-23T22:35:57Z }
+  - { by: antigravity/deepcoder, at: 2026-12-03T08:47:42Z }
 sources:
   - id: types-ts
     resource: ../../src/lib/palette/types.ts
     title: src/lib/palette/types.ts
-    digest: sha256:c3ef47a89698597d
-    last_modified: 2026-11-25T23:58:13Z
+    digest: sha256:a577518860c292d6
+    last_modified: 2026-11-26T22:28:02Z
   - id: source-ts
     resource: ../../src/lib/palette/source.ts
     title: src/lib/palette/source.ts
@@ -24,7 +25,7 @@ sources:
     resource: ../../src/lib/palette/index.ts
     title: src/lib/palette/index.ts
     digest: sha256:0260187c34a6c707
-    last_modified: 2026-11-26T21:14:09Z
+    last_modified: 2026-11-26T21:35:42Z
   - id: canopi-file-ts
     resource: ../../src/lib/palette/canopi-file.ts
     title: src/lib/palette/canopi-file.ts
@@ -38,8 +39,8 @@ sources:
   - id: install-consortium-mjs
     resource: ../../scripts/install-consortium.mjs
     title: scripts/install-consortium.mjs
-    digest: sha256:b6e8c815ec671b44
-    last_modified: 2026-11-25T11:43:47Z
+    digest: sha256:9911c9ec1d59a060
+    last_modified: 2026-12-03T07:53:48Z
   - id: consortium-schema-mjs
     resource: ../../scripts/palette-schema.mjs
     title: scripts/palette-schema.mjs
@@ -58,8 +59,8 @@ sources:
   - id: consortium-index-json
     resource: ../../src/data/palette-index.json
     title: src/data/palette-index.json
-    digest: sha256:e74af26de8dc316f
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:a5b7c8eb5848e754
+    last_modified: 2026-12-03T08:38:55Z
   - id: site-ts
     resource: ../../src/lib/palette/site.ts
     title: src/lib/palette/site.ts
@@ -89,7 +90,7 @@ sources:
     resource: ../../scripts/palette-boundary.test.mjs
     title: scripts/palette-boundary.test.mjs
     digest: sha256:8c3554ec3cf2484d
-    last_modified: 2026-11-26T21:27:06Z
+    last_modified: 2026-11-26T21:35:42Z
   - id: range-ts
     resource: ../../src/lib/palette/range.ts
     title: src/lib/palette/range.ts
@@ -114,12 +115,12 @@ sources:
     resource: ../../scripts/palette-p5-seams-s5b.test.mjs
     title: scripts/palette-p5-seams-s5b.test.mjs
     digest: sha256:55f6fb8332441f94
-    last_modified: 2026-11-26T21:26:47Z
+    last_modified: 2026-11-26T21:35:42Z
   - id: consortium-p5-seams-s5c-test-mjs
     resource: ../../scripts/palette-p5-seams-s5c.test.mjs
     title: scripts/palette-p5-seams-s5c.test.mjs
     digest: sha256:a4aff1d9a9571e82
-    last_modified: 2026-11-26T21:24:55Z
+    last_modified: 2026-11-26T21:35:42Z
   - id: consortium-p5-seams-s5d-test-mjs
     resource: ../../scripts/palette-p5-seams-s5d.test.mjs
     title: scripts/palette-p5-seams-s5d.test.mjs
@@ -129,7 +130,7 @@ sources:
     resource: ../../scripts/palette-p5-seams-s5e.test.mjs
     title: scripts/palette-p5-seams-s5e.test.mjs
     digest: sha256:9f4552ffc4056cf5
-    last_modified: 2026-11-26T21:24:57Z
+    last_modified: 2026-11-26T21:35:42Z
   - id: consortium-grid-check-mjs
     resource: ../../scripts/palette-grid-check.mjs
     title: scripts/palette-grid-check.mjs
@@ -149,7 +150,7 @@ sources:
     resource: ../../scripts/palette-p5-ranges.test.mjs
     title: scripts/palette-p5-ranges.test.mjs
     digest: sha256:d30e8e4297d1b7af
-    last_modified: 2026-11-26T21:24:48Z
+    last_modified: 2026-11-26T21:35:42Z
   - id: fold-ts
     resource: ../../src/lib/palette/fold.ts
     title: src/lib/palette/fold.ts
@@ -178,8 +179,8 @@ sources:
   - id: sqlite-source-ts
     resource: ../../src/islands/palette/data/sqlite-source.ts
     title: src/islands/palette/data/sqlite-source.ts
-    digest: sha256:c2567fe79e889a99
-    last_modified: 2026-11-25T23:58:13Z
+    digest: sha256:b3601c367097c315
+    last_modified: 2026-12-03T07:53:26Z
   - id: placed-ts
     resource: ../../src/lib/palette/placed.ts
     title: src/lib/palette/placed.ts
@@ -224,7 +225,7 @@ sources:
     resource: ../../src/lib/palette/verdict-line.ts
     title: src/lib/palette/verdict-line.ts
     digest: sha256:f6bfc753a983b589
-    last_modified: 2026-11-26T21:14:16Z
+    last_modified: 2026-11-26T21:35:42Z
   - id: verdict-load-ts
     resource: ../../src/lib/palette/verdict-load.ts
     title: src/lib/palette/verdict-load.ts
@@ -249,7 +250,7 @@ sources:
     resource: ../../src/islands/palette/format.ts
     title: src/islands/palette/format.ts
     digest: sha256:2d7a82fb09b56909
-    last_modified: 2026-11-26T21:29:28Z
+    last_modified: 2026-11-26T21:35:42Z
 enforced_by:
   - scripts/palette-boundary.test.mjs
   - scripts/install-consortium.test.mjs
