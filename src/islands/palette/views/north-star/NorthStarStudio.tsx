@@ -238,7 +238,7 @@ export function NorthStarStudio() {
       const inRight = active instanceof HTMLElement && Boolean(active.closest('.right-wing'));
       const dismissRight = () => {
         const cur = nsDrawer.peek();
-        if (cur?.kind === 'dossier' && cur.returnTo) {
+        if ((cur?.kind === 'dossier' || cur?.kind === 'compare') && cur.returnTo) {
           openRightWing(cur.returnTo);
         } else {
           closeRightWing();

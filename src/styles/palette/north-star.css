@@ -1903,6 +1903,7 @@ input[type="range"] { accent-color: var(--accent); width: 100%; min-height: 44px
 @container right-wing (max-width: 440px) {
   .shift-dials { grid-template-columns: minmax(0, 1fr); }
   .facts-grid { grid-template-columns: minmax(0, 1fr); }
+  .compare-cards { grid-template-columns: minmax(0, 1fr); }
   .qf-layout {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
@@ -1913,4 +1914,89 @@ input[type="range"] { accent-color: var(--accent); width: 100%; min-height: 44px
       "q4";
   }
 }
+
+/* ---------- Plan Print Trigger & Print-Only Containers ---------- */
+.print-only { display: none; }
+.plan-card-head-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.plan-print-btn {
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px;
+  white-space: nowrap;
+}
+
+/* ---------- In-Wing Side-by-Side Plant Comparison ---------- */
+.picker-row-acts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: stretch;
+  flex: none;
+}
+.picker-cmp-btn {
+  min-height: 36px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+.drawer-cmp-btn {
+  min-height: 36px;
+  padding: 0 10px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.compare-body { display: grid; gap: 12px; align-content: start; }
+.compare-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.compare-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  padding: 10px;
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.compare-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+.compare-name-btn {
+  font-weight: 600;
+  font-size: 14px;
+  text-align: left;
+  padding: 0;
+  line-height: 1.25;
+}
+.compare-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.compare-swap-btn,
+.compare-add-btn {
+  min-height: 44px;
+  padding: 0 14px;
+  flex: 1 1 auto;
+}
+.compare-table th { width: 28%; vertical-align: top; }
+.compare-table td { vertical-align: top; }
+.compare-overlap { font-style: italic; }
+@media (max-width: 639px) {
+  .picker-cmp-btn,
+  .drawer-cmp-btn { min-height: 44px; padding: 0 12px; }
+  .compare-cards { grid-template-columns: minmax(0, 1fr); }
+}
+
 

@@ -61,11 +61,13 @@ export type NsSurface = 'design' | 'plan';
 export type NsViewMode = 'job' | 'matrix' | 'grid';
 type NsReturnTarget =
   | { kind: 'picker'; job: JobId | 'all' }
-  | { kind: 'atlas'; tab?: 'climate' | 'swaps'; swapFor?: PlantId };
+  | { kind: 'atlas'; tab?: 'climate' | 'swaps'; swapFor?: PlantId }
+  | { kind: 'dossier'; id: PlantId };
 export type NsDrawer =
   | { kind: 'picker'; job: JobId | 'all' }
   | { kind: 'atlas'; tab?: 'climate' | 'swaps'; swapFor?: PlantId }
   | { kind: 'dossier'; id: PlantId; returnTo?: NsReturnTarget }
+  | { kind: 'compare'; candId: PlantId; targetId?: PlantId; returnTo?: NsReturnTarget }
   | null;
 
 export interface PickerFilterState {
@@ -976,9 +978,14 @@ export function removePlantFromPalette(id: PlantId): void {
   markNsDirty();
 }
 
-export function swapPlantInPalette(oldId: PlantId, newId: PlantId): void {
+export function swapPlantInPalette(oldId: PlantId, newId: PlantId, guestZone?: ClimateZone): void {
   const cur = store.members.peek();
-  store.members.value = cur.map((x) => (x === oldId ? newId : x));
+  batch(() => {
+    store.members.value = cur.map((x) => (x === oldId ? newId : x));
+    if (guestZone && guestZone !== store.climate.peek()) {
+      store.guests.value = { ...store.guests.peek(), [newId]: guestZone };
+    }
+  });
   closeRightWing();
   markNsDirty();
 }

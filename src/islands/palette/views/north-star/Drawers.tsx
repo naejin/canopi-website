@@ -8,6 +8,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/ho
 import type {
   Details,
   JobId,
+  Month,
   PaletteReport,
   PlantId,
   RecommendReason,
@@ -218,29 +219,71 @@ function isWindbreak(t: Taxon): boolean {
   return t.functions?.some((fn) => fn.function === 'windbreak') ?? false;
 }
 
-/** Verbatim port of mockup-v73.html renderSwapDiff (L3553). */
-function SwapDiffTable({ curPlant, candPlant, rep }: { curPlant: Taxon; candPlant: Taxon; rep: PaletteReport }) {
-  const cmpEff = nsScenario.value === 'today' ? rep.eff2050 : rep.eff;
-  const cmpTag = nsScenario.value === 'today' ? T('ns.scen.y2050.short') : scenarioShort(nsScenario.value);
-  const vcT = evaluatePlantVerdict(curPlant, rep.effToday);
-  const vcC = evaluatePlantVerdict(curPlant, cmpEff);
-  const vnT = evaluatePlantVerdict(candPlant, rep.effToday);
-  const vnC = evaluatePlantVerdict(candPlant, cmpEff);
-  const mUnit = T('ns.unit.m');
-
-  const extStr = (p: Taxon) => (p.extremes?.tminExtreme?.low != null && p.extremes?.tmaxExtreme?.high != null)
+function fmtExtremesRange(p: Taxon): string {
+  return (p.extremes?.tminExtreme?.low != null && p.extremes?.tmaxExtreme?.high != null)
     ? `${fmtNum(p.extremes.tminExtreme.low)} – ${fmtNum(p.extremes.tmaxExtreme.high)} °C`
     : T('ns.notRecorded');
-  const matStr = (p: Taxon) => {
-    const m = p.traits.age_of_maturity_years;
-    if (m == null) return T('ns.unknown');
-    return m <= 0 ? T('ns.plan.ltOneYr') : P('ns.dossier.maturityYears', m);
-  };
-  const sizeStr = (p: Taxon) => `${p.traits.height_m?.max != null ? `${fmtNum(p.traits.height_m.max)} ${mUnit}` : '—'} × ${p.traits.width_max_m != null ? `${fmtNum(p.traits.width_max_m)} ${mUnit}` : '—'}`;
-  const waterStr = (p: Taxon) => T('ns.swaps.waterPair', {
+}
+
+function fmtMaturityYears(p: Taxon): string {
+  const m = p.traits.age_of_maturity_years;
+  if (m == null) return T('ns.unknown');
+  return m <= 0 ? T('ns.plan.ltOneYr') : P('ns.dossier.maturityYears', m);
+}
+
+function fmtPlantSize(p: Taxon): string {
+  const mUnit = T('ns.unit.m');
+  return `${p.traits.height_m?.max != null ? `${fmtNum(p.traits.height_m.max)} ${mUnit}` : '—'} × ${p.traits.width_max_m != null ? `${fmtNum(p.traits.width_max_m)} ${mUnit}` : '—'}`;
+}
+
+function fmtWaterPair(p: Taxon): string {
+  return T('ns.swaps.waterPair', {
     drought: localizedTraitLevel(p.traits.drought_tolerance),
     moisture: localizedTraitLevel(p.traits.moisture_use),
   });
+}
+
+function fmtSoilPhFit(p: Taxon, sitePh: number | null | undefined): { text: string; ok: boolean | null } {
+  const ph = p.traits.soil_ph;
+  if (ph?.min == null && ph?.max == null) return { text: T('ns.notRecorded'), ok: null };
+  const range = `${ph.min != null ? fmtNum(ph.min) : '—'}–${ph.max != null ? fmtNum(ph.max) : '—'}`;
+  if (sitePh == null) return { text: `pH ${range}`, ok: null };
+  const fits = (ph.min == null || sitePh >= ph.min) && (ph.max == null || sitePh <= ph.max);
+  return {
+    text: fits
+      ? T('ns.compare.phFits', { range })
+      : T('ns.compare.phCheck', { range, site: fmtNum(sitePh) }),
+    ok: fits,
+  };
+}
+
+function evalCompareVerdicts(curPlant: Taxon, candPlant: Taxon, rep: PaletteReport) {
+  const cmpEff = nsScenario.value === 'today' ? rep.eff2050 : rep.eff;
+  const cmpTag = nsScenario.value === 'today' ? T('ns.scen.y2050.short') : scenarioShort(nsScenario.value);
+  return {
+    cmpTag,
+    vcT: evaluatePlantVerdict(curPlant, rep.effToday),
+    vcC: evaluatePlantVerdict(curPlant, cmpEff),
+    vnT: evaluatePlantVerdict(candPlant, rep.effToday),
+    vnC: evaluatePlantVerdict(candPlant, cmpEff),
+  };
+}
+
+function CompareTableHead({ curPlant, candPlant }: { curPlant: Taxon; candPlant: Taxon }) {
+  return (
+    <thead>
+      <tr>
+        <th>{T('ns.swaps.colTrait')}</th>
+        <th>{taxCommonName(curPlant)}</th>
+        <th>{taxCommonName(candPlant)}</th>
+      </tr>
+    </thead>
+  );
+}
+
+/** Verbatim port of mockup-v73.html renderSwapDiff (L3553). */
+function SwapDiffTable({ curPlant, candPlant, rep }: { curPlant: Taxon; candPlant: Taxon; rep: PaletteReport }) {
+  const { cmpTag, vcT, vcC, vnT, vnC } = evalCompareVerdicts(curPlant, candPlant, rep);
   const curJobs = jobsOf(curPlant);
   const candJobs = jobsOf(candPlant);
   const jobsKept = curJobs.filter((j) => candJobs.includes(j)).map(jobLabel);
@@ -259,27 +302,294 @@ function SwapDiffTable({ curPlant, candPlant, rep }: { curPlant: Taxon; candPlan
         </button>
       </div>
       <table class="swap-diff-table">
-        <thead>
-          <tr>
-            <th>{T('ns.swaps.colTrait')}</th>
-            <th>{taxCommonName(curPlant)}</th>
-            <th>{taxCommonName(candPlant)}</th>
-          </tr>
-        </thead>
+        <CompareTableHead curPlant={curPlant} candPlant={candPlant} />
         <tbody>
           <tr>
             <th>{T('ns.today')} / {cmpTag}</th>
             <td>{verdictSymbolLabel(vcT.level)} / {verdictSymbolLabel(vcC.level)}</td>
             <td>{verdictSymbolLabel(vnT.level)} / {verdictSymbolLabel(vnC.level)}</td>
           </tr>
-          <tr><th>{T('ns.swaps.rowExtremes')}</th><td>{extStr(curPlant)}</td><td>{extStr(candPlant)}</td></tr>
-          <tr><th>{T('ns.field.height')} × {T('ns.field.width')}</th><td>{sizeStr(curPlant)}</td><td>{sizeStr(candPlant)}</td></tr>
-          <tr><th>{T('ns.swaps.rowMaturity')}</th><td>{matStr(curPlant)}</td><td>{matStr(candPlant)}</td></tr>
-          <tr><th>{T('ns.swaps.rowWater')}</th><td>{waterStr(curPlant)}</td><td>{waterStr(candPlant)}</td></tr>
+          <tr><th>{T('ns.swaps.rowExtremes')}</th><td>{fmtExtremesRange(curPlant)}</td><td>{fmtExtremesRange(candPlant)}</td></tr>
+          <tr><th>{T('ns.field.height')} × {T('ns.field.width')}</th><td>{fmtPlantSize(curPlant)}</td><td>{fmtPlantSize(candPlant)}</td></tr>
+          <tr><th>{T('ns.swaps.rowMaturity')}</th><td>{fmtMaturityYears(curPlant)}</td><td>{fmtMaturityYears(candPlant)}</td></tr>
+          <tr><th>{T('ns.swaps.rowWater')}</th><td>{fmtWaterPair(curPlant)}</td><td>{fmtWaterPair(candPlant)}</td></tr>
           <tr><th>{T('ns.field.toxicity')}</th><td>{toxDossierText(curPlant)}</td><td>{toxDossierText(candPlant)}</td></tr>
           <tr>
             <th>{T('ns.swaps.rowJobsKept')}</th>
             <td colSpan={2}>{jobsKept.length > 0 ? jobsKept.join(', ') : T('ns.swaps.noJobsKept')}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** In-wing Side-by-Side Plant Comparison against any existing guild member. */
+function CompareDrawer({
+  rep,
+  candId,
+  initialTargetId,
+}: {
+  rep: PaletteReport;
+  candId: PlantId;
+  initialTargetId?: PlantId;
+}) {
+  useEffect(() => {
+    void ensureAllCatalogLoaded();
+  }, []);
+
+  const candPlant = useMemo(
+    () => rep.taxa.find((t) => t.id === candId)
+      ?? activePool.value.find((t) => t.id === candId)
+      ?? nsAllTaxa.value?.find((t) => t.id === candId)
+      ?? null,
+    [rep.taxa, activePool.value, nsAllTaxa.value, candId],
+  );
+
+  const guildOptions = useMemo(
+    () => rep.taxa.filter((t) => t.id !== candId),
+    [rep.taxa, candId],
+  );
+
+  const defaultTargetId = useMemo(() => {
+    if (initialTargetId && guildOptions.some((t) => t.id === initialTargetId)) return initialTargetId;
+    if (candPlant) {
+      const cJobs = jobsOf(candPlant);
+      const sameJob = guildOptions.find((t) => jobsOf(t).some((j) => cJobs.includes(j)));
+      if (sameJob) return sameJob.id;
+      const sameHabit = guildOptions.find((t) => localizedHabit(t.traits.habit) === localizedHabit(candPlant.traits.habit));
+      if (sameHabit) return sameHabit.id;
+    }
+    const stressed = guildOptions.find((t) => rep.verdicts.get(t.id)?.level !== 'fits');
+    return stressed?.id ?? guildOptions[0]?.id ?? '';
+  }, [initialTargetId, guildOptions, candPlant, rep.verdicts]);
+
+  const [selectedTargetId, setSelectedTargetId] = useState<PlantId>(defaultTargetId);
+  useEffect(() => {
+    if (!guildOptions.some((t) => t.id === selectedTargetId)) {
+      setSelectedTargetId(defaultTargetId);
+    }
+  }, [guildOptions, selectedTargetId, defaultTargetId]);
+
+  const curPlant = guildOptions.find((t) => t.id === selectedTargetId) ?? guildOptions[0] ?? null;
+
+  useEffect(() => {
+    if (candPlant) void ensureCatalogLayerValues([candPlant.id]);
+  }, [candPlant?.id, store.climate.value]);
+
+  const mergedLayerValues = useMemo(() => {
+    const out = new Map(nsCatalogLayerValues.value);
+    for (const [id, vals] of nsLayerValues.value) out.set(id, vals);
+    return out;
+  }, [nsCatalogLayerValues.value, nsLayerValues.value]);
+
+  const pairTracks = useMemo(() => {
+    const pair = [curPlant, candPlant].filter((t): t is Taxon => Boolean(t));
+    if (!pair.length) return new Map<PlantId, { bloom: readonly Month[]; fruiting: readonly Month[] }>();
+    return computeGrowingYear(
+      pair,
+      mergedLayerValues,
+      { lat: rep.eff.lat, country: rep.eff.country, zone: store.climate.value },
+      rep.eff.hemisphere,
+    ).tracks;
+  }, [curPlant, candPlant, mergedLayerValues, rep.eff.lat, rep.eff.country, rep.eff.hemisphere, store.climate.value]);
+
+  if (!candPlant) return <div class="drawer-body"><p class="small muted">{T('ns.loadingPlants')}</p></div>;
+  if (!curPlant) {
+    return (
+      <div class="drawer-body">
+        <div class="metric-box"><p class="small muted">{T('ns.compare.emptyGuild')}</p></div>
+      </div>
+    );
+  }
+
+  const { cmpTag, vcT, vcC, vnT, vnC } = evalCompareVerdicts(curPlant, candPlant, rep);
+
+  const curFrost = preferredFrostC(curPlant.frost);
+  const candFrost = preferredFrostC(candPlant.frost);
+  const curPhFit = fmtSoilPhFit(curPlant, rep.eff.soilPh);
+  const candPhFit = fmtSoilPhFit(candPlant, rep.eff.soilPh);
+
+  const curTrack = pairTracks.get(curPlant.id) ?? rep.growingYear.tracks.get(curPlant.id);
+  const candTrack = pairTracks.get(candPlant.id) ?? rep.growingYear.tracks.get(candPlant.id);
+  const curBloom = curTrack?.bloom ?? [];
+  const candBloom = candTrack?.bloom ?? [];
+  const curFruit = curTrack?.fruiting ?? [];
+  const candFruit = candTrack?.fruiting ?? [];
+  const bloomOverlap = curBloom.filter((m) => candBloom.includes(m)).length;
+  const fruitOverlap = curFruit.filter((m) => candFruit.includes(m)).length;
+
+  const curJobs = jobsOf(curPlant);
+  const candJobs = jobsOf(candPlant);
+  const neededJobs = new Set([...rep.missingJobs, ...rep.noBackupJobs]);
+  const fillsGaps = candJobs.filter((j) => neededJobs.has(j)).map(jobLabel);
+  const candInPalette = store.members.value.includes(candPlant.id);
+  const candGuestZone = nsGuestZoneById.value.get(candPlant.id);
+
+  const pinText = (p: Taxon, frostC: number | null | undefined) => {
+    const base = fmtExtremesRange(p);
+    return frostC != null ? `${base} (${T('ns.dossier.pinFrost')} ${fmtNum(frostC)} °C)` : base;
+  };
+
+  return (
+    <div class="drawer-body compare-body">
+      <div class="tuner-group">
+        <label class="tuner-label" for="compare-target">{T('ns.compare.against')}</label>
+        <select
+          id="compare-target"
+          class="tuner-select"
+          value={curPlant.id}
+          onChange={(e) => setSelectedTargetId((e.target as HTMLSelectElement).value)}
+        >
+          {guildOptions.map((t) => (
+            <option key={t.id} value={t.id}>{taxCommonName(t)} ({t.canonical_name})</option>
+          ))}
+        </select>
+      </div>
+
+      <div class="compare-cards">
+        {[
+          { plant: curPlant, tag: T('ns.compare.inGuild') },
+          { plant: candPlant, tag: candInPalette ? T('ns.compare.inGuild') : T('ns.compare.candidate') },
+        ].map(({ plant, tag }) => (
+          <div key={plant.id} class="compare-card">
+            <span class="pulse-kicker">{tag}</span>
+            <div class="compare-card-head">
+              <PlantThumb taxon={plant} size={40} />
+              <div style={{ minWidth: 0 }}>
+                <button
+                  type="button"
+                  class="link-button compare-name-btn"
+                  onClick={() => openRightWing({ kind: 'dossier', id: plant.id })}
+                >
+                  {taxCommonName(plant)}
+                </button>
+                <div class="plant-bot">{plant.canonical_name}</div>
+                <span class="badge" style={{ marginTop: '4px' }}>{sizeClassLabel(plant)}</span>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div class="compare-acts">
+        {!candInPalette ? (
+          <>
+            <button
+              type="button"
+              class="btn-primary compare-swap-btn"
+              onClick={() => {
+                const prevId = curPlant.id;
+                const nextId = candPlant.id;
+                const prevZone = nsGuestZoneById.peek().get(prevId);
+                swapPlantInPalette(prevId, nextId, candGuestZone);
+                showNsToast(
+                  T('ns.dossier.addedToast', { plant: taxCommonName(candPlant) }),
+                  () => swapPlantInPalette(nextId, prevId, prevZone),
+                );
+              }}
+            >
+              {T('ns.swaps.use')}
+            </button>
+            <button
+              type="button"
+              class="btn-ghost compare-add-btn"
+              onClick={() => {
+                addPlantToPalette(candPlant.id, candGuestZone);
+                showNsToast(T('ns.dossier.addedToast', { plant: taxCommonName(candPlant) }));
+              }}
+            >
+              + {T('ns.compare.addBoth')}
+            </button>
+          </>
+        ) : (
+          <span class="badge badge-ok">✓ {T('ns.picker.inPalette')}</span>
+        )}
+      </div>
+
+      <table class="swap-diff-table compare-table">
+        <CompareTableHead curPlant={curPlant} candPlant={candPlant} />
+        <tbody>
+          <tr>
+            <th>{T('ns.today')} / {cmpTag}</th>
+            <td>
+              <span class={`badge ${verdictBadgeClass(vcT.level)}`}>{verdictSymbolLabel(vcT.level)}</span>{' '}
+              <span class={`badge ${verdictBadgeClass(vcC.level)}`}>{verdictSymbolLabel(vcC.level)}</span>
+            </td>
+            <td>
+              <span class={`badge ${verdictBadgeClass(vnT.level)}`}>{verdictSymbolLabel(vnT.level)}</span>{' '}
+              <span class={`badge ${verdictBadgeClass(vnC.level)}`}>{verdictSymbolLabel(vnC.level)}</span>
+            </td>
+          </tr>
+          <tr>
+            <th>{T('ns.compare.rowPins')}</th>
+            <td>{pinText(curPlant, curFrost?.valueC)}</td>
+            <td>{pinText(candPlant, candFrost?.valueC)}</td>
+          </tr>
+          <tr>
+            <th>{T('ns.field.height')} × {T('ns.field.width')}</th>
+            <td>{fmtPlantSize(curPlant)}</td>
+            <td>{fmtPlantSize(candPlant)}</td>
+          </tr>
+          <tr>
+            <th>{T('ns.compare.rowPhenology')}</th>
+            <td>
+              {(curBloom.length > 0 || curFruit.length > 0)
+                ? <MiniYearRibbon bloom={curBloom} fruiting={curFruit} compact />
+                : <span class="small muted">{T('ns.notRecorded')}</span>}
+            </td>
+            <td>
+              {(candBloom.length > 0 || candFruit.length > 0)
+                ? <MiniYearRibbon bloom={candBloom} fruiting={candFruit} compact />
+                : <span class="small muted">{T('ns.notRecorded')}</span>}
+            </td>
+          </tr>
+          <tr>
+            <th />
+            <td colSpan={2} class="compare-overlap small muted">
+              {bloomOverlap > 0 || fruitOverlap > 0
+                ? `${T('ns.compare.bloomOverlap', { n: bloomOverlap })} · ${T('ns.compare.fruitOverlap', { n: fruitOverlap })}`
+                : T('ns.compare.noOverlap')}
+            </td>
+          </tr>
+          <tr>
+            <th>{T('ns.compare.rowSoil')}</th>
+            <td>
+              <div>
+                {curPhFit.ok !== null && <span aria-hidden="true">{curPhFit.ok ? '✓ ' : '▲ '}</span>}
+                {curPhFit.text}
+              </div>
+              <div class="small muted">{fmtWaterPair(curPlant)}</div>
+            </td>
+            <td>
+              <div>
+                {candPhFit.ok !== null && <span aria-hidden="true">{candPhFit.ok ? '✓ ' : '▲ '}</span>}
+                {candPhFit.text}
+              </div>
+              <div class="small muted">{fmtWaterPair(candPlant)}</div>
+            </td>
+          </tr>
+          <tr>
+            <th>{T('ns.compare.rowJobs')}</th>
+            <td>{curJobs.map(jobLabel).join(', ') || T('ns.unknown')}</td>
+            <td>
+              <div>{candJobs.map(jobLabel).join(', ') || T('ns.unknown')}</div>
+              {fillsGaps.length > 0 && (
+                <span class="badge badge-ok" style={{ marginTop: '4px' }}>
+                  {T('ns.compare.fillsNewJobs', { jobs: fillsGaps.join(', ') })}
+                </span>
+              )}
+            </td>
+          </tr>
+          <tr>
+            <th>{T('ns.swaps.rowMaturity')}</th>
+            <td>{fmtMaturityYears(curPlant)}</td>
+            <td>{fmtMaturityYears(candPlant)}</td>
+          </tr>
+          <tr>
+            <th>{T('ns.field.toxicity')}</th>
+            <td>{toxDossierText(curPlant)}</td>
+            <td>{toxDossierText(candPlant)}</td>
           </tr>
         </tbody>
       </table>
@@ -792,6 +1102,12 @@ function PickerDrawer({ rep, initialJob }: { rep: PaletteReport; initialJob: Job
               const row = (e.currentTarget as HTMLElement | null)?.closest('.picker-row-v7');
               if (!row || !row.contains(e.relatedTarget as Node | null)) clearRowPreview();
             };
+            const openFromPicker = (mode: 'dossier' | 'compare') => {
+              if (bodyRef.current) nsPickerScrollTop.value = bodyRef.current.scrollTop;
+              nsPickerFocusId.value = p.id;
+              const returnTo = { kind: 'picker' as const, job: f.job };
+              openRightWing(mode === 'dossier' ? { kind: 'dossier', id: p.id, returnTo } : { kind: 'compare', candId: p.id, returnTo });
+            };
             return (
               <div
                 key={p.id}
@@ -805,11 +1121,7 @@ function PickerDrawer({ rep, initialJob }: { rep: PaletteReport; initialJob: Job
                   data-picker-plant-id={p.id}
                   onFocus={startPreview}
                   onBlur={onBtnBlur}
-                  onClick={() => {
-                    if (bodyRef.current) nsPickerScrollTop.value = bodyRef.current.scrollTop;
-                    nsPickerFocusId.value = p.id;
-                    openRightWing({ kind: 'dossier', id: p.id, returnTo: { kind: 'picker', job: f.job } });
-                  }}
+                  onClick={() => openFromPicker('dossier')}
                 >
                   <PlantThumb taxon={p} size={44} />
                   <div style={{ minWidth: 0 }}>
@@ -831,16 +1143,30 @@ function PickerDrawer({ rep, initialJob }: { rep: PaletteReport; initialJob: Job
                     )}
                   </div>
                 </button>
-                <button
-                  type="button"
-                  class={added ? 'btn-ghost' : 'btn-primary'}
-                  style={{ minHeight: '44px', padding: '0 12px' }}
-                  onFocus={startPreview}
-                  onBlur={onBtnBlur}
-                  onClick={() => (added ? removePlantFromPalette(p.id) : addPlantToPalette(p.id, guestZ))}
-                >
-                  {added ? T('ns.picker.added') : `+ ${T('ns.add')}`}
-                </button>
+                <div class="picker-row-acts">
+                  {rep.taxa.some((g) => g.id !== p.id) && (
+                    <button
+                      type="button"
+                      class="btn-ghost picker-cmp-btn"
+                      data-compare-plant-id={p.id}
+                      onFocus={startPreview}
+                      onBlur={onBtnBlur}
+                      onClick={() => openFromPicker('compare')}
+                    >
+                      {T('ns.swaps.compare')}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    class={added ? 'btn-ghost' : 'btn-primary'}
+                    style={{ minHeight: '44px', padding: '0 12px' }}
+                    onFocus={startPreview}
+                    onBlur={onBtnBlur}
+                    onClick={() => (added ? removePlantFromPalette(p.id) : addPlantToPalette(p.id, guestZ))}
+                  >
+                    {added ? T('ns.picker.added') : `+ ${T('ns.add')}`}
+                  </button>
+                </div>
               </div>
             );
           })
@@ -2008,12 +2334,19 @@ export function Drawers({ rep }: { rep: PaletteReport }) {
     ? T('ns.picker.title')
     : drawer.kind === 'atlas'
       ? siteLabel
-      : dossierTaxon ? taxCommonName(dossierTaxon) : T('ns.dossier.title');
+      : drawer.kind === 'compare'
+        ? T('ns.compare.title')
+        : dossierTaxon ? taxCommonName(dossierTaxon) : T('ns.dossier.title');
 
   const dossierInPalette = dossierTaxon ? store.members.value.includes(dossierTaxon.id) : false;
   const dossierGuestZone = dossierTaxon ? nsGuestZoneById.value.get(dossierTaxon.id) : undefined;
-  const returnLabel = drawer.kind === 'dossier' && drawer.returnTo
-    ? (drawer.returnTo.kind === 'picker' ? T('ns.dossier.backToSearch') : T('ns.dossier.backToAtlas'))
+  const returnTarget = (drawer.kind === 'dossier' || drawer.kind === 'compare') ? drawer.returnTo : undefined;
+  const returnLabel = returnTarget
+    ? (returnTarget.kind === 'picker'
+      ? T('ns.dossier.backToSearch')
+      : returnTarget.kind === 'dossier'
+        ? T('ns.compare.backToSpecimen')
+        : T('ns.dossier.backToAtlas'))
     : null;
 
   const climateMeta = drawer.kind === 'atlas'
@@ -2036,11 +2369,11 @@ export function Drawers({ rep }: { rep: PaletteReport }) {
       <div class="wing-panel">
         <header class="drawer-head">
           <div style={{ minWidth: 0 }}>
-            {drawer.kind === 'dossier' && drawer.returnTo && returnLabel && (
+            {returnTarget && returnLabel && (
               <button
                 type="button"
                 class="drawer-back-btn"
-                onClick={() => openRightWing(drawer.returnTo!)}
+                onClick={() => openRightWing(returnTarget)}
               >
                 ← {returnLabel}
               </button>
@@ -2055,6 +2388,19 @@ export function Drawers({ rep }: { rep: PaletteReport }) {
             {dossierTaxon && <p class="muted" style={{ fontStyle: 'italic' }}>{dossierTaxon.canonical_name}</p>}
           </div>
           <div class="drawer-head-acts">
+            {drawer.kind === 'dossier' && dossierTaxon && rep.taxa.some((g) => g.id !== dossierTaxon.id) && (
+              <button
+                type="button"
+                class="btn-ghost drawer-cmp-btn"
+                onClick={() => openRightWing({
+                  kind: 'compare',
+                  candId: dossierTaxon.id,
+                  returnTo: { kind: 'dossier', id: dossierTaxon.id },
+                })}
+              >
+                {T('ns.swaps.compare')}
+              </button>
+            )}
             {drawer.kind === 'dossier' && dossierTaxon && (
               <button
                 type="button"
@@ -2092,6 +2438,7 @@ export function Drawers({ rep }: { rep: PaletteReport }) {
         {drawer.kind === 'picker' && <PickerDrawer rep={rep} initialJob={drawer.job} />}
         {drawer.kind === 'atlas' && <AtlasDrawer rep={rep} swapFor={drawer.swapFor} />}
         {drawer.kind === 'dossier' && <DossierDrawer rep={rep} id={drawer.id} />}
+        {drawer.kind === 'compare' && <CompareDrawer rep={rep} candId={drawer.candId} initialTargetId={drawer.targetId} />}
       </div>
     </div>
   );

@@ -532,3 +532,92 @@ test('Stage 3 Polish: Picker hover/focus preview, verdict-delta highlight, keybo
   assert.ok((await horizontalOverflow(page)) <= 1, 'zero horizontal overflow across Stage 3 flows');
   assert.deepEqual(await pageErrorsOf(page), [], 'zero console/page errors across Stage 3 flows');
 });
+
+test('In-Wing Side-by-Side Plant Comparison: Picker -> Compare, Dossier -> Compare, guild switch, 1-click add/swap, and /fr/ i18n @real-data', async () => {
+  const page = await openSuggestedPalette({ width: 1440, theme: 'light' });
+  const initialCount = await page.evaluate(() => document.querySelectorAll('.plant-row').length);
+  assert.ok(initialCount >= 4, `starter guild has >=4 species (got ${initialCount})`);
+
+  // 1. Open Picker and click Compare on the first candidate row
+  await clickNth(page, '.bar-btn-add', 0);
+  assert.ok(await has(page, '.right-wing .picker-cmp-btn', 8_000), 'Picker renders Compare button on candidate rows');
+  await clickNth(page, '.right-wing .picker-cmp-btn', 0);
+
+  assert.ok(await has(page, '.right-wing .compare-body', 6_000), 'Compare view opens right inside the Right Wing');
+  const cmpInfo = await page.evaluate(() => ({
+    cards: document.querySelectorAll('.compare-card').length,
+    options: document.querySelectorAll('#compare-target option').length,
+    rows: document.querySelectorAll('.compare-table tbody tr').length,
+    hasOverlap: !!document.querySelector('.compare-overlap'),
+    hasSwap: !!document.querySelector('.compare-swap-btn'),
+    hasAdd: !!document.querySelector('.compare-add-btn'),
+    firstTarget: document.querySelector('#compare-target')?.value ?? '',
+    secondTarget: document.querySelectorAll('#compare-target option')[1]?.value ?? '',
+  }));
+  assert.equal(cmpInfo.cards, 2, 'side-by-side Compare renders 2 plant cards');
+  assert.equal(cmpInfo.options, initialCount, 'guild member selector lists all existing guild members');
+  assert.ok(cmpInfo.rows >= 8, `Compare table renders verdict, climate pins, size, phenology, overlap, soil, jobs, maturity, toxicity (got ${cmpInfo.rows})`);
+  assert.ok(cmpInfo.hasOverlap, 'Compare table renders bloom/fruit overlap summary');
+  assert.ok(cmpInfo.hasSwap && cmpInfo.hasAdd, 'Compare view offers 1-click Swap and Add actions for non-member candidate');
+
+  // 2. Switch compared guild member via select
+  await page.select('#compare-target', cmpInfo.secondTarget);
+  const switchedCard = await page.evaluate(() => document.querySelectorAll('.compare-card .compare-name-btn')[0]?.textContent ?? '');
+  assert.ok(switchedCard.length > 0, 'switching #compare-target updates left comparison card');
+
+  // 3. 1-click Add to palette keeps both plants
+  await clickNth(page, '.compare-add-btn', 0);
+  await page.waitForFunction((exp) => document.querySelectorAll('.plant-row').length === exp, { timeout: 4_000 }, initialCount + 1);
+  assert.equal(await page.evaluate(() => !!document.querySelector('.compare-swap-btn')), false, 'after adding, Swap/Add buttons switch to In palette badge');
+
+  // 4. Escape returns to Picker
+  await page.keyboard.press('Escape');
+  assert.ok(await has(page, '.right-wing #picker-search', 4_000), 'Escape from Compare returns to Picker');
+
+  // 5. Pick next non-added candidate (row whose Add button has .btn-primary) and test 1-click Swap
+  const openedSecond = await page.evaluate(() => {
+    const row = [...document.querySelectorAll('.right-wing .picker-row-v7')]
+      .find((r) => !!r.querySelector('.btn-primary') && !!r.querySelector('.picker-cmp-btn'));
+    const cmpBtn = row?.querySelector('.picker-cmp-btn');
+    if (cmpBtn) cmpBtn.click();
+    return !!cmpBtn;
+  });
+  assert.ok(openedSecond, 'found second non-member candidate for 1-click swap');
+  assert.ok(await has(page, '.right-wing .compare-swap-btn', 6_000), 'Compare opens with Swap button');
+  const swapNames = await page.evaluate(() => ({
+    outName: document.querySelectorAll('.compare-card .compare-name-btn')[0]?.textContent ?? '',
+    inName: document.querySelectorAll('.compare-card .compare-name-btn')[1]?.textContent ?? '',
+  }));
+  await clickNth(page, '.compare-swap-btn', 0);
+  await page.waitForFunction(
+    (inName) => [...document.querySelectorAll('.plant-row .plant-open')].some((el) => (el.textContent ?? '').includes(inName)),
+    { timeout: 4_000 },
+    swapNames.inName,
+  );
+  assert.equal(await page.evaluate(() => document.querySelectorAll('.plant-row').length), initialCount + 1, '1-click Swap preserves guild size');
+  assert.ok(await has(page, '.ns-toast .ns-toast-undo', 3_000), '1-click Swap shows undo toast');
+  await page.waitForFunction(() => !document.querySelector('.right-wing.drawer'), { timeout: 3_000 });
+
+  // 6. Dossier -> Compare -> Back to Specimen
+  await clickNth(page, '.plant-row .plant-open', 0);
+  assert.ok(await has(page, '.right-wing .drawer-cmp-btn', 6_000), 'Dossier header renders Compare button');
+  await clickNth(page, '.right-wing .drawer-cmp-btn', 0);
+  assert.ok(await has(page, '.right-wing .compare-body', 6_000), 'Dossier Compare opens Compare view in Right Wing');
+  await clickNth(page, '.right-wing .drawer-back-btn', 0);
+  assert.ok(await has(page, '.right-wing .unified-plate', 6_000), 'Back button returns cleanly to Dossier');
+
+  assert.ok((await horizontalOverflow(page)) <= 1, 'zero horizontal overflow in Compare view');
+  assert.deepEqual(await pageErrorsOf(page), [], 'zero console/page errors in EN Compare flow');
+
+  // 7. /fr/palette/ Compare i18n check (zero English leaks)
+  const frPage = await openSuggestedPalette({ path: '/fr/palette/', width: 1440, theme: 'light' });
+  await clickNth(frPage, '.bar-btn-add', 0);
+  assert.ok(await has(frPage, '.right-wing .picker-cmp-btn', 8_000), 'FR Picker renders Compare button');
+  await clickNth(frPage, '.right-wing .picker-cmp-btn', 0);
+  assert.ok(await has(frPage, '.right-wing .compare-body', 6_000), 'FR Compare view opens');
+  const frText = await frPage.evaluate(() => document.querySelector('.right-wing')?.innerText ?? '');
+  for (const enLeak of ['Compare Plants', 'In guild', 'Candidate', 'Climate pins', 'Soil fit', 'Add to palette']) {
+    assert.ok(!frText.includes(enLeak), `FR Compare must not leak "${enLeak}"`);
+  }
+  assert.deepEqual(await pageErrorsOf(frPage), [], 'zero console/page errors in FR Compare flow');
+});

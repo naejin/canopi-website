@@ -2,12 +2,14 @@
 // Verbatim 1:1 port of mockup-v73.html renderPlan (L3308).
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Details, PaletteReport, Taxon } from '../../../../lib/palette/index.ts';
+import { months as MONTHS } from '../../../../lib/palette/index.ts';
 import { buildSilhouetteGeometry, classifyHabitSilhouette } from '../../../../lib/botanical-silhouettes.ts';
 import * as store from '../../store.ts';
 import { P, T } from '../../strings.ts';
 import { drainageChoiceLabel, soilTextureLabel } from '../../rules/soil-labels.ts';
 import { PlantThumb } from './GuildVisuals.tsx';
 import { NumericField } from './NumericField.tsx';
+import { localizedMonthLabels } from './PhenologyRibbon.tsx';
 import { buildLocalGalleryItems, PhotoLightbox } from './PhotoLightbox.tsx';
 import {
   defaultQtyFor,
@@ -15,6 +17,7 @@ import {
   freezeText,
   phaseOrd,
   pollinationShortWarn,
+  scenarioShort,
   taxCommonName,
   toxBadgeInfo,
 } from './ns-helpers.ts';
@@ -28,6 +31,7 @@ import {
   nsDrawer,
   nsPathPct,
   nsQtyById,
+  nsScenario,
   openRightWing,
   setPathPct,
   stepQty,
@@ -104,19 +108,59 @@ export function PlanSurface({ rep }: { rep: PaletteReport }) {
 
   const unrecognizedCount = nsUnrecognizedPlants.value.length;
   const nonSpeciesCount = nsNonSpeciesEntries.value.length;
-
+  const siteLabel = loc?.label ?? store.climate.value ?? T('ns.land.title');
+  const monthLabels = localizedMonthLabels();
+  const printDateStr = useMemo(() => {
+    try {
+      return new Intl.DateTimeFormat(currentLocale(), { year: 'numeric', month: 'short', day: 'numeric' }).format(new Date());
+    } catch {
+      return new Date().toISOString().slice(0, 10);
+    }
+  }, []);
 
   return (
     <div class="plan-grid">
+      <header class="print-sheet-head print-only">
+        <div class="print-sheet-top">
+          <div>
+            <p class="print-sheet-kicker">Canopi · {T('ns.plan.printSheetTitle')}</p>
+            <h1 class="print-sheet-title">{siteLabel}</h1>
+          </div>
+          <div class="print-sheet-meta">
+            <span>
+              {eff.koppen || '—'}{eff.usdaZone ? ` · USDA ${eff.usdaZone}` : ''} · {scenarioShort(nsScenario.value)}
+            </span>
+            <span>{T('ns.plan.printDate', { date: printDateStr })}</span>
+          </div>
+        </div>
+        <div class="print-sheet-strip">
+          <span><strong>{T('ns.land.plot')}:</strong> {eff.plotM2} m² ({netM2} m² net)</span>
+          <span>
+            <strong>{T('ns.land.soilPh')}:</strong> {texture} ({eff.soilPh != null ? `pH ${fmtNum(eff.soilPh)}` : T('ns.unknown')}
+            {eff.subsoilPh != null ? `, ${T('studio.v07.subsoilPhTag', { ph: fmtNum(eff.subsoilPh) })}` : ''})
+          </span>
+          <span><strong>{T('ns.land.freeze10')}:</strong> {freezeText(eff)}</span>
+        </div>
+      </header>
+
       <section class="plan-card">
-        <div>
-          <p class="pulse-kicker">{T('ns.plan.budgetKicker')}</p>
-          <h1 class="pulse-h1">{budgetHeadline}</h1>
-          {unknownWidthCount > 0 && (
-            <p class="small muted" style={{ marginTop: '4px' }}>
-              {P('ns.plan.unknownWidthNote', unknownWidthCount)}
-            </p>
-          )}
+        <div class="plan-card-head-row">
+          <div>
+            <p class="pulse-kicker">{T('ns.plan.budgetKicker')}</p>
+            <h1 class="pulse-h1">{budgetHeadline}</h1>
+            {unknownWidthCount > 0 && (
+              <p class="small muted" style={{ marginTop: '4px' }}>
+                {P('ns.plan.unknownWidthNote', unknownWidthCount)}
+              </p>
+            )}
+          </div>
+          <button
+            type="button"
+            class="btn-ghost plan-print-btn"
+            onClick={() => { if (typeof window !== 'undefined') window.print(); }}
+          >
+            {T('ns.plan.printBtn')}
+          </button>
         </div>
         <div class="plan-inputs">
           <div class="tuner-group">
@@ -384,7 +428,7 @@ export function PlanSurface({ rep }: { rep: PaletteReport }) {
                     </div>
                     <div class="small muted">{T('ns.plan.qtyEst', { qty })} · {spacingText}</div>
                     {pollWarn && <div class="small" style={{ color: 'var(--pal-warn)', fontWeight: 600 }}>{T('ns.plan.pollinationPrefix')} {pollWarn}</div>}
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
+                    <div class="nursery-row-links" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
                       <button
                         type="button"
                         class="link-button small tap-link"
@@ -465,6 +509,44 @@ export function PlanSurface({ rep }: { rep: PaletteReport }) {
           </details>
         )}
       </section>
+
+      {rep.taxa.length > 0 && (
+        <section class="plan-card print-only print-season-card" aria-label={T('ns.plan.printSeasonTitle')}>
+          <div class="print-season-head">
+            <h2>{T('ns.plan.printSeasonTitle')}</h2>
+            <span class="print-season-legend">{T('ns.plan.printSeasonLegend')}</span>
+          </div>
+          <table class="print-season-table">
+            <thead>
+              <tr>
+                <th>{T('ns.plan.printColSpecies')}</th>
+                {MONTHS.map((m, i) => <th key={m} scope="col">{monthLabels[i]}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {rep.taxa.map((p) => {
+                const tr = rep.growingYear.tracks.get(p.id);
+                const sow = new Set<string>(tr?.sowing ?? []);
+                const blm = new Set<string>(tr?.bloom ?? []);
+                const frt = new Set<string>(tr?.fruiting ?? []);
+                return (
+                  <tr key={p.id}>
+                    <th>
+                      <span class="print-sp-name">{taxCommonName(p)}</span>{' '}
+                      <span class="print-sp-bot">{p.canonical_name}</span>
+                    </th>
+                    {MONTHS.map((m) => {
+                      const isS = sow.has(m), isB = blm.has(m), isF = frt.has(m);
+                      const mark = isB && isF ? '◐' : isF ? '●' : isB ? '○' : isS ? 'S' : '';
+                      return <td key={m} data-active={mark ? 'true' : 'false'}>{mark}</td>;
+                    })}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </section>
+      )}
       {lightboxTaxon && lightboxItems.length > 0 && (
         <PhotoLightbox
           items={lightboxItems}

@@ -319,3 +319,75 @@ test('Wave 7.3 regressions: FR Plan/Picker/Dossier i18n, empty filter state, 1,2
 
   assert.deepEqual(await pageErrorsOf(enPage), [], 'EN Wave 7.3 regression journey zero console/page errors');
 });
+
+test('Plan Print Sheet: Print trigger, print media emulation hides chrome/wings, reveals field header & seasonal calendar, and page.pdf() exports 1-2 pages @real-data', async () => {
+  const page = await openSuggestedPalette({ width: 1280, theme: 'dark' });
+
+  // Switch to Plan surface and open both Left Wing & Right Wing to verify print hides them
+  await clickNth(page, '.studio-center .seg button', 1);
+  assert.ok(await has(page, '.plan-print-btn', 8_000), 'Plan Print / Save PDF button renders');
+  await clickNth(page, '.nursery-check', 0);
+  await clickNth(page, '.place-pill', 0);
+  assert.ok(await has(page, '.land-panel', 4_000), 'Left Wing opens before print');
+
+  // On screen, print-only header and seasonal calendar are hidden
+  const screenVis = await page.evaluate(() => ({
+    headDisplay: getComputedStyle(document.querySelector('.print-sheet-head')).display,
+    calDisplay: getComputedStyle(document.querySelector('.print-season-card')).display,
+    btnDisplay: getComputedStyle(document.querySelector('.plan-print-btn')).display,
+  }));
+  assert.equal(screenVis.headDisplay, 'none', 'print-sheet-head is hidden on screen');
+  assert.equal(screenVis.calDisplay, 'none', 'print-season-card is hidden on screen');
+  assert.notEqual(screenVis.btnDisplay, 'none', 'Print button is visible on screen');
+
+  // Emulate print media and verify chrome/wings/overlays hidden & field sheet revealed
+  await page.emulateMediaType('print');
+  const printState = await page.evaluate(() => {
+    const disp = (sel) => {
+      const el = document.querySelector(sel);
+      return el ? getComputedStyle(el).display : 'missing';
+    };
+    return {
+      bar: disp('.studio-bar'),
+      land: disp('.land-panel'),
+      fab: disp('.mobile-fab'),
+      printBtn: disp('.plan-print-btn'),
+      planInputs: disp('.plan-inputs'),
+      nurseryActs: disp('.nursery-actions'),
+      nurseryLinks: disp('.nursery-row-links'),
+      sheetHead: disp('.print-sheet-head'),
+      seasonCard: disp('.print-season-card'),
+      sheetHeadText: document.querySelector('.print-sheet-head')?.textContent ?? '',
+      seasonMonthHeaders: document.querySelectorAll('.print-season-table thead th').length,
+      seasonRows: document.querySelectorAll('.print-season-table tbody tr').length,
+      firstChecked: document.querySelector('.nursery-check')?.checked ?? false,
+      bg: getComputedStyle(document.body).backgroundColor,
+    };
+  });
+
+  assert.equal(printState.bar, 'none', 'Studio Bar hidden in print');
+  assert.equal(printState.land, 'none', 'Left Wing hidden in print');
+  assert.equal(printState.fab, 'none', 'Mobile FAB hidden in print');
+  assert.equal(printState.printBtn, 'none', 'Print button hidden in print');
+  assert.equal(printState.planInputs, 'none', 'Interactive plot inputs hidden in print');
+  assert.equal(printState.nurseryActs, 'none', 'Qty +/- buttons hidden in print');
+  assert.equal(printState.nurseryLinks, 'none', 'Specimen/On-site buttons hidden in print');
+  assert.notEqual(printState.sheetHead, 'none', 'Field-notebook site/climate header visible in print');
+  assert.notEqual(printState.seasonCard, 'none', '12-month seasonal planting calendar visible in print');
+  assert.match(printState.sheetHeadText, /Canopi/i, 'print header includes Canopi title');
+  assert.match(printState.sheetHeadText, /m²/, 'print header includes plot area');
+  assert.equal(printState.seasonMonthHeaders, 13, 'seasonal table has Species + 12 month headers');
+  assert.ok(printState.seasonRows >= 4, `seasonal table lists guild species (got ${printState.seasonRows})`);
+  assert.equal(printState.firstChecked, true, 'checked nursery item stays checked in print');
+  assert.equal(printState.bg, 'rgb(255, 255, 255)', 'dark theme prints on white paper');
+
+  // Verify real headless Chrome PDF export produces a valid 1-2 page PDF
+  const pdfBytes = await page.pdf({ format: 'A4', printBackground: true });
+  const pdfLatin1 = Buffer.from(pdfBytes).toString('latin1');
+  assert.ok(pdfLatin1.startsWith('%PDF-'), 'page.pdf() produces valid PDF header');
+  const pageCount = (pdfLatin1.match(/\/Type\s*\/Page\b/g) ?? []).length;
+  assert.ok(pageCount >= 1 && pageCount <= 2, `Plan print PDF fits cleanly in 1-2 pages (got ${pageCount} pages)`);
+
+  await page.emulateMediaType('screen');
+  assert.deepEqual(await pageErrorsOf(page), [], 'zero console/page errors during Plan print/PDF verification');
+});
