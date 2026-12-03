@@ -10,6 +10,7 @@ verified:
   - { by: antigravity/gemini, at: 2026-11-23T17:14:40Z }
   - { by: antigravity/gemini-3-pro, at: 2026-11-23T22:35:54Z }
   - { by: antigravity/deepcoder, at: 2026-12-03T13:09:34Z }
+  - { by: antigravity/gemini-2.5-pro, at: 2026-12-03T22:18:03Z }
 sources:
   - id: consortium-index-json
     resource: ../../src/data/palette-index.json
@@ -19,13 +20,13 @@ sources:
   - id: header-astro
     resource: ../../src/components/Header.astro
     title: src/components/Header.astro
-    digest: sha256:8e235bbc6db78a9d
-    last_modified: 2026-10-27T21:22:08Z
+    digest: sha256:7a4be6d0502b4ca9
+    last_modified: 2026-12-03T18:16:11Z
   - id: chrome-js
     resource: ../../src/scripts/chrome.js
     title: src/scripts/chrome.js
-    digest: sha256:34b05ddd61557259
-    last_modified: 2026-10-26T23:34:11Z
+    digest: sha256:9ba55a4f929b14c7
+    last_modified: 2026-12-03T14:42:57Z
   - id: starthere-astro
     resource: ../../src/components/LearnAndTry.astro
     title: src/components/LearnAndTry.astro
@@ -54,8 +55,8 @@ sources:
   - id: en-json
     resource: ../../src/i18n/translations/en.json
     title: src/i18n/translations/en.json
-    digest: sha256:d4afe86f4f18b6a1
-    last_modified: 2026-12-03T13:08:05Z
+    digest: sha256:55ba624295953f12
+    last_modified: 2026-12-03T22:03:45Z
   - id: tokens-css
     resource: ../../src/styles/tokens.css
     title: src/styles/tokens.css

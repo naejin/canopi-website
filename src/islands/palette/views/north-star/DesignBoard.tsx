@@ -3,7 +3,7 @@
 // - renderPulse (L2950), renderJobStrip (L3003), renderMiniYear (L3017)
 // - renderPlantRow (L3031), renderGrowingYear (L3094), renderDesignBoard (L3141)
 import type { JobId, PaletteReport, PlantId, Taxon } from '../../../../lib/palette/index.ts';
-import { jobIds, jobsOf, months as MONTHS, toxicityStatusOf } from '../../../../lib/palette/index.ts';
+import { jobsOf, months as MONTHS, toxicityStatusOf } from '../../../../lib/palette/index.ts';
 import { P, T } from '../../strings.ts';
 import { Glyph } from '../kit/Glyph.tsx';
 import { GuildProfileSvg, PlantThumb } from './GuildVisuals.tsx';
@@ -32,7 +32,6 @@ import {
   plantNicheLightKey,
   pollinationShortWarn,
   prefersFullSunNote,
-  primaryJobOf,
   scenarioLabel,
   scenarioShort,
   taxCommonName,
@@ -51,10 +50,17 @@ import {
   restoreUnrecognizedPlant,
 } from './ns-file.ts';
 import {
+  focusJobFilter,
+  JOB_BATCH_SIZE,
   nsActivePairKey,
+  nsCollapsedJobs,
   nsDrawer,
+  nsJobFilter,
+  nsJobSubFilter,
+  nsJobVisibleCount,
   nsKidsPets,
   nsPickerPreview,
+  nsRowDensity,
   nsScenario,
   nsSearch,
   nsVerdictDeltaIds,
@@ -62,7 +68,11 @@ import {
   openPickerForGenus,
   openRightWing,
   removePlantFromPalette,
+  setJobSubFilter,
   showNsToast,
+  toggleJobCollapsed,
+  toggleJobStripFilter,
+  type NsJobSubFilter,
 } from './ns-state.ts';
 
 const JOB_TARGETS: Record<JobId, string> = {
@@ -79,10 +89,19 @@ function MiniYear({ rep, id }: { rep: PaletteReport; id: PlantId }) {
   return <MiniYearRibbon bloom={track?.bloom ?? []} fruiting={track?.fruiting ?? []} />;
 }
 
-function PlantRow({ taxon, rep, primaryJobId }: { taxon: Taxon; rep: PaletteReport; primaryJobId: JobId }) {
+function PlantRow({
+  taxon,
+  rep,
+  activeJobId,
+  compact,
+}: {
+  taxon: Taxon;
+  rep: PaletteReport;
+  activeJobId: JobId;
+  compact: boolean;
+}) {
   const v = rep.verdicts.get(taxon.id);
   const v50 = rep.verdicts2050.get(taxon.id);
-  const isCompact = rep.taxa.length > 40;
   const hMax = taxon.traits.height_m?.max ?? null;
   const hStr = hMax != null ? `${fmtNum(hMax)} m` : '';
   const tox = toxBadgeInfo(taxon);
@@ -95,7 +114,7 @@ function PlantRow({ taxon, rep, primaryJobId }: { taxon: Taxon; rep: PaletteRepo
   const isPairHl = !!(pairKey && pairKey.split('|').includes(taxon.id));
   const byId = new Map(rep.taxa.map((t) => [t.id, t]));
   const ints = rep.interactions.filter((it) => it.a === taxon.id || it.b === taxon.id);
-  const otherJobs = jobsOf(taxon).filter((j) => j !== primaryJobId);
+  const otherJobs = jobsOf(taxon).filter((j) => j !== activeJobId);
   const roomReason = v?.reasons.find((r) => r.code === 'room_tall');
   const waterReason = v?.reasons.find((r) => r.code === 'dry_spell_water' || r.code === 'summer_water_est');
   const fullName = taxCommonName(taxon);
@@ -107,10 +126,11 @@ function PlantRow({ taxon, rep, primaryJobId }: { taxon: Taxon; rep: PaletteRepo
     ? { 'data-verdict-delta': 'true', 'data-verdict-delta-pulse': deltaSeq % 2 === 0 ? 'b' : 'a' }
     : {};
 
-  if (isCompact) {
+  if (compact) {
     return (
       <div
         class="plant-row"
+        data-plant-id={taxon.id}
         data-compact="true"
         data-tox-focus={toxFocus}
         data-pair-hl={isPairHl ? 'true' : 'false'}
@@ -133,6 +153,11 @@ function PlantRow({ taxon, rep, primaryJobId }: { taxon: Taxon; rep: PaletteRepo
               </span>
             )}
             <span class="meta-plain">{lightSpanLabel(taxon)}</span>
+            {otherJobs.length > 0 && (
+              <span class="meta-plain compact-roles tnum" title={otherJobs.map(jobLabel).join(' · ')}>
+                +{otherJobs.length}
+              </span>
+            )}
             {toxWord && <span class="tox-flag">{toxWord}</span>}
           </div>
         </button>
@@ -152,6 +177,7 @@ function PlantRow({ taxon, rep, primaryJobId }: { taxon: Taxon; rep: PaletteRepo
   return (
     <div
       class="plant-row"
+      data-plant-id={taxon.id}
       data-compact="false"
       data-tox-focus={toxFocus}
       data-pair-hl={isPairHl ? 'true' : 'false'}
@@ -336,23 +362,42 @@ function PulseCard({ rep }: { rep: PaletteReport }) {
         {rep.jobStats.map((js) => {
           const preview = nsPickerPreview.value;
           const isPreviewJob = preview !== null && preview.jobs.includes(js.job);
+          const isActive = nsViewMode.value === 'job' && nsJobFilter.value === js.job;
+          const isGapOrNoBackup = js.status !== 'backed_up';
           const sub = js.total === 0
-            ? T('ns.jobs.gapAdd')
+            ? T('ns.jobs.gap')
             : js.total === 1
               ? T('ns.jobs.oneNoBackup')
               : P('ns.jobs.backedUp', js.total);
           return (
-            <button
+            <div
               key={js.job}
-              type="button"
               class="job-cell"
+              data-job={js.job}
               data-status={js.status === 'backed_up' ? 'ok' : 'gap'}
+              data-active={isActive ? 'true' : undefined}
               data-preview-job={isPreviewJob ? 'true' : undefined}
-              onClick={() => openRightWing({ kind: 'picker', job: js.job })}
             >
-              <span class="job-cell-name">{jobLabel(js.job)}</span>
-              <span class="job-cell-count">{sub}</span>
-            </button>
+              <button
+                type="button"
+                class="job-cell-btn"
+                aria-pressed={isActive ? 'true' : 'false'}
+                onClick={() => toggleJobStripFilter(js.job)}
+              >
+                <span class="job-cell-name">{jobLabel(js.job)}</span>
+                <span class="job-cell-count">{sub}</span>
+              </button>
+              {isGapOrNoBackup && (
+                <button
+                  type="button"
+                  class="job-cell-add"
+                  aria-label={`${T('ns.add')} (${jobLabel(js.job)})`}
+                  onClick={() => openRightWing({ kind: 'picker', job: js.job })}
+                >
+                  + {T('ns.add')}
+                </button>
+              )}
+            </div>
           );
         })}
       </div>
@@ -581,9 +626,216 @@ function GrowingYearCard({ rep }: { rep: PaletteReport }) {
   );
 }
 
+const ALL_JOBS_PREVIEW_CAP = 6;
+
+function needsAttentionFor(rep: PaletteReport, id: PlantId): boolean {
+  const lvl = rep.verdicts.get(id)?.level;
+  return lvl === 'at_risk' || lvl === 'check';
+}
+
+function sortJobMembers(arr: readonly Taxon[], rep: PaletteReport, kidsPets: boolean): Taxon[] {
+  const toxRank = (p: Taxon) => {
+    const s = toxicityStatusOf(p).status;
+    return s === 'toxic' ? 0 : s === 'unknown' ? 1 : 2;
+  };
+  const attnRank = (p: Taxon) => {
+    const lvl = rep.verdicts.get(p.id)?.level;
+    return lvl === 'at_risk' ? 0 : lvl === 'check' ? 1 : 2;
+  };
+  return [...arr].sort((a, b) => {
+    if (kidsPets) {
+      const td = toxRank(a) - toxRank(b);
+      if (td !== 0) return td;
+    }
+    const ad = attnRank(a) - attnRank(b);
+    if (ad !== 0) return ad;
+    const jd = jobsOf(a).length - jobsOf(b).length;
+    if (jd !== 0) return jd;
+    return taxCommonName(a).localeCompare(taxCommonName(b));
+  });
+}
+
+function FocusedJobSection({
+  job,
+  rep,
+  q,
+  filterFn,
+  kidsPets,
+  isCompact,
+}: {
+  job: JobId;
+  rep: PaletteReport;
+  q: string;
+  filterFn: (p: Taxon) => boolean;
+  kidsPets: boolean;
+  isCompact: boolean;
+}) {
+  const allInJob = rep.taxa.filter((t) => jobsOf(t).includes(job));
+  const jobMatching = sortJobMembers(allInJob.filter(filterFn), rep, kidsPets);
+  const isFoodJob = job === 'feeds_you';
+  const attentionCount = jobMatching.filter((p) => needsAttentionFor(rep, p.id)).length;
+  const multiRoleCount = jobMatching.filter((p) => jobsOf(p).length > 1).length;
+  const foodOnlyCount = jobMatching.filter((p) => jobsOf(p).length === 1).length;
+  const alsoEdibleCount = jobMatching.filter((p) => jobsOf(p).includes('feeds_you')).length;
+  const supportOnlyCount = jobMatching.filter((p) => !jobsOf(p).includes('feeds_you')).length;
+
+  const rawSub = nsJobSubFilter.value;
+  const subFilter: NsJobSubFilter =
+    rawSub === 'needs_attention' && attentionCount === 0
+      ? 'all'
+      : isFoodJob && (rawSub === 'also_edible' || rawSub === 'support_only')
+        ? 'all'
+        : !isFoodJob && (rawSub === 'multi_role' || rawSub === 'food_only')
+          ? 'all'
+          : rawSub;
+
+  const subFiltered = jobMatching.filter((p) => {
+    if (subFilter === 'all') return true;
+    if (subFilter === 'needs_attention') return needsAttentionFor(rep, p.id);
+    if (subFilter === 'multi_role') return jobsOf(p).length > 1;
+    if (subFilter === 'food_only') return jobsOf(p).length === 1;
+    if (subFilter === 'also_edible') return jobsOf(p).includes('feeds_you');
+    return !jobsOf(p).includes('feeds_you');
+  });
+
+  const visibleCount = nsJobVisibleCount.value;
+  const visibleRows = subFiltered.slice(0, visibleCount);
+  const remaining = Math.max(0, subFiltered.length - visibleRows.length);
+  const nextBatch = Math.min(JOB_BATCH_SIZE, remaining);
+
+  const chips: { id: NsJobSubFilter; label: string }[] = isFoodJob
+    ? [
+        { id: 'all', label: T('ns.jobs.subAll', { n: jobMatching.length }) },
+        { id: 'multi_role', label: T('ns.jobs.subMultiRole', { n: multiRoleCount }) },
+        { id: 'food_only', label: T('ns.jobs.subFoodOnly', { n: foodOnlyCount }) },
+      ]
+    : [
+        { id: 'all', label: T('ns.jobs.subAll', { n: jobMatching.length }) },
+        { id: 'also_edible', label: T('ns.jobs.subAlsoEdible', { n: alsoEdibleCount }) },
+        { id: 'support_only', label: T('ns.jobs.subSupportOnly', { n: supportOnlyCount }) },
+      ];
+  if (attentionCount > 0) {
+    chips.push({ id: 'needs_attention', label: T('ns.jobs.subNeedsAttention', { n: attentionCount }) });
+  }
+
+  return (
+    <section class="job-group job-group-focused" id={`job-${job}`} data-job={job}>
+      <div class="job-focus-head">
+        <div class="job-focus-left">
+          <button
+            type="button"
+            class="btn-ghost btn-sm job-back-btn"
+            onClick={() => focusJobFilter(null)}
+          >
+            ← {T('ns.jobs.allJobs')}
+          </button>
+          <div class="job-focus-title-wrap">
+            <h2>
+              <Glyph name={jobGlyphName(job)} size={17} />
+              <span>{jobLabel(job)}</span>
+            </h2>
+            <span class="job-group-meta tnum">
+              {T('ns.jobs.sectionMeta', {
+                count: P('ns.board.speciesCount', subFiltered.length),
+                target: JOB_TARGETS[job],
+              })}
+            </span>
+          </div>
+        </div>
+        <button
+          type="button"
+          class="btn-ghost btn-sm job-focus-add"
+          onClick={() => openRightWing({ kind: 'picker', job })}
+        >
+          + {T('ns.add')}
+        </button>
+      </div>
+
+      {jobMatching.length > 0 && (
+        <div class="job-subfilters" role="group" aria-label={T('ns.jobs.subFilterAria')}>
+          {chips.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              class="job-subchip tnum"
+              data-subfilter={c.id}
+              aria-pressed={subFilter === c.id ? 'true' : 'false'}
+              onClick={() => setJobSubFilter(c.id)}
+            >
+              {c.label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {allInJob.length === 0 ? (
+        <div class="land-alert" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
+          <span>{T('ns.jobs.noneYet')}</span>
+          <button
+            type="button"
+            class="btn-ghost"
+            onClick={() => openRightWing({ kind: 'picker', job })}
+          >
+            + {T('ns.add')} ({jobLabel(job)})
+          </button>
+        </div>
+      ) : jobMatching.length === 0 && q ? (
+        <div class="arrival-card" style={{ textAlign: 'center', justifyItems: 'center' }} role="status">
+          <p>{T('ns.board.noFilterMatch', { q: nsSearch.value.trim() })}</p>
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center' }}>
+            <button
+              type="button"
+              class="btn-ghost"
+              onClick={() => {
+                nsSearch.value = '';
+                nsJobVisibleCount.value = JOB_BATCH_SIZE;
+              }}
+            >
+              {T('ns.board.clearFilter')}
+            </button>
+            <button type="button" class="btn-ghost" onClick={() => focusJobFilter(null)}>
+              ← {T('ns.jobs.allJobs')}
+            </button>
+          </div>
+        </div>
+      ) : subFiltered.length === 0 ? (
+        <div class="land-alert" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }} role="status">
+          <span>{T('ns.jobs.subEmpty', { job: jobLabel(job) })}</span>
+          <button type="button" class="btn-ghost btn-sm" onClick={() => setJobSubFilter('all')}>
+            {T('ns.jobs.showAllInJob')}
+          </button>
+        </div>
+      ) : (
+        <>
+          {visibleRows.map((p) => (
+            <PlantRow key={`${job}-${p.id}`} taxon={p} rep={rep} activeJobId={job} compact={isCompact} />
+          ))}
+          {remaining > 0 && (
+            <div class="job-load-more">
+              <span class="small muted tnum">
+                {T('ns.jobs.showingOf', { shown: visibleRows.length, total: subFiltered.length })}
+              </span>
+              <button
+                type="button"
+                class="btn-ghost job-load-more-btn"
+                onClick={() => { nsJobVisibleCount.value += JOB_BATCH_SIZE; }}
+              >
+                {T('ns.jobs.showMore', { n: nextBatch })}
+              </button>
+            </div>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
 export function DesignBoard({ rep }: { rep: PaletteReport }) {
   const viewMode = nsViewMode.value;
   const kidsPets = nsKidsPets.value;
+  const activeJob = nsJobFilter.value;
+  const collapsedJobs = nsCollapsedJobs.value;
+  const densityPref = nsRowDensity.value;
   const q = nsSearch.value.trim().toLowerCase();
   const unrecognized = nsUnrecognizedPlants.value;
   const nonSpecies = nsNonSpeciesEntries.value;
@@ -599,7 +851,8 @@ export function DesignBoard({ rep }: { rep: PaletteReport }) {
   };
 
   const filtered = toxSort(rep.taxa.filter(filterFn));
-  const isCompact = rep.taxa.length > 40;
+  const isCompact = densityPref === 'compact' || (densityPref === 'auto' && rep.taxa.length >= 20);
+  const showDensityToggle = viewMode === 'job' && rep.taxa.length >= 10;
   const cardStateAttrs = (id: PlantId) => {
     const inspected = nsDrawer.value?.kind === 'dossier' && nsDrawer.value.id === id;
     const deltaSeq = nsVerdictDeltaIds.value.get(id) ?? 0;
@@ -613,14 +866,6 @@ export function DesignBoard({ rep }: { rep: PaletteReport }) {
   const toxCount = rep.taxa.filter((p) => toxicityStatusOf(p).status === 'toxic').length;
   const unkToxCount = rep.taxa.filter((p) => toxicityStatusOf(p).status === 'unknown').length;
   const safeToxCount = rep.taxa.filter((p) => toxicityStatusOf(p).status === 'not_toxic').length;
-
-  // Primary job grouping matching mockup-v73.html
-  const primaryByJob: Record<JobId, Taxon[]> = {
-    feeds_you: [], feeds_soil: [], helpers: [], mulch: [], ground: [], shelter: [],
-  };
-  for (const t of rep.taxa) {
-    primaryByJob[primaryJobOf(t)].push(t);
-  }
 
   // A5 Sun x Succession grouping — placed by ecological niche stratum (placements.stratum -> plants.default_stratum; light fallback)
   const byLight: Record<LightKey, Taxon[]> = { full_sun: [], mostly_sun: [], part_shade: [], shade: [], unknown: [] };
@@ -679,8 +924,29 @@ export function DesignBoard({ rep }: { rep: PaletteReport }) {
             type="search"
             placeholder={T('ns.board.filterPlaceholder')}
             value={nsSearch.value}
-            onInput={(e) => { nsSearch.value = (e.target as HTMLInputElement).value; }}
+            onInput={(e) => {
+              nsSearch.value = (e.target as HTMLInputElement).value;
+              nsJobVisibleCount.value = JOB_BATCH_SIZE;
+            }}
           />
+          {showDensityToggle && (
+            <div class="seg density-seg" role="group" aria-label={T('ns.board.densityLabel')}>
+              <button
+                type="button"
+                aria-pressed={isCompact ? 'true' : 'false'}
+                onClick={() => { nsRowDensity.value = 'compact'; }}
+              >
+                {T('ns.board.densityCompact')}
+              </button>
+              <button
+                type="button"
+                aria-pressed={!isCompact ? 'true' : 'false'}
+                onClick={() => { nsRowDensity.value = 'detailed'; }}
+              >
+                {T('ns.board.densityDetailed')}
+              </button>
+            </div>
+          )}
           <button
             type="button"
             class="btn-ghost"
@@ -763,58 +1029,90 @@ export function DesignBoard({ rep }: { rep: PaletteReport }) {
           </button>
         </div>
       ) : viewMode === 'job' ? (
-        <>
-          {isCompact && (
-            <nav class="job-jump" aria-label={T('ns.board.jumpToJob')}>
-              {jobIds.map((jid) => (
-                <a key={jid} href={`#job-${jid}`}>{jobLabel(jid)} ({primaryByJob[jid].length})</a>
-              ))}
-            </nav>
-          )}
-          {rep.jobStats.map((js) => {
-            const list = toxSort(primaryByJob[js.job].filter(filterFn));
-            if (list.length === 0 && q) return null;
-            const also = Math.max(0, js.total - primaryByJob[js.job].length);
-            const helperNames = rep.taxa
-              .filter((t) => jobsOf(t).includes(js.job) && primaryJobOf(t) !== js.job)
-              .map(taxCommonName);
-            return (
-              <section key={js.job} class="job-group" id={`job-${js.job}`}>
-                <div class="job-group-head">
-                  <h2>{jobLabel(js.job)}</h2>
-                  <span class="job-group-meta">
-                    {T('ns.jobs.primaryMeta', {
-                      n: list.length,
-                      also: also > 0 ? T('ns.jobs.alsoHelp', { n: also }) : '',
-                      target: JOB_TARGETS[js.job],
-                    })}
-                  </span>
-                </div>
-                {list.length > 0 ? (
-                  list.map((p) => <PlantRow key={p.id} taxon={p} rep={rep} primaryJobId={js.job} />)
-                ) : js.total > 0 ? (
-                  <p class="small muted" style={{ padding: '6px 0' }}>
-                    {T('ns.jobs.coveredBy', {
-                      n: js.total,
-                      names: `${helperNames.slice(0, 4).join(', ')}${helperNames.length > 4 ? ', …' : ''}`,
-                    })}
-                  </p>
-                ) : (
-                  <div class="land-alert" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
-                    <span>{T('ns.jobs.noneYet')}</span>
-                    <button
-                      type="button"
-                      class="btn-ghost"
-                      onClick={() => openRightWing({ kind: 'picker', job: js.job })}
-                    >
-                      + {T('ns.add')} ({jobLabel(js.job)})
-                    </button>
+        activeJob !== null ? (
+          <FocusedJobSection
+            job={activeJob}
+            rep={rep}
+            q={q}
+            filterFn={filterFn}
+            kidsPets={kidsPets}
+            isCompact={isCompact}
+          />
+        ) : (
+          <>
+            {rep.jobStats.map((js) => {
+              const allInJob = rep.taxa.filter((t) => jobsOf(t).includes(js.job));
+              const list = sortJobMembers(allInJob.filter(filterFn), rep, kidsPets);
+              if (list.length === 0 && q) return null;
+              const isCollapsed = !q && collapsedJobs.has(js.job);
+              const previewCap = q ? list.length : ALL_JOBS_PREVIEW_CAP;
+              const visible = list.slice(0, previewCap);
+              const hasMore = !q && list.length > previewCap;
+              return (
+                <section
+                  key={js.job}
+                  class="job-group"
+                  id={`job-${js.job}`}
+                  data-job={js.job}
+                  data-collapsed={isCollapsed ? 'true' : 'false'}
+                >
+                  <div class="job-group-head">
+                    <h2>
+                      <button
+                        type="button"
+                        class="job-group-toggle"
+                        aria-expanded={isCollapsed ? 'false' : 'true'}
+                        aria-controls={`job-body-${js.job}`}
+                        onClick={() => toggleJobCollapsed(js.job)}
+                      >
+                        <span class="job-chevron" aria-hidden="true">{isCollapsed ? '▸' : '▾'}</span>
+                        <Glyph name={jobGlyphName(js.job)} size={16} />
+                        <span>{jobLabel(js.job)}</span>
+                      </button>
+                    </h2>
+                    <span class="job-group-meta tnum">
+                      {T('ns.jobs.sectionMeta', {
+                        count: P('ns.board.speciesCount', list.length),
+                        target: JOB_TARGETS[js.job],
+                      })}
+                    </span>
                   </div>
-                )}
-              </section>
-            );
-          })}
-        </>
+                  {!isCollapsed && (
+                    <div class="job-group-body" id={`job-body-${js.job}`}>
+                      {visible.length > 0 ? (
+                        <>
+                          {visible.map((p) => (
+                            <PlantRow key={`${js.job}-${p.id}`} taxon={p} rep={rep} activeJobId={js.job} compact={isCompact} />
+                          ))}
+                          {hasMore && (
+                            <button
+                              type="button"
+                              class="job-view-all-btn"
+                              onClick={() => focusJobFilter(js.job)}
+                            >
+                              {T('ns.jobs.viewAll', { n: list.length })}
+                            </button>
+                          )}
+                        </>
+                      ) : (
+                        <div class="land-alert" style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}>
+                          <span>{T('ns.jobs.noneYet')}</span>
+                          <button
+                            type="button"
+                            class="btn-ghost"
+                            onClick={() => openRightWing({ kind: 'picker', job: js.job })}
+                          >
+                            + {T('ns.add')} ({jobLabel(js.job)})
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </section>
+              );
+            })}
+          </>
+        )
       ) : viewMode === 'matrix' ? (
         <section class="matrix-wrap" aria-label={T('ns.view.matrix')}>
           <div>

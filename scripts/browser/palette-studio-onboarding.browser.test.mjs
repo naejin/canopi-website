@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { has, useHarness } from './helpers.mjs';
-import { horizontalOverflow, openArrival, pageErrorsOf, PFAF_PATTERN, RAW_TECH_PATTERN } from './studio-helpers.mjs';
+import { clickNth, closeDrawerWithEscape, horizontalOverflow, openArrival, openSuggestedPalette, pageErrorsOf, PFAF_PATTERN, RAW_TECH_PATTERN } from './studio-helpers.mjs';
 
 useHarness();
 
@@ -92,4 +92,198 @@ test('Arrival: Dark theme renders with zero overflow and zero console errors @re
   assert.equal(theme, 'dark', 'dark theme active on Arrival');
   assert.ok((await horizontalOverflow(page)) <= 1, 'zero horizontal overflow on Dark Arrival');
   assert.deepEqual(await pageErrorsOf(page), [], 'zero console/page errors on Dark Arrival');
+});
+
+test('By job Lenses & 200-Species Scale: Job Strip live filter, All jobs 6-row preview + collapse, focused sub-filters + Show 40 more, and Compact/Detailed toggle @real-data', async () => {
+  const page = await openSuggestedPalette({ width: 1440, theme: 'light', hook: true });
+
+  // 1. Starter palette (< 10 species): density toggle hidden, Detailed rows by default
+  const starterState = await page.evaluate(() => ({
+    hasDensityToggle: !!document.querySelector('.density-seg'),
+    compactRows: document.querySelectorAll('.plant-row[data-compact="true"]').length,
+    detailedRows: document.querySelectorAll('.plant-row[data-compact="false"]').length,
+    jobGroups: document.querySelectorAll('.job-group').length,
+  }));
+  assert.equal(starterState.hasDensityToggle, false, 'density toggle stays hidden under 10 species');
+  assert.equal(starterState.compactRows, 0, 'starter palette defaults to Detailed rows');
+  assert.ok(starterState.detailedRows >= 8, 'starter palette shows true ecological membership rows');
+  assert.equal(starterState.jobGroups, 6, 'All jobs shows all 6 job sections');
+
+  // 2. Job Strip live filter: click first job card -> focused view; click again -> All jobs
+  await clickNth(page, '.job-cell-btn', 0);
+  assert.ok(await has(page, '.job-focus-head', 4_000), 'clicking a Job Strip card enters focused single-job view');
+  const focusedStarter = await page.evaluate(() => ({
+    pressed: document.querySelectorAll('.job-cell-btn')[0]?.getAttribute('aria-pressed'),
+    activeCells: document.querySelectorAll('.job-cell[data-active="true"]').length,
+    groups: document.querySelectorAll('.job-group').length,
+    subchips: document.querySelectorAll('.job-subchip').length,
+  }));
+  assert.equal(focusedStarter.pressed, 'true', 'active Job Strip card has aria-pressed="true"');
+  assert.equal(focusedStarter.activeCells, 1, 'exactly one Job Strip card marked data-active="true"');
+  assert.equal(focusedStarter.groups, 1, 'focused view renders only the selected job section');
+  assert.ok(focusedStarter.subchips >= 3, 'focused view renders role sub-filter chips');
+
+  // Click same Job Strip card again -> returns to All jobs
+  await clickNth(page, '.job-cell-btn', 0);
+  await page.waitForFunction(() => document.querySelectorAll('.job-group').length === 6, { timeout: 4_000 });
+  assert.equal(
+    await page.evaluate(() => document.querySelectorAll('.job-cell-btn')[0]?.getAttribute('aria-pressed')),
+    'false',
+    'clicking active Job Strip card again returns to All jobs',
+  );
+
+  // 3. Clicking a Job Strip card from Sun x Succession switches to By job focused on that job
+  await clickNth(page, '.board-bar .seg button', 1);
+  assert.ok(await has(page, '.matrix-grid', 4_000), 'switched to Sun x Succession');
+  await clickNth(page, '.job-cell-btn', 1);
+  assert.ok(await has(page, '.job-focus-head', 4_000), 'clicking Job Strip from Matrix switches to By job focused on that job');
+  assert.equal(
+    await page.evaluate(() => document.querySelector('.job-group-focused')?.getAttribute('data-job')),
+    'feeds_soil',
+    'focused job matches clicked Job Strip card (feeds_soil)',
+  );
+
+  // Return to All jobs via <- All jobs button
+  await clickNth(page, '.job-back-btn', 0);
+  await page.waitForFunction(() => document.querySelectorAll('.job-group').length === 6, { timeout: 4_000 });
+
+  // 4. Gap / no-backup card inline + Add button opens Picker for that job without nesting buttons
+  const hasGapAdd = await page.evaluate(() => {
+    const addBtn = document.querySelector('.job-cell-add');
+    if (!addBtn) return { present: false, nested: false };
+    return { present: true, nested: !!addBtn.parentElement?.closest('button') };
+  });
+  if (hasGapAdd.present) {
+    assert.equal(hasGapAdd.nested, false, '.job-cell-add is a sibling button, never nested inside another button');
+    await clickNth(page, '.job-cell-add', 0);
+    assert.ok(await has(page, '.right-wing #picker-search', 6_000), 'inline + Add on gap/no-backup Job Strip card opens Picker');
+    await closeDrawerWithEscape(page);
+  }
+
+  // 5. Load 200 real species from SQLite catalog and verify scale behavior
+  const loadedCount = await page.evaluate(async () => {
+    const st = window.__ctTest.store;
+    await st.loadAllPools();
+    const ids = st.allCatalog.value.slice(0, 200).map((t) => t.id);
+    st.members.value = ids;
+    return ids.length;
+  });
+  assert.equal(loadedCount, 200, 'loaded 200 real species into the palette');
+  await page.waitForFunction(
+    () => document.querySelectorAll('.plant-row[data-compact="true"]').length > 0 && document.querySelectorAll('.job-view-all-btn').length > 0,
+    { timeout: 10_000 },
+  );
+
+  const scaleAllJobs = await page.evaluate(() => {
+    const groups = [...document.querySelectorAll('.job-group')];
+    const perGroupCounts = groups.map((g) => g.querySelectorAll('.plant-row').length);
+    return {
+      groupCount: groups.length,
+      totalRows: document.querySelectorAll('.plant-row').length,
+      maxPerGroup: Math.max(...perGroupCounts),
+      compactRows: document.querySelectorAll('.plant-row[data-compact="true"]').length,
+      viewAllBtns: document.querySelectorAll('.job-view-all-btn').length,
+      hasDensityToggle: !!document.querySelector('.density-seg'),
+      compactPressed: document.querySelectorAll('.density-seg button')[0]?.getAttribute('aria-pressed'),
+    };
+  });
+  assert.equal(scaleAllJobs.groupCount, 6, '200-species All jobs shows all 6 collapsible job sections');
+  assert.ok(scaleAllJobs.maxPerGroup <= 6, `each job preview capped at 6 rows (got max ${scaleAllJobs.maxPerGroup})`);
+  assert.ok(scaleAllJobs.totalRows <= 36, `total rendered rows capped at <= 36 at 200 species (got ${scaleAllJobs.totalRows})`);
+  assert.equal(scaleAllJobs.compactRows, scaleAllJobs.totalRows, 'auto-defaults to Compact Ledger rows at >= 20 species');
+  assert.ok(scaleAllJobs.viewAllBtns >= 4, `View all N -> buttons shown for >6-species jobs (got ${scaleAllJobs.viewAllBtns})`);
+  assert.equal(scaleAllJobs.hasDensityToggle, true, 'Compact / Detailed toggle shown at >= 10 species');
+  assert.equal(scaleAllJobs.compactPressed, 'true', 'Compact button is aria-pressed="true" by default at 200 species');
+
+  // 6. Collapsible job section toggle
+  await clickNth(page, '.job-group-toggle', 0);
+  const collapsedCheck = await page.evaluate(() => ({
+    expanded: document.querySelectorAll('.job-group-toggle')[0]?.getAttribute('aria-expanded'),
+    bodyExists: !!document.querySelector('#job-body-feeds_you'),
+  }));
+  assert.equal(collapsedCheck.expanded, 'false', 'clicking section header collapses job section');
+  assert.equal(collapsedCheck.bodyExists, false, 'collapsed job section hides its body');
+  await clickNth(page, '.job-group-toggle', 0);
+  assert.equal(
+    await page.evaluate(() => document.querySelectorAll('.job-group-toggle')[0]?.getAttribute('aria-expanded')),
+    'true',
+    'clicking section header again expands job section',
+  );
+
+  // 7. Search in "Filter your palette..." lifts the 6-row preview cap
+  const filterInp = await page.waitForSelector('#palette-filter', { timeout: 4_000 });
+  await filterInp.type('a');
+  await page.waitForFunction(
+    () => [...document.querySelectorAll('.job-group')].some((g) => g.querySelectorAll('.plant-row').length > 6),
+    { timeout: 6_000 },
+  );
+  // Clear search -> 6-row cap restored
+  await page.evaluate(() => {
+    const inp = document.getElementById('palette-filter');
+    if (inp) {
+      inp.value = '';
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  });
+  await page.waitForFunction(
+    () => [...document.querySelectorAll('.job-group')].every((g) => g.querySelectorAll('.plant-row').length <= 6),
+    { timeout: 6_000 },
+  );
+
+  // 8. Click View all N -> on Feeds you: focused view, Multi-role / Food only sub-filters, Show 40 more batching
+  await clickNth(page, '#job-feeds_you .job-view-all-btn', 0);
+  assert.ok(await has(page, '.job-focus-head', 4_000), 'View all N -> activates focused job view');
+  const focused200 = await page.evaluate(() => ({
+    job: document.querySelector('.job-group-focused')?.getAttribute('data-job'),
+    rows: document.querySelectorAll('.plant-row').length,
+    hasMultiRole: !!document.querySelector('.job-subchip[data-subfilter="multi_role"]'),
+    hasFoodOnly: !!document.querySelector('.job-subchip[data-subfilter="food_only"]'),
+    hasLoadMore: !!document.querySelector('.job-load-more-btn'),
+  }));
+  assert.equal(focused200.job, 'feeds_you', 'focused on feeds_you');
+  assert.equal(focused200.rows, 40, `initial batch renders 40 rows (got ${focused200.rows})`);
+  assert.equal(focused200.hasMultiRole, true, 'Feeds you offers Multi-role sub-filter chip');
+  assert.equal(focused200.hasFoodOnly, true, 'Feeds you offers Food only sub-filter chip');
+  assert.equal(focused200.hasLoadMore, true, 'Show 40 more progressive batching button renders');
+
+  // Click Show 40 more -> visible rows increase past 40
+  await clickNth(page, '.job-load-more-btn', 0);
+  await page.waitForFunction(() => document.querySelectorAll('.plant-row').length > 40, { timeout: 4_000 });
+  const afterLoadMore = await page.evaluate(() => document.querySelectorAll('.plant-row').length);
+  assert.ok(afterLoadMore > 40 && afterLoadMore <= 80, `Show 40 more loads next batch (got ${afterLoadMore})`);
+
+  // Click Food only sub-filter chip -> filters and updates aria-pressed
+  await clickNth(page, '.job-subchip[data-subfilter="food_only"]', 0);
+  assert.equal(
+    await page.evaluate(() => document.querySelector('.job-subchip[data-subfilter="food_only"]')?.getAttribute('aria-pressed')),
+    'true',
+    'Food only sub-filter chip activates',
+  );
+
+  // Switch to a non-food job (helpers) via Job Strip -> Also edible / Support only chips render
+  await clickNth(page, '.job-cell[data-job="helpers"] .job-cell-btn', 0);
+  await page.waitForFunction(
+    () => document.querySelector('.job-group-focused')?.getAttribute('data-job') === 'helpers',
+    { timeout: 4_000 },
+  );
+  const nonFoodChips = await page.evaluate(() => ({
+    hasAlsoEdible: !!document.querySelector('.job-subchip[data-subfilter="also_edible"]'),
+    hasSupportOnly: !!document.querySelector('.job-subchip[data-subfilter="support_only"]'),
+  }));
+  assert.equal(nonFoodChips.hasAlsoEdible, true, 'non-food job offers Also edible sub-filter chip');
+  assert.equal(nonFoodChips.hasSupportOnly, true, 'non-food job offers Support only sub-filter chip');
+
+  // 9. Compact / Detailed density toggle switches row mode live
+  await clickNth(page, '.density-seg button', 1); // Detailed
+  await page.waitForFunction(() => document.querySelectorAll('.plant-row[data-compact="false"]').length > 0, { timeout: 4_000 });
+  assert.equal(
+    await page.evaluate(() => document.querySelectorAll('.plant-row[data-compact="true"]').length),
+    0,
+    'Detailed toggle switches all rows to data-compact="false"',
+  );
+  await clickNth(page, '.density-seg button', 0); // Back to Compact
+  await page.waitForFunction(() => document.querySelectorAll('.plant-row[data-compact="true"]').length > 0, { timeout: 4_000 });
+
+  assert.ok((await horizontalOverflow(page)) <= 1, 'zero horizontal overflow at 200-species scale');
+  assert.deepEqual(await pageErrorsOf(page), [], 'zero console/page errors across 200-species Job Lenses flow');
 });

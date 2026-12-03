@@ -11,12 +11,13 @@ verified:
   - { by: antigravity/gemini, at: 2026-11-23T12:42:17Z }
   - { by: antigravity/gemini-3-pro, at: 2026-11-23T22:36:04Z }
   - { by: antigravity/deepcoder, at: 2026-12-03T13:09:39Z }
+  - { by: antigravity/gemini-2.5-pro, at: 2026-12-03T22:18:04Z }
 sources:
   - id: i18n
     resource: ../../src/i18n
     title: src/i18n/
-    digest: sha256:21e12ffea6c578ca
-    last_modified: 2026-12-03T13:08:05Z
+    digest: sha256:e9f4f9c9bb74c306
+    last_modified: 2026-12-03T22:03:45Z
   - id: homepage-test
     resource: ../../scripts/homepage.test.mjs
     title: scripts/homepage.test.mjs

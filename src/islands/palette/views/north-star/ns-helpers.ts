@@ -336,13 +336,6 @@ export function pairInteractionLabel(positive: boolean): string {
   return positive ? T('ns.pair.yieldGain') : T('ns.pair.sharedPest');
 }
 
-
-export function primaryJobOf(t: Taxon): JobId {
-  const js = jobsOf(t);
-  if (js.includes('feeds_you')) return 'feeds_you';
-  return js[0] ?? 'feeds_you';
-}
-
 function stratumLabel(s: Stratum | null | undefined): string {
   switch (s) {
     case 'emergent': return T('ns.stratum.emergent');

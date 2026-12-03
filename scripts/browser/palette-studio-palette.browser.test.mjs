@@ -15,6 +15,7 @@ test('Design Board: Your land + Tune site, By job / 7-phase Sun x Succession / P
     hasElevSvg: !!document.querySelector('.guild-profile-svg'),
     jobCells: document.querySelectorAll('.job-cell').length,
     plantRows: document.querySelectorAll('.plant-row').length,
+    uniqueSpecies: new Set([...document.querySelectorAll('.plant-row')].map((el) => el.getAttribute('data-plant-id'))).size,
     plantRowBadges: document.querySelectorAll('.plant-row .badge').length,
     plantRowStamps: document.querySelectorAll('.plant-row .stamp').length,
     hasMiniYear: !!document.querySelector('.mini-year'),
@@ -23,7 +24,8 @@ test('Design Board: Your land + Tune site, By job / 7-phase Sun x Succession / P
   assert.equal(designInfo.hasLandPanel, false, 'Your land drawer is closed by default so Design Board gets full width');
   assert.ok(designInfo.hasElevSvg, 'Guild Elevation Profile SVG renders');
   assert.equal(designInfo.jobCells, 6, '6-cell Job Coverage Strip renders');
-  assert.equal(designInfo.plantRows, 8, `multi-layer 8-plant starter guild renders (got ${designInfo.plantRows})`);
+  assert.equal(designInfo.uniqueSpecies, 8, `multi-layer 8-plant starter guild renders (got ${designInfo.uniqueSpecies})`);
+  assert.ok(designInfo.plantRows >= 8, `true ecological membership renders >= 8 rows across 6 jobs (got ${designInfo.plantRows})`);
   assert.equal(designInfo.plantRowBadges, 0, 'A4 de-chipped rows render zero capsule pills');
   assert.ok(designInfo.plantRowStamps >= 8, 'A4 small-caps status stamps render on plant rows');
   assert.ok(designInfo.hasMiniYear, '12-month mini phenology ribbon renders on plant rows');
@@ -73,8 +75,8 @@ test('Design Board: Your land + Tune site, By job / 7-phase Sun x Succession / P
 });
 
 test('Botanical Picker (761-species search) and Visual Field Dossier (clean provenance, inspected outline, Escape close) @real-data', async () => {
-  const page = await openSuggestedPalette({ width: 1280, theme: 'light' });
-  const beforeCount = await page.evaluate(() => document.querySelectorAll('.plant-row').length);
+  const page = await openSuggestedPalette({ width: 1280, theme: 'light', hook: true });
+  const beforeCount = await page.evaluate(() => window.__ctTest.store.members.value.length);
 
   // Open Botanical Picker via + Add plant (desktop non-modal Right Wing, no in-wing tab bar)
   await clickNth(page, '.bar-btn-add', 0);
@@ -115,7 +117,7 @@ test('Botanical Picker (761-species search) and Visual Field Dossier (clean prov
   await clickNth(page, '.picker-row-v7 .btn-primary, .picker-row .btn-primary', 0);
   await closeDrawerWithEscape(page);
 
-  const afterCount = await page.evaluate(() => document.querySelectorAll('.plant-row').length);
+  const afterCount = await page.evaluate(() => window.__ctTest.store.members.value.length);
   assert.equal(afterCount, beforeCount + 1, 'adding from Picker increments palette count');
 
   // Open Visual Field Dossier on first plant and verify active inspected-card outline on Center Board
@@ -126,8 +128,8 @@ test('Botanical Picker (761-species search) and Visual Field Dossier (clean prov
     ariaCurrentBtns: document.querySelectorAll('.plant-row .plant-open[aria-current="true"]').length,
     dossierText: document.querySelector('.drawer')?.innerText ?? '',
   }));
-  assert.equal(inspectedInfo.inspectedRows, 1, 'Center Board marks active inspected plant row with data-inspected="true"');
-  assert.equal(inspectedInfo.ariaCurrentBtns, 1, 'Center Board marks inspected plant trigger with aria-current="true"');
+  assert.ok(inspectedInfo.inspectedRows >= 1, 'Center Board marks active inspected plant row with data-inspected="true"');
+  assert.equal(inspectedInfo.ariaCurrentBtns, inspectedInfo.inspectedRows, 'Center Board marks each inspected plant trigger with aria-current="true"');
   assert.ok(inspectedInfo.dossierText.length > 80, 'Field Dossier renders botanical content');
   assert.ok(!PFAF_PATTERN.test(inspectedInfo.dossierText), 'zero PFAF in Field Dossier');
   assert.ok(!RAW_TECH_PATTERN.test(inspectedInfo.dossierText), 'zero KTMPR / llm-knowledge in Field Dossier');
@@ -534,8 +536,8 @@ test('Stage 3 Polish: Picker hover/focus preview, verdict-delta highlight, keybo
 });
 
 test('In-Wing Side-by-Side Plant Comparison: Picker -> Compare, Dossier -> Compare, guild switch, 1-click add/swap, and /fr/ i18n @real-data', async () => {
-  const page = await openSuggestedPalette({ width: 1440, theme: 'light' });
-  const initialCount = await page.evaluate(() => document.querySelectorAll('.plant-row').length);
+  const page = await openSuggestedPalette({ width: 1440, theme: 'light', hook: true });
+  const initialCount = await page.evaluate(() => window.__ctTest.store.members.value.length);
   assert.ok(initialCount >= 4, `starter guild has >=4 species (got ${initialCount})`);
 
   // 1. Open Picker and click Compare on the first candidate row
@@ -567,7 +569,7 @@ test('In-Wing Side-by-Side Plant Comparison: Picker -> Compare, Dossier -> Compa
 
   // 3. 1-click Add to palette keeps both plants
   await clickNth(page, '.compare-add-btn', 0);
-  await page.waitForFunction((exp) => document.querySelectorAll('.plant-row').length === exp, { timeout: 4_000 }, initialCount + 1);
+  await page.waitForFunction((exp) => window.__ctTest.store.members.value.length === exp, { timeout: 4_000 }, initialCount + 1);
   assert.equal(await page.evaluate(() => !!document.querySelector('.compare-swap-btn')), false, 'after adding, Swap/Add buttons switch to In palette badge');
 
   // 4. Escape returns to Picker
@@ -594,7 +596,7 @@ test('In-Wing Side-by-Side Plant Comparison: Picker -> Compare, Dossier -> Compa
     { timeout: 4_000 },
     swapNames.inName,
   );
-  assert.equal(await page.evaluate(() => document.querySelectorAll('.plant-row').length), initialCount + 1, '1-click Swap preserves guild size');
+  assert.equal(await page.evaluate(() => window.__ctTest.store.members.value.length), initialCount + 1, '1-click Swap preserves guild size');
   assert.ok(await has(page, '.ns-toast .ns-toast-undo', 3_000), '1-click Swap shows undo toast');
   await page.waitForFunction(() => !document.querySelector('.right-wing.drawer'), { timeout: 3_000 });
 

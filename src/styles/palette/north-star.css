@@ -486,7 +486,7 @@ input[type="range"] { accent-color: var(--accent); width: 100%; min-height: 44px
   .pill-btn { min-height: 44px; padding: 0 12px; }
 }
 
-/* ---------- Job Coverage Strip (folded inside Pulse) ---------- */
+/* ---------- Job Coverage Strip (live job filter folded inside Pulse) ---------- */
 .job-strip {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -494,22 +494,41 @@ input[type="range"] { accent-color: var(--accent); width: 100%; min-height: 44px
   padding-top: 4px;
 }
 .job-cell {
-  display: grid; gap: 1px; text-align: left;
-  padding: 6px 8px; border: 1px solid var(--border); border-radius: var(--radius);
-  background: var(--bg); min-height: 44px;
+  display: flex; align-items: stretch; justify-content: space-between;
+  border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--bg); min-height: 44px; overflow: hidden;
 }
 .job-cell:hover { border-color: var(--text); }
 .job-cell[data-status="gap"] { border-color: var(--accent); background: var(--pal-warn-bg); }
+.job-cell[data-active="true"] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+}
+.job-cell-btn {
+  display: grid; gap: 1px; text-align: left; align-content: center;
+  padding: 6px 8px; border: 0; background: transparent; flex: 1 1 auto; min-width: 0;
+}
+.job-cell-btn:focus-visible { outline-offset: -2px; }
 .job-cell-name { font-size: 12px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.job-cell-count { font-size: 11px; color: var(--text-secondary); }
+.job-cell-count { font-size: 11px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.job-cell-add {
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+  padding: 0 8px; border: 0; border-left: 1px solid var(--border);
+  background: transparent; color: var(--accent-ink);
+  font-size: 11px; font-weight: 600; white-space: nowrap;
+}
+.job-cell-add:hover { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.job-cell-add:focus-visible { outline-offset: -2px; }
 @media (min-width: 960px) {
   .job-strip { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
 @media (max-width: 639px) {
   .job-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .job-cell-add { min-width: 44px; min-height: 44px; padding: 0 8px; }
 }
 
-/* ---------- Board Controls & Sticky Job Index ---------- */
+/* ---------- Board Controls & Density Toggle ---------- */
 .board-bar {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
 }
@@ -519,28 +538,67 @@ input[type="range"] { accent-color: var(--accent); width: 100%; min-height: 44px
   border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--surface);
   font-size: 14px; min-width: 0;
 }
-.job-jump {
-  position: sticky; top: 58px; z-index: 10;
-  display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0;
-  background: var(--bg); border-bottom: 1px solid var(--border);
-}
-.job-jump a {
-  display: inline-flex; align-items: center; min-height: 36px; padding: 0 10px;
-  border: 1px solid var(--border); border-radius: 999px; background: var(--surface);
-  font-size: 13px; font-weight: 600; text-decoration: none;
-}
-@media (max-width: 639px) {
-  .job-jump a { min-height: 44px; padding: 0 12px; }
-}
+.density-seg { flex-shrink: 0; }
+.density-seg button { padding: 0 10px; font-size: 13px; }
 
-/* ---------- Plant Rows (Sleek Standard & Auto-Compact >40) ---------- */
+/* ---------- Plant Rows (Sleek Standard & Auto-Compact >=20) ---------- */
 .job-group { display: grid; gap: 6px; min-width: 0; }
+.job-group-body { display: grid; gap: 6px; min-width: 0; }
 .job-group-head {
-  display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
   padding-bottom: 2px; border-bottom: 1px solid var(--border);
 }
-.job-group-head h2 { font-size: 17px; }
-.job-group-meta { font-size: 12px; color: var(--text-muted); }
+.job-group-head h2 { font-size: 17px; margin: 0; min-width: 0; }
+.job-group-toggle {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 4px 4px 0; border: 0; background: transparent;
+  color: var(--text); font: inherit; font-weight: 600; text-align: left;
+}
+.job-group-toggle:hover { color: var(--accent-ink); }
+.job-chevron { display: inline-block; width: 12px; font-size: 12px; color: var(--text-muted); }
+.job-group-meta { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+.job-view-all-btn {
+  justify-self: start; min-height: 36px; padding: 4px 12px;
+  border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--surface); color: var(--accent-ink);
+  font-size: 13px; font-weight: 600;
+}
+.job-view-all-btn:hover { border-color: var(--accent); background: var(--bg); }
+.job-focus-head {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  padding-bottom: 6px; border-bottom: 1px solid var(--border);
+}
+.job-focus-left { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-width: 0; }
+.job-focus-title-wrap { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; min-width: 0; }
+.job-focus-title-wrap h2 {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 18px; margin: 0;
+}
+.job-subfilters {
+  display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 2px 0;
+}
+.job-subchip {
+  display: inline-flex; align-items: center; min-height: 32px; padding: 0 10px;
+  border: 1px solid var(--border); border-radius: 999px;
+  background: var(--surface); color: var(--text-secondary);
+  font-size: 12.5px; font-weight: 600;
+}
+.job-subchip:hover { border-color: var(--border-strong); color: var(--text); }
+.job-subchip[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  color: var(--accent-ink);
+}
+.job-load-more {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  padding-top: 4px;
+}
+.compact-roles { font-weight: 600; flex-shrink: 0; }
+@media (max-width: 639px) {
+  .job-group-toggle { min-height: 44px; }
+  .job-view-all-btn { min-height: 44px; }
+  .job-subchip { min-height: 44px; padding: 0 12px; }
+}
 
 .plant-row {
   display: grid;

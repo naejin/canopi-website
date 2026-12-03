@@ -329,6 +329,47 @@ function enforceWingWidthCoexistence(): void {
 export const nsPickerNotice = signal<string | null>(null);
 export const nsActivePairKey = signal<string | null>(null);
 export const nsSearch = signal<string>('');
+export type NsJobSubFilter = 'all' | 'also_edible' | 'support_only' | 'multi_role' | 'food_only' | 'needs_attention';
+export type NsRowDensity = 'auto' | 'compact' | 'detailed';
+export const JOB_BATCH_SIZE = 40;
+export const nsJobFilter = signal<JobId | null>(null);
+export const nsJobSubFilter = signal<NsJobSubFilter>('all');
+export const nsJobVisibleCount = signal<number>(JOB_BATCH_SIZE);
+export const nsCollapsedJobs = signal<ReadonlySet<JobId>>(new Set());
+export const nsRowDensity = signal<NsRowDensity>('auto');
+
+export function focusJobFilter(job: JobId | null): void {
+  batch(() => {
+    nsJobFilter.value = job;
+    nsJobSubFilter.value = 'all';
+    nsJobVisibleCount.value = JOB_BATCH_SIZE;
+    if (job !== null && nsViewMode.peek() !== 'job') {
+      nsViewMode.value = 'job';
+    }
+  });
+}
+
+export function toggleJobStripFilter(job: JobId): void {
+  if (nsViewMode.peek() === 'job' && nsJobFilter.peek() === job) {
+    focusJobFilter(null);
+  } else {
+    focusJobFilter(job);
+  }
+}
+
+export function setJobSubFilter(next: NsJobSubFilter): void {
+  batch(() => {
+    nsJobSubFilter.value = next;
+    nsJobVisibleCount.value = JOB_BATCH_SIZE;
+  });
+}
+
+export function toggleJobCollapsed(job: JobId): void {
+  const next = new Set(nsCollapsedJobs.peek());
+  if (next.has(job)) next.delete(job);
+  else next.add(job);
+  nsCollapsedJobs.value = next;
+}
 export const nsPathPct = signal<number>(initialSession.pathPct ?? 20);
 export const nsQtyById = signal<Record<string, number>>(initialSession.qtyById ?? {});
 export const nsOverrides = signal<ReportSiteOverrides>(initialSession.overrides ?? {});
