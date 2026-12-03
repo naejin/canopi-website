@@ -9,16 +9,22 @@ useHarness();
 test('P1: SQLite-WASM + climate tiles load ready on Arrival, Header.astro intact, 6 presets, Land Brief, 2050s Shift Line, and Starter Preview @real-data', async () => {
   const page = await openArrival({ width: 1280, theme: 'light' });
 
-  const info = await page.evaluate(() => ({
-    hasHeader: !!document.querySelector('header.site-header, body > header'),
-    hasStudioBar: !!document.querySelector('.studio-bar'),
-    presets: document.querySelectorAll('.sample-strip .sample-chip').length,
-    starterMinis: document.querySelectorAll('.starter-mini').length,
-    hasShiftLine: !!document.querySelector('.arrival-shift-line'),
-    text: document.querySelector('main')?.innerText ?? '',
-  }));
+  const info = await page.evaluate(() => {
+    const hdr = document.querySelector('header.site-header, body > header');
+    return {
+      hasHeader: !!hdr,
+      headerDisplay: hdr ? getComputedStyle(hdr).display : '',
+      studioActive: document.body.dataset.studioActive ?? '',
+      hasStudioBar: !!document.querySelector('.studio-bar'),
+      presets: document.querySelectorAll('.sample-strip .sample-chip').length,
+      starterMinis: document.querySelectorAll('.starter-mini').length,
+      hasShiftLine: !!document.querySelector('.arrival-shift-line'),
+      text: document.querySelector('main')?.innerText ?? '',
+    };
+  });
 
-  assert.ok(info.hasHeader, 'site Header.astro is present');
+  assert.ok(info.hasHeader && info.headerDisplay !== 'none', `site Header.astro is visible on Arrival (display=${info.headerDisplay})`);
+  assert.equal(info.studioActive, '', 'body[data-studio-active] is unset on Arrival');
   assert.equal(info.hasStudioBar, false, 'studio bar stays hidden on Arrival');
   assert.ok(info.presets >= 6, `at least 6 global presets render (got ${info.presets})`);
   assert.equal(info.starterMinis, 8, `photo-rich 8-plant multi-layer starter preview renders (got ${info.starterMinis})`);
@@ -59,6 +65,25 @@ test('Arrival: switching site preset updates Land Brief and launches populated S
   assert.ok(studioInfo.barHeight >= 44 && studioInfo.barHeight <= 64, `unified Studio Top Bar ~52px (got ${studioInfo.barHeight}px)`);
   assert.ok((await horizontalOverflow(page)) <= 1, 'zero horizontal overflow after launch');
   assert.deepEqual(await pageErrorsOf(page), [], 'zero console/page errors after launch');
+
+  // Navigating away from Studio via Canopi leaf site menu restores site Header.astro
+  await page.click('.studio-brand-btn');
+  await page.waitForSelector('.studio-site-menu .studio-site-home', { timeout: 4_000 });
+  await Promise.all([
+    page.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 10_000 }),
+    page.click('.studio-site-menu .studio-site-home'),
+  ]);
+  const homeInfo = await page.evaluate(() => {
+    const hdr = document.querySelector('header.site-header, body > header');
+    return {
+      path: window.location.pathname,
+      studioActive: document.body.dataset.studioActive ?? '',
+      headerDisplay: hdr ? getComputedStyle(hdr).display : '',
+    };
+  });
+  assert.equal(homeInfo.path, '/', 'Canopi leaf Home link navigates to /');
+  assert.equal(homeInfo.studioActive, '', 'body[data-studio-active] unset on other pages');
+  assert.ok(homeInfo.headerDisplay && homeInfo.headerDisplay !== 'none', `site Header.astro restored on / (display=${homeInfo.headerDisplay})`);
 });
 
 test('Arrival: Dark theme renders with zero overflow and zero console errors @real-data', async () => {

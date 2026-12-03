@@ -88,18 +88,28 @@ test('Botanical Picker (761-species search) and Visual Field Dossier (clean prov
   assert.equal(pickerChrome.ariaModal, null, 'desktop Right Wing omits aria-modal');
   assert.equal(pickerChrome.hasWingTabs, false, 'Top Bar owns Right Wing switching (no in-wing tab bar)');
 
-  // Search botanical catalog for "olive" (not in Montpellier's Fig-anchored starter)
+  // Search botanical catalog for "olive" + activate Drought-adapted filter chip
   const input = await page.waitForSelector('.drawer #picker-search', { timeout: 6_000 });
   await input.type('olive');
   await page.waitForFunction(() => /Olea|Olive/i.test(document.querySelector('.drawer')?.innerText ?? ''), { timeout: 10_000 });
+  await clickNth(page, '.drawer .pf-chips button', 3); // droughtAdapted chip
+  assert.equal(
+    await page.evaluate(() => document.querySelectorAll('.drawer .pf-chips button')[3]?.getAttribute('aria-pressed')),
+    'true',
+    'Picker quick filter chip activates before Dossier drill-down',
+  );
 
-  // Drill down into Dossier from Picker, then ← Back preserves Picker search query
+  // Drill down into Dossier from Picker, then ← Back preserves BOTH Picker search query and active filter
   await clickNth(page, '.picker-row-open', 0);
   assert.ok(await has(page, '.drawer .drawer-back-btn', 6_000), 'Dossier drill-down from Picker renders ← Back button');
   await clickNth(page, '.drawer .drawer-back-btn', 0);
   assert.ok(await has(page, '.drawer #picker-search', 6_000), '← Back returns to Picker');
-  const preservedQuery = await page.evaluate(() => document.querySelector('.drawer #picker-search')?.value ?? '');
-  assert.equal(preservedQuery, 'olive', 'Picker search query preserved across Dossier drill-down and ← Back');
+  const preservedPicker = await page.evaluate(() => ({
+    query: document.querySelector('.drawer #picker-search')?.value ?? '',
+    chipPressed: document.querySelectorAll('.drawer .pf-chips button')[3]?.getAttribute('aria-pressed') ?? '',
+  }));
+  assert.equal(preservedPicker.query, 'olive', 'Picker search query preserved across Dossier drill-down and ← Back');
+  assert.equal(preservedPicker.chipPressed, 'true', 'Picker active filter chip preserved across Dossier drill-down and ← Back');
 
   // Add first not-yet-in-palette match
   await clickNth(page, '.picker-row-v7 .btn-primary, .picker-row .btn-primary', 0);
@@ -196,9 +206,22 @@ test('3-Zone Workbench: unified Studio Top Bar (0px shift, site menu, theme, lan
     assert.ok(Math.abs(rectsBoth[k] - rectsClosed[k]) <= 1, `0px top-bar shift on dual-wing open (${k}: ${rectsClosed[k]} -> ${rectsBoth[k]})`);
   }
 
-  // 3. Top Bar switches Right Wing from Picker to Climate (Atlas) directly
+  // 3. Top Bar switches Right Wing both ways (Picker ↔ Climate) with aria-pressed and zero in-wing tabs
   await clickNth(page, '.studio-right .bar-btn:not(.bar-btn-add)', 0);
   assert.ok(await has(page, '.right-wing .shift-passport', 6_000), 'Top Bar Climate button switches Right Wing to Atlas');
+  const atlasBarState = await page.evaluate(() => ({
+    climatePressed: document.querySelector('.studio-right .bar-btn:not(.bar-btn-add)')?.getAttribute('aria-pressed'),
+    addPressed: document.querySelector('.bar-btn-add')?.getAttribute('aria-pressed'),
+    hasWingTabs: !!document.querySelector('.right-wing .wing-tabs'),
+  }));
+  assert.equal(atlasBarState.climatePressed, 'true', 'Climate Top Bar button marked aria-pressed="true"');
+  assert.equal(atlasBarState.addPressed, 'false', '+ Add plant Top Bar button marked aria-pressed="false"');
+  assert.equal(atlasBarState.hasWingTabs, false, 'Climate wing renders zero in-wing tab bar');
+
+  await clickNth(page, '.bar-btn-add', 0);
+  assert.ok(await has(page, '.right-wing #picker-search', 6_000), 'Top Bar + Add plant button switches Right Wing back to Picker');
+  await clickNth(page, '.studio-right .bar-btn:not(.bar-btn-add)', 0);
+  assert.ok(await has(page, '.right-wing .shift-passport', 6_000), 'Top Bar Climate button switches Right Wing back to Atlas');
 
   // 4. Non-dimming Share popover opens and dismisses with Escape without closing open wings
   await clickNth(page, '.share-popover-wrap > button', 0);
@@ -225,7 +248,8 @@ test('3-Zone Workbench: unified Studio Top Bar (0px shift, site menu, theme, lan
     hasThemeBtn: !!document.querySelector('.more-menu-theme'),
     hasLangSummary: !!document.querySelector('.more-lang-summary'),
   }));
-  assert.match(moreInfo.text, /Save/i, 'Save inside ⋯ overflow menu');
+  assert.match(moreInfo.text, /Save\b/i, 'Save inside ⋯ overflow menu');
+  assert.match(moreInfo.text, /Save as/i, 'Save as inside ⋯ overflow menu');
   assert.match(moreInfo.text, /Open/i, 'Open inside ⋯ overflow menu');
   assert.ok(moreInfo.hasThemeBtn, 'theme toggle present in ⋯ menu');
   assert.ok(moreInfo.hasLangSummary, 'language switcher present in ⋯ menu');

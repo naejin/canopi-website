@@ -11,7 +11,7 @@ verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-19T18:52:54Z }
   - { by: antigravity/gemini, at: 2026-11-23T14:27:44Z }
   - { by: antigravity/gemini-3-pro, at: 2026-11-23T22:36:04Z }
-  - { by: antigravity/deepcoder, at: 2026-12-03T00:48:48Z }
+  - { by: antigravity/deepcoder, at: 2026-12-03T01:00:11Z }
 sources:
   - id: consortium-boundary-test-mjs
     resource: ../../scripts/palette-boundary.test.mjs
@@ -21,13 +21,13 @@ sources:
   - id: browser-test
     resource: ../../scripts/browser/palette-studio-onboarding.browser.test.mjs
     title: scripts/browser/palette-studio-onboarding.browser.test.mjs
-    digest: sha256:a4775fa14968fb19
-    last_modified: 2026-12-03T00:37:50Z
+    digest: sha256:423b25c8d58bbcbd
+    last_modified: 2026-12-03T00:56:16Z
   - id: scripts
     resource: ../../scripts
     title: scripts/
-    digest: sha256:c4599faf087f51bc
-    last_modified: 2026-12-03T00:46:47Z
+    digest: sha256:642b34d9e1a007c8
+    last_modified: 2026-12-03T00:56:42Z
   - id: package-json
     resource: ../../package.json
     title: package.json
