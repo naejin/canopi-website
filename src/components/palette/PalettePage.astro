@@ -70,6 +70,7 @@ const data = {
   // country line shows its final guess and "not checked" note in its first frame (N2 layout shift).
   countries: countryCodes(index.countries),
   images: index.images,
+  gallery: (index as { gallery?: Record<string, Record<string, string>> }).gallery ?? {},
   guide,
   // The title of each guide the plant dialog links (data/palette-guides.ts), in the guide language
   // (slug → title; views/details/Details.tsx).

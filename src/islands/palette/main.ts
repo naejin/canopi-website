@@ -49,7 +49,7 @@ async function open(data: PageData): Promise<void> {
     });
     let source;
     try {
-      source = mod.createSqliteSource(opened.db, { images: data.images });
+      source = mod.createSqliteSource(opened.db, { images: data.images, gallery: data.gallery });
     } catch (err) {
       opened.db.close(); // never left open (pre-push review 4)
       throw err;

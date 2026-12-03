@@ -676,4 +676,19 @@ test('schema 4.10 plant_gallery: exact role order, local-first hero substitution
   assert.equal(d.gallery[0].setting, 'field');
   assert.equal(d.gallery[0].quality, 'good');
   assert.equal(d.gallery[0].credit, 'Hero Photog');
+
+  // When vendored local gallery paths are supplied via options.gallery, every vendored role resolves to its local path.
+  const localGallery = {
+    [chestnutId]: {
+      overall: images[chestnutId],
+      leaf: `/data/consortium/images/${chestnutId}.leaf.111111111111.jpg`,
+      flower: `/data/consortium/images/${chestnutId}.flower.222222222222.jpg`,
+      fruit: `/data/consortium/images/${chestnutId}.fruit.333333333333.jpg`,
+    },
+  };
+  const dLocal = await createSqliteSource(copy.db, { images, gallery: localGallery }).details(chestnutId, 'Temperate', 'en');
+  assert.equal(dLocal.gallery[0].url, images[chestnutId]);
+  assert.equal(dLocal.gallery[1].url, localGallery[chestnutId].leaf);
+  assert.equal(dLocal.gallery[3].url, localGallery[chestnutId].flower);
+  assert.equal(dLocal.gallery[6].url, localGallery[chestnutId].fruit);
 });

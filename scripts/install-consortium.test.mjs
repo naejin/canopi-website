@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import {
-  installConsortium, verifyInstall, thumbnailUrl, databaseName, namesFileName, indexProblem, releaseVerifyProblem, stagingDirFor,
+  installConsortium, syncGalleryPhotos, verifyInstall, thumbnailUrl, databaseName, namesFileName, indexProblem, releaseVerifyProblem, stagingDirFor,
   DEFAULT_OUT, DATA_DIR, INDEX_PATH, STAGING_DIR, USER_AGENT, CANOPI_DATA_DIR, MAX_GZIP_BYTES,
 } from './install-consortium.mjs';
 import { writeFixtureExport, FIXTURE_RELEASE, FIXTURE_TRY, FIXTURE_CREDITS, FIXTURE_GRID_SHA256, FIXTURE_ADDITIONS, UNDECLARED_EXTRA, DECLARED_COLUMN } from './fixtures/consortium-v2/make-fixture.mjs';
@@ -527,6 +527,97 @@ test('schema 4.10 plant_gallery: valid table installs; non-http(s) source_page_u
   await assert.rejects(install({ ...w, src: badPage }), /gallery page "javascript:alert\(1\)" is not http\(s\)/);
   const badUrl = await variant(w, 'g-bad-url', add410("INSERT INTO plant_gallery VALUES (1, 'overall', 1, 'file:///etc/passwd', 800, 600, 'good', 'field', 'Photog', 'CC BY 4.0', 'https://commons.wikimedia.org/wiki/File:A.jpg')"));
   await assert.rejects(install({ ...w, src: badUrl }), /gallery image "file:\/\/\/etc\/passwd" is not http\(s\)/);
+});
+
+test('schema 4.10 plant_gallery vendoring: reuses hero file, downloads distinct roles, validates index, and syncGalleryPhotos backfills idempotently', async (t) => {
+  const { PLANT_GALLERY_DDL, PLANT_GALLERY_ADDITIONS } = await import('./palette-schema.mjs');
+  const w = workspace(t);
+  const LEAF_JPG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 10, 20, 30, 40]);
+  const FLOWER_JPG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 50, 60, 70, 80]);
+  let plant1Id = null;
+  let plant1HeroUrl = null;
+  const src = await variant(w, 'g-vendor', {
+    edit: (db) => {
+      db.exec(PLANT_GALLERY_DDL);
+      const row = db.prepare('SELECT p.plant, p.id, i.url FROM plants p JOIN plant_images i USING (plant) ORDER BY p.plant LIMIT 1').get();
+      plant1Id = String(row.id);
+      plant1HeroUrl = String(row.url);
+      const ins = db.prepare('INSERT INTO plant_gallery VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+      ins.run(row.plant, 'overall', 1, plant1HeroUrl, 800, 600, 'good', 'field', 'Hero Photog', 'CC BY 4.0', 'https://commons.wikimedia.org/wiki/File:Hero.jpg');
+      ins.run(row.plant, 'leaf', 2, 'https://upload.wikimedia.org/wikipedia/commons/3/33/FixtureLeaf.jpg', 800, 600, 'good', 'field', 'Leaf Photog', 'CC BY 4.0', 'https://commons.wikimedia.org/wiki/File:FixtureLeaf.jpg');
+      ins.run(row.plant, 'flower', 3, 'https://inaturalist-open-data.s3.amazonaws.com/photos/777/original.jpg', 800, 600, 'good', 'field', 'Flower Photog', 'CC BY 4.0', 'https://www.inaturalist.org/observations/777');
+      db.exec("INSERT INTO meta (key, value) VALUES ('count.plant_gallery', '3')");
+    },
+    manifest: (m) => {
+      m.schema_minor = 10;
+      m.schema_additions.push(...PLANT_GALLERY_ADDITIONS);
+      m.files[0].counts.plant_gallery = 3;
+    },
+  });
+
+  const calls = [];
+  const stubFetch = photoFetch(calls, (url) => {
+    const body = url.includes('FixtureLeaf') ? LEAF_JPG : url.includes('/777/') ? FLOWER_JPG : JPEG;
+    return new Response(body, { status: 200, headers: { 'content-type': 'image/jpeg' } });
+  });
+
+  // 1. Full install with images: hero-matching 'overall' is reused (not refetched), 'leaf' & 'flower' downloaded as thumbs.
+  const out1 = join(w.root, 'out-g-full');
+  const sum = await install({ ...w, src, out: out1 }, { images: true, fetchImpl: stubFetch, delayMs: 0 });
+  assert.equal(sum.gallery.total, 3);
+  assert.equal(sum.gallery.reusedHero, 1);
+  assert.equal(sum.gallery.downloaded, 2);
+  const idx = JSON.parse(readFileSync(join(out1, 'palette-index.json'), 'utf8'));
+  assert.equal(indexProblem(idx), null);
+  assert.equal(idx.gallery[plant1Id].overall, idx.images[plant1Id], 'overall reuses hero local path');
+  assert.match(idx.gallery[plant1Id].leaf, new RegExp(`^/data/consortium/images/${plant1Id}\\.leaf\\.[0-9a-f]{12}\\.jpg$`));
+  assert.match(idx.gallery[plant1Id].flower, new RegExp(`^/data/consortium/images/${plant1Id}\\.flower\\.[0-9a-f]{12}\\.jpg$`));
+  assert.ok(calls.some((c) => c.url.includes('/500px-FixtureLeaf.jpg')), 'Wikimedia gallery photo fetches 500px thumb');
+  assert.ok(calls.some((c) => c.url.includes('/photos/777/medium.jpg')), 'iNaturalist gallery photo fetches medium thumb');
+  assert.equal(verifyInstall(out1, idx).images, Object.keys(idx.images).length + 2);
+
+  // 2. indexProblem & verifyInstall catch broken gallery entries and missing files.
+  assert.match(indexProblem({ ...idx, gallery: { 'not-a-uuid': { leaf: '/data/consortium/images/a.jpg' } } }), /not a plant UUID/);
+  assert.match(indexProblem({ ...idx, gallery: { [plant1Id]: { bark: '/data/consortium/images/a.jpg' } } }), /not a known gallery role/);
+  assert.match(indexProblem({ ...idx, gallery: { [plant1Id]: { leaf: 'https://example.org/a.jpg' } } }), /not a local/);
+  const leafFile = idx.gallery[plant1Id].leaf.split('/').pop();
+  rmSync(join(out1, 'images', leafFile));
+  assert.throws(() => verifyInstall(out1, idx), new RegExp(`images/${leafFile.replace(/\./g, '\\.')} is missing`));
+
+  // 3. syncGalleryPhotos backfills from hero-only state (reusing hero) and is idempotent on second run.
+  const idxNoGallery = { ...idx };
+  delete idxNoGallery.gallery;
+  const flowerFile = idx.gallery[plant1Id].flower.split('/').pop();
+  rmSync(join(out1, 'images', flowerFile));
+  writeFileSync(join(out1, 'palette-index.json'), `${JSON.stringify(idxNoGallery, null, 2)}\n`);
+  const syncCalls1 = [];
+  const sync1 = await syncGalleryPhotos({
+    outDir: out1,
+    indexPath: join(out1, 'palette-index.json'),
+    fetchImpl: photoFetch(syncCalls1, (url) => new Response(url.includes('FixtureLeaf') ? LEAF_JPG : FLOWER_JPG, { status: 200, headers: { 'content-type': 'image/jpeg' } })),
+    delayMs: 0,
+    stagingDir: join(w.root, 'sync-staging-1'),
+    log: quiet,
+  });
+  assert.equal(sync1.vendored, 3);
+  assert.equal(sync1.reusedHero, 1);
+  assert.equal(sync1.downloaded, 2);
+  assert.equal(syncCalls1.length, 2, 'only downloads the 2 non-hero role photos');
+
+  const syncCalls2 = [];
+  const sync2 = await syncGalleryPhotos({
+    outDir: out1,
+    indexPath: join(out1, 'palette-index.json'),
+    fetchImpl: photoFetch(syncCalls2),
+    delayMs: 0,
+    stagingDir: join(w.root, 'sync-staging-2'),
+    log: quiet,
+  });
+  assert.equal(sync2.vendored, 3);
+  assert.equal(sync2.reusedHero, 1);
+  assert.equal(sync2.reusedGallery, 2);
+  assert.equal(sync2.downloaded, 0);
+  assert.equal(syncCalls2.length, 0, 'second sync is a pure no-op with 0 network calls');
 });
 
 // PP-B commit 0 (palette-vectors convention): canopi-data's range-verdict vectors, a stamped copy of

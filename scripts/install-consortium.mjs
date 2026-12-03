@@ -114,6 +114,7 @@ const SAFE_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 const HEX64 = /^[0-9a-f]{64}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 export const CLIMATE_ZONES = ['Tropical', 'Subtropical', 'Arid', 'Mediterranean', 'Temperate', 'Continental', 'Boreal'];
+export const GALLERY_ROLES = ['overall', 'leaf', 'flower', 'fruit', 'cone', 'sori'];
 const IMAGE_TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/avif': 'avif' };
 
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
@@ -477,13 +478,16 @@ export async function readDatabase(path, entry, manifest) {
     if (unchecked) return { problem: `${entry.file}: ${unchecked.name} is invasive in ${unchecked.country}, a country GRIIS did not check.` };
     const names = Object.fromEntries(climates.map((c) => [c, all('SELECT p.canonical_name n FROM placements x JOIN plants p USING (plant) WHERE x.climate_zone = ? ORDER BY p.canonical_name', c).map((r) => r.n)]));
     const images = all('SELECT p.id, p.canonical_name name, i.url FROM plant_images i JOIN plants p USING (plant) ORDER BY p.id');
+    const gallery = declared.tables.has('plant_gallery')
+      ? all('SELECT p.id, p.canonical_name name, g.role, g.rank, g.url FROM plant_gallery g JOIN plants p USING (plant) ORDER BY p.id, g.role, g.rank')
+      : [];
     // The known countries and whether GRIIS checked each: the page guesses the reader's country and
     // says "not checked" from its first frame, before the database opens (layout stability, N2).
     const countries = Object.fromEntries(all('SELECT code, invasive_checked FROM countries ORDER BY code').map((r) => [String(r.code), Number(r.invasive_checked) === 1]));
     // The core's plant integers and source ids, for the names file's checks (schema 4).
     const plants = new Set(all('SELECT plant FROM plants').map((r) => Number(r.plant)));
     const sources = new Set(all('SELECT id FROM sources').map((r) => String(r.id)));
-    return { climates, names, images, griis: meta.griis_available === '1', grid, rangesReview: meta.ranges_review, countries, plants, sources };
+    return { climates, names, images, gallery, griis: meta.griis_available === '1', grid, rangesReview: meta.ranges_review, countries, plants, sources };
   } finally {
     db.close();
   }
@@ -599,7 +603,7 @@ export async function verifyExport(dir, { fixture = false, work, log = console.l
   if (creditProblem) refuse(creditProblem);
 
   const databases = [];
-  const facts = { names: {}, images: new Map(), griis: true, grid: null, rangesReview: null, countries: {}, plants: new Set(), sources: new Set() };
+  const facts = { names: {}, images: new Map(), gallery: new Map(), griis: true, grid: null, rangesReview: null, countries: {}, plants: new Set(), sources: new Set() };
   for (const entry of manifest.files) {
     if (!sums.has(entry.file)) refuse(`${entry.file} is not listed in SHA256SUMS.`);
     const gz = readFileSync(join(dir, entry.file));
@@ -620,6 +624,10 @@ export async function verifyExport(dir, { fixture = false, work, log = console.l
     if (read.problem) refuse(read.problem);
     Object.assign(facts.names, read.names);
     for (const img of read.images) if (!facts.images.has(img.id)) facts.images.set(img.id, img);
+    for (const g of read.gallery ?? []) {
+      const key = `${g.id}:${g.role}`;
+      if (!facts.gallery.has(key)) facts.gallery.set(key, g);
+    }
     facts.griis &&= read.griis;
     Object.assign(facts.countries, read.countries);
     facts.grid = read.grid;
@@ -646,7 +654,12 @@ export async function verifyExport(dir, { fixture = false, work, log = console.l
 }
 
 // The index the site reads at build time (design check A4). Plain data, stable key order.
-export function buildIndex(manifest, facts, photos) {
+export function buildIndex(manifest, facts, photos, galleryPhotos = new Map()) {
+  const gallery = {};
+  for (const [key, file] of [...galleryPhotos].sort(([a], [b]) => (a < b ? -1 : 1))) {
+    const [id, role] = key.split(':');
+    (gallery[id] ??= {})[role] = `${IMAGE_BASE}${file.name}`;
+  }
   return {
     format_version: manifest.format_version,
     schema_version: manifest.schema_version,
@@ -659,6 +672,7 @@ export function buildIndex(manifest, facts, photos) {
     countries: Object.fromEntries(Object.entries(facts.countries).sort(([a], [b]) => (a < b ? -1 : 1))),
     names: Object.fromEntries(manifest.climates.map((c) => [c.climate_zone, facts.names[c.climate_zone]])),
     images: Object.fromEntries([...photos].sort(([a], [b]) => (a < b ? -1 : 1)).map(([id, file]) => [id, `${IMAGE_BASE}${file.name}`])),
+    ...(Object.keys(gallery).length ? { gallery } : {}),
     try_references: { sha256: manifest.try_references.sha256, rows: manifest.try_references.rows, dataset_ids: manifest.try_references.dataset_ids },
     source_credits: { sha256: manifest.source_credits.sha256, ...(manifest.source_credits.rows !== undefined ? { rows: manifest.source_credits.rows } : {}) },
     climate_grid_manifest_sha256: facts.grid,
@@ -690,6 +704,17 @@ export function indexProblem(index) {
   for (const [id, path] of Object.entries(index.images)) {
     if (!UUID.test(id)) return `the index image key ${JSON.stringify(id)} is not a plant UUID.`;
     if (typeof path !== 'string' || !path.startsWith(IMAGE_BASE) || !SAFE_NAME.test(path.slice(IMAGE_BASE.length))) return `the index image ${JSON.stringify(path)} is not a local ${IMAGE_BASE} file.`;
+  }
+  if (index.gallery !== undefined) {
+    if (!isObject(index.gallery)) return 'the index gallery is not an object.';
+    for (const [id, roles] of Object.entries(index.gallery)) {
+      if (!UUID.test(id)) return `the index gallery key ${JSON.stringify(id)} is not a plant UUID.`;
+      if (!isObject(roles)) return `the index gallery entry for ${id} is not an object.`;
+      for (const [role, path] of Object.entries(roles)) {
+        if (!GALLERY_ROLES.includes(role)) return `the index gallery role ${JSON.stringify(role)} for ${id} is not a known gallery role.`;
+        if (typeof path !== 'string' || !path.startsWith(IMAGE_BASE) || !SAFE_NAME.test(path.slice(IMAGE_BASE.length))) return `the index gallery image ${JSON.stringify(path)} is not a local ${IMAGE_BASE} file.`;
+      }
+    }
   }
   // The names file: always named (a bad one refuses the install).
   const n = index.search_names;
@@ -730,7 +755,8 @@ export function verifyInstall(dir, index, { log = console.log } = {}) {
     if (gz.length > MAX_FILE_BYTES) broken(`${namesFile} is over 25 MiB, which Cloudflare refuses to serve.`);
     if (gz.length > NAMES_BUDGET_BYTES) log(`Warning: ${namesFile} is ${gz.length} bytes gzipped, over the recorded names budget of ${NAMES_BUDGET_BYTES}; reported, not a failure.`);
   }
-  const wanted = new Set(Object.values(index.images).map((p) => p.slice(IMAGE_BASE.length)));
+  const galleryPaths = Object.values(index.gallery ?? {}).flatMap((roles) => Object.values(roles));
+  const wanted = new Set([...Object.values(index.images), ...galleryPaths].map((p) => p.slice(IMAGE_BASE.length)));
   const present = existsSync(join(dir, 'images')) ? readdirSync(join(dir, 'images')) : [];
   for (const name of wanted) if (!present.includes(name)) broken(`images/${name} is missing.`);
   const extra = present.filter((n) => !wanted.has(n));
@@ -815,11 +841,11 @@ async function download(url, { fetchImpl, delayMs, backoffMs }) {
   throw new Error(last ?? `no URL for ${url}`);
 }
 
-// Reuses verified local hero images from an existing install when the plant's remote URL is unchanged,
-// avoiding redundant network hits while still verifying SHA-256 integrity of every reused file.
-async function loadReusablePhotos(outDir, listDir, work) {
-  const reusable = new Map();
-  const idxPath = join(listDir ?? outDir, INDEX_FILE);
+// Reuses verified local hero and gallery images from an existing install when the remote URL is
+// unchanged, avoiding redundant network hits while still verifying SHA-256 integrity of every reused file.
+async function loadReusablePhotos(outDir, listDir, work, indexPath = null) {
+  const reusable = { images: new Map(), gallery: new Map() };
+  const idxPath = indexPath ?? join(listDir ?? outDir, INDEX_FILE);
   if (!existsSync(idxPath) || !existsSync(join(outDir, 'images'))) return reusable;
   try {
     const prevIdx = JSON.parse(readFileSync(idxPath, 'utf8'));
@@ -831,24 +857,41 @@ async function loadReusablePhotos(outDir, listDir, work) {
     const { DatabaseSync } = await import('node:sqlite');
     const db = new DatabaseSync(tmpDb, { readOnly: true });
     let rows = [];
+    let galleryRows = [];
     try {
       rows = db.prepare('SELECT p.id, i.url FROM plant_images i JOIN plants p USING (plant)').all();
+      const hasGallery = db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'plant_gallery'").get();
+      if (hasGallery) {
+        galleryRows = db.prepare('SELECT p.id, g.role, g.rank, g.url FROM plant_gallery g JOIN plants p USING (plant) ORDER BY p.id, g.role, g.rank').all();
+      }
     } finally {
       db.close();
       rmSync(tmpDb, { force: true });
     }
-    for (const r of rows) {
-      const id = String(r.id), url = String(r.url);
-      const localPath = prevIdx.images[id];
-      if (typeof localPath !== 'string' || !localPath.startsWith(IMAGE_BASE)) continue;
+    const readVerified = (localPath, expectedPrefix) => {
+      if (typeof localPath !== 'string' || !localPath.startsWith(IMAGE_BASE)) return null;
       const name = localPath.slice(IMAGE_BASE.length);
       const full = join(outDir, 'images', name);
-      if (!existsSync(full)) continue;
+      if (!existsSync(full)) return null;
       const bytes = readFileSync(full);
-      if (!bytes.length || bytes.length > MAX_IMAGE_BYTES) continue;
-      const m = /^([^.]+)\.([0-9a-f]{12})\.([a-z]+)$/.exec(name);
-      if (!m || m[1] !== id || m[2] !== sha256(bytes).slice(0, 12)) continue;
-      reusable.set(id, { url, name, bytes });
+      if (!bytes.length || bytes.length > MAX_IMAGE_BYTES) return null;
+      const m = /^(.+)\.([0-9a-f]{12})\.([a-z]+)$/.exec(name);
+      if (!m || !expectedPrefix.includes(m[1]) || m[2] !== sha256(bytes).slice(0, 12)) return null;
+      return { name, bytes };
+    };
+    for (const r of rows) {
+      const id = String(r.id), url = String(r.url);
+      const hit = readVerified(prevIdx.images[id], [id]);
+      if (hit) reusable.images.set(id, { url, ...hit });
+    }
+    if (isObject(prevIdx.gallery)) {
+      for (const r of galleryRows) {
+        const id = String(r.id), role = String(r.role), url = String(r.url);
+        const key = `${id}:${role}`;
+        if (reusable.gallery.has(key)) continue;
+        const hit = readVerified(prevIdx.gallery[id]?.[role], [id, `${id}.${role}`]);
+        if (hit) reusable.gallery.set(key, { url, ...hit });
+      }
     }
   } catch {
     // Best-effort cache: any failure simply falls back to fresh download.
@@ -885,6 +928,185 @@ async function fetchImages(images, { fetchImpl, delayMs, backoffMs, log, maxFail
   return { files, failed, total: wanted.length, skipped: images.size - wanted.length, reused };
 }
 
+// Downloads every plant_gallery role photo once per (plant, role), reusing the plant's hero file
+// whenever the remote URL matches plant_images.url and reusing verified cached gallery files when
+// unchanged. Uses one polite sequential queue per remote host (so Wikimedia Commons and iNaturalist
+// S3 never hammer a single host while still making steady progress).
+async function fetchGalleryImages(
+  galleryMap,
+  heroFiles,
+  heroMeta,
+  { fetchImpl, delayMs, backoffMs, log, maxFailedShare, reusable = new Map(), perHostParallel = false, onDownloaded = null },
+) {
+  const wanted = [...galleryMap.values()].filter((g) => isHttpUrl(g.url));
+  const files = new Map(), failed = [];
+  const toDownload = [];
+  let reusedHero = 0, reusedGallery = 0;
+  for (const item of wanted) {
+    const { id, role, url } = item;
+    const key = `${id}:${role}`;
+    const heroFile = heroFiles.get(id);
+    const heroUrl = heroMeta.get(id)?.url;
+    if (heroFile && heroUrl && heroUrl === url) {
+      files.set(key, heroFile);
+      reusedHero++;
+      continue;
+    }
+    const cached = reusable.get(key);
+    if (cached && cached.url === url) {
+      files.set(key, { name: cached.name, bytes: cached.bytes });
+      reusedGallery++;
+      continue;
+    }
+    toDownload.push(item);
+  }
+
+  let downloaded = 0;
+  const runQueue = async (queue) => {
+    let fetchedInQueue = 0;
+    for (const { id, name, role, url } of queue) {
+      if (fetchedInQueue && delayMs > 0) await sleep(delayMs);
+      fetchedInQueue++;
+      const key = `${id}:${role}`;
+      try {
+        const { bytes, ext } = await download(url, { fetchImpl, delayMs, backoffMs });
+        const file = { name: `${id}.${role}.${sha256(bytes).slice(0, 12)}.${ext}`, bytes };
+        files.set(key, file);
+        downloaded++;
+        onDownloaded?.({ key, id, role, file, files, downloaded, totalToDownload: toDownload.length });
+      } catch (err) {
+        failed.push({ id, name, role, url, error: err.message });
+        log(`  no ${role} gallery photo for ${name}: ${err.message}`);
+      }
+    }
+  };
+
+  if (perHostParallel && toDownload.length > 1) {
+    const byHost = new Map();
+    for (const item of toDownload) {
+      const host = new URL(item.url).host;
+      if (!byHost.has(host)) byHost.set(host, []);
+      byHost.get(host).push(item);
+    }
+    await Promise.all([...byHost.values()].map(runQueue));
+  } else {
+    await runQueue(toDownload);
+  }
+
+  if (wanted.length && failed.length / wanted.length > maxFailedShare)
+    refuse(`${failed.length} of ${wanted.length} gallery photos failed (more than ${maxFailedShare * 100}%): ${failed.slice(0, 5).map((f) => `${f.name} (${f.role})`).join(', ')}…`);
+  return { files, failed, total: wanted.length, skipped: galleryMap.size - wanted.length, reusedHero, reusedGallery, downloaded };
+}
+
+// Backfills/syncs local plant_gallery role photos for an already-installed consortium export
+// (public/data/consortium/ + src/data/palette-index.json), reusing all verified hero images and any
+// previously-vendored gallery images, checkpointing index updates periodically, and running
+// verifyInstall() before returning.
+export async function syncGalleryPhotos({
+  outDir = DEFAULT_OUT,
+  indexPath = INDEX_PATH,
+  fetchImpl = globalThis.fetch,
+  delayMs = 250,
+  backoffMs = 5000,
+  maxFailedShare = MAX_FAILED_SHARE,
+  checkpointEvery = 100,
+  stagingDir = null,
+  log = console.log,
+} = {}) {
+  const out = resolve(outDir);
+  const idxPath = resolve(indexPath);
+  if (!existsSync(idxPath)) refuse(`index file ${idxPath} does not exist.`);
+  const index = JSON.parse(readFileSync(idxPath, 'utf8'));
+  const problem = indexProblem(index);
+  if (problem) refuse(problem);
+  const dbGzPath = join(out, index.files[0].file);
+  if (!existsSync(dbGzPath)) refuse(`installed database ${dbGzPath} is missing.`);
+
+  const staging = resolve(stagingDir ?? stagingDirFor(out));
+  rmSync(staging, { recursive: true, force: true });
+  mkdirSync(staging, { recursive: true });
+  try {
+    const tmpDb = join(staging, 'sync-gallery.sqlite');
+    writeFileSync(tmpDb, gunzipSync(readFileSync(dbGzPath), { maxOutputLength: MAX_FILE_BYTES + 1 }));
+    const { DatabaseSync } = await import('node:sqlite');
+    const db = new DatabaseSync(tmpDb, { readOnly: true });
+    let heroRows = [];
+    let galleryRows = [];
+    try {
+      const hasGallery = db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'plant_gallery'").get();
+      if (!hasGallery) refuse(`${index.files[0].file} has no plant_gallery table.`);
+      heroRows = db.prepare('SELECT p.id, p.canonical_name name, i.url FROM plant_images i JOIN plants p USING (plant) ORDER BY p.id').all();
+      galleryRows = db.prepare('SELECT p.id, p.canonical_name name, g.role, g.rank, g.url FROM plant_gallery g JOIN plants p USING (plant) ORDER BY p.id, g.role, g.rank').all();
+    } finally {
+      db.close();
+      rmSync(tmpDb, { force: true });
+    }
+
+    const heroMeta = new Map(heroRows.map((r) => [String(r.id), { id: String(r.id), name: String(r.name), url: String(r.url) }]));
+    const galleryMap = new Map();
+    for (const r of galleryRows) {
+      const key = `${r.id}:${r.role}`;
+      if (!galleryMap.has(key)) galleryMap.set(key, { id: String(r.id), name: String(r.name), role: String(r.role), rank: Number(r.rank), url: String(r.url) });
+    }
+
+    // Load verified hero images from disk + any already-vendored gallery images from disk.
+    const reusable = await loadReusablePhotos(out, dirname(idxPath), staging, idxPath);
+    const heroFiles = new Map();
+    for (const [id, entry] of reusable.images) heroFiles.set(id, { name: entry.name, bytes: entry.bytes });
+
+    const imagesDir = join(out, 'images');
+    mkdirSync(imagesDir, { recursive: true });
+
+    const writeGalleryIndex = (filesMap) => {
+      const gallery = {};
+      for (const [key, file] of [...filesMap].sort(([a], [b]) => (a < b ? -1 : 1))) {
+        const [id, role] = key.split(':');
+        (gallery[id] ??= {})[role] = `${IMAGE_BASE}${file.name}`;
+      }
+      const next = { ...index };
+      if (Object.keys(gallery).length) next.gallery = gallery;
+      else delete next.gallery;
+      writeFileSync(idxPath, `${JSON.stringify(next, null, 2)}\n`);
+      return next;
+    };
+
+    const result = await fetchGalleryImages(galleryMap, heroFiles, heroMeta, {
+      fetchImpl,
+      delayMs,
+      backoffMs,
+      log,
+      maxFailedShare,
+      reusable: reusable.gallery,
+      perHostParallel: fetchImpl === globalThis.fetch,
+      onDownloaded: ({ file, files, downloaded, totalToDownload }) => {
+        writeFileSync(join(imagesDir, file.name), file.bytes);
+        if (checkpointEvery > 0 && downloaded % checkpointEvery === 0) {
+          writeGalleryIndex(files);
+          log(`  gallery sync progress: ${downloaded}/${totalToDownload} downloaded…`);
+        }
+      },
+    });
+    // Ensure any newly downloaded files are on disk and write final sorted index.
+    for (const { name, bytes } of result.files.values()) {
+      const dest = join(imagesDir, name);
+      if (!existsSync(dest)) writeFileSync(dest, bytes);
+    }
+    const updatedIndex = writeGalleryIndex(result.files);
+    verifyInstall(out, updatedIndex, { log });
+    log(`Gallery photos synced: ${result.files.size} of ${result.total} vendored (${result.reusedHero} reused hero, ${result.reusedGallery} reused gallery, ${result.downloaded} downloaded${result.failed.length ? `, ${result.failed.length} failed` : ''}).`);
+    return {
+      total: result.total,
+      vendored: result.files.size,
+      reusedHero: result.reusedHero,
+      reusedGallery: result.reusedGallery,
+      downloaded: result.downloaded,
+      failed: result.failed,
+    };
+  } finally {
+    rmSync(staging, { recursive: true, force: true });
+  }
+}
+
 export async function installConsortium({ exportDir, outDir = DEFAULT_OUT, fixture = false, images = true, fetchImpl = globalThis.fetch, delayMs = 500, backoffMs = 5000, maxFailedShare = MAX_FAILED_SHARE, stagingDir = null, dataDir = null, releaseCheck = releaseVerifyProblem, siteDir = DEFAULT_OUT, log = console.log } = {}) {
   if (!exportDir) refuse('no export directory given.');
   if (!images && !fixture) refuse('--no-images is allowed only with --fixture: a real install copies its photos into the site.');
@@ -903,9 +1125,12 @@ export async function installConsortium({ exportDir, outDir = DEFAULT_OUT, fixtu
     }
     // dataDir stands in for src/data/ in tests; a fixture never writes there.
     const listDir = fixture ? null : dataDir ?? dataDirFor(out, fixture);
-    const reusable = images && !fixture ? await loadReusablePhotos(out, listDir, staging) : new Map();
-    const photos = images ? await fetchImages(facts.images, { fetchImpl, delayMs, backoffMs, log, maxFailedShare, reusable }) : { files: new Map(), failed: [], total: 0, skipped: 0, reused: 0 };
-    const index = buildIndex(manifest, facts, photos.files);
+    const reusable = images && !fixture ? await loadReusablePhotos(out, listDir, staging) : { images: new Map(), gallery: new Map() };
+    const photos = images ? await fetchImages(facts.images, { fetchImpl, delayMs, backoffMs, log, maxFailedShare, reusable: reusable.images }) : { files: new Map(), failed: [], total: 0, skipped: 0, reused: 0 };
+    const galleryPhotos = images && facts.gallery.size
+      ? await fetchGalleryImages(facts.gallery, photos.files, facts.images, { fetchImpl, delayMs, backoffMs, log, maxFailedShare, reusable: reusable.gallery, perHostParallel: fetchImpl === globalThis.fetch })
+      : { files: new Map(), failed: [], total: 0, skipped: 0, reusedHero: 0, reusedGallery: 0, downloaded: 0 };
+    const index = buildIndex(manifest, facts, photos.files, galleryPhotos.files);
     const indexBytes = Buffer.from(`${JSON.stringify(index, null, 2)}\n`);
 
     const written = new Map();
@@ -913,6 +1138,7 @@ export async function installConsortium({ exportDir, outDir = DEFAULT_OUT, fixtu
     if (names) written.set(names.entry.file, names.bytes);
     written.set(INSTALL_MARK, Buffer.from(INSTALL_MARK_TEXT));
     for (const { name, bytes } of photos.files.values()) written.set(`images/${name}`, bytes);
+    for (const { name, bytes } of galleryPhotos.files.values()) if (!written.has(`images/${name}`)) written.set(`images/${name}`, bytes);
     if (!listDir) written.set(INDEX_FILE, indexBytes);
     for (const [name, bytes] of written) if (bytes.length > MAX_FILE_BYTES) refuse(`${name} is over 25 MiB.`);
 
@@ -955,10 +1181,12 @@ export async function installConsortium({ exportDir, outDir = DEFAULT_OUT, fixtu
       names: names?.entry.file ?? null,
       climates: index.climates.map((c) => ({ climate: c, plants: index.names[c].length })),
       photos: { total: photos.total, downloaded: photos.files.size, failed: photos.failed, skipped: photos.skipped },
+      gallery: { total: galleryPhotos.total, vendored: galleryPhotos.files.size, reusedHero: galleryPhotos.reusedHero, reusedGallery: galleryPhotos.reusedGallery, downloaded: galleryPhotos.downloaded, failed: galleryPhotos.failed },
     };
     log(`Installed the consortium database ${summary.files.join(', ')}${names ? ` and the names file ${names.entry.file}` : ''} (${summary.climates.map((c) => `${c.climate} ${c.plants}`).join(', ')}) in ${out}`);
     if (images) log(`Photos: ${photos.files.size} of ${photos.total} downloaded${photos.failed.length ? `; no photo for ${photos.failed.map((f) => f.name).join(', ')}` : ''}${photos.skipped ? `; ${photos.skipped} not http(s), left out` : ''}.`);
     else log('Photos: skipped (--no-images).');
+    if (images && galleryPhotos.total) log(`Gallery photos: ${galleryPhotos.files.size} of ${galleryPhotos.total} vendored (${galleryPhotos.reusedHero} reused hero, ${galleryPhotos.reusedGallery} reused gallery, ${galleryPhotos.downloaded} downloaded${galleryPhotos.failed.length ? `, ${galleryPhotos.failed.length} failed` : ''}).`);
     log(`Index: ${summary.index}.`);
     if (listDir) log(`TRY list (${tryList.entry.rows} rows, ${tryList.entry.dataset_ids} DatasetIDs) and ${CREDIT_FILE} written to ${listDir}.`);
     log(`Data release: ${manifest.release_id}.`);
@@ -969,24 +1197,37 @@ export async function installConsortium({ exportDir, outDir = DEFAULT_OUT, fixtu
 }
 
 export function parseArgs(argv) {
-  const opts = { fixture: false, images: true, outDir: DEFAULT_OUT, exportDir: null };
+  const opts = { fixture: false, images: true, syncGallery: false, outDir: DEFAULT_OUT, indexPath: INDEX_PATH, exportDir: null };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--fixture') opts.fixture = true;
     else if (a === '--no-images') opts.images = false;
+    else if (a === '--sync-gallery') opts.syncGallery = true;
     else if (a === '--out') opts.outDir = argv[++i] ?? refuse('--out needs a directory.');
+    else if (a === '--index') opts.indexPath = argv[++i] ?? refuse('--index needs a file path.');
+    else if (a === '--delay') {
+      const ms = Number(argv[++i]);
+      if (!Number.isFinite(ms) || ms < 0) refuse('--delay needs a non-negative number of milliseconds.');
+      opts.delayMs = ms;
+    }
     else if (a.startsWith('--')) refuse(`unknown option ${a}.`);
     else if (opts.exportDir) refuse(`one export directory only (got ${basename(a)} too).`);
     else opts.exportDir = a;
   }
-  if (!opts.exportDir) refuse('usage: node scripts/install-consortium.mjs <export-dir> [--fixture [--no-images]] [--out <dir>]');
+  if (opts.syncGallery) {
+    if (opts.exportDir) refuse('--sync-gallery operates on an installed directory and takes no export directory.');
+    return opts;
+  }
+  if (!opts.exportDir) refuse('usage: node scripts/install-consortium.mjs <export-dir> [--fixture [--no-images]] [--out <dir>] | --sync-gallery [--out <dir>] [--index <path>] [--delay <ms>]');
   if (!opts.images && !opts.fixture) refuse('--no-images is allowed only with --fixture: a real install copies its photos into the site.');
   return opts;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
-    await installConsortium(parseArgs(process.argv.slice(2)));
+    const opts = parseArgs(process.argv.slice(2));
+    if (opts.syncGallery) await syncGalleryPhotos(opts);
+    else await installConsortium(opts);
   } catch (err) {
     console.error(err.message);
     process.exit(1);

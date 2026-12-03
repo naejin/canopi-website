@@ -21,7 +21,10 @@ type Row = Record<string, unknown>;
 // (OO1's DB.selectObjects and selectArrays take a BindingSpec; the adapter only passes arrays of
 // strings and numbers.)
 export interface Db { selectObjects(sql: string, bind?: (string | number)[]): Row[]; selectArrays(sql: string, bind?: (string | number)[]): unknown[][] }
-export interface SourceOptions { images: Record<string, string> }
+export interface SourceOptions {
+  images: Record<string, string>;
+  gallery?: Record<string, Record<string, string>>;
+}
 
 const str = (v: unknown): string | null => (v === null || v === undefined ? null : String(v));
 const num = (v: unknown): number | null => (v === null || v === undefined ? null : Number(v));
@@ -533,6 +536,7 @@ export function createSqliteSource(db: Db, options: SourceOptions): PlantSource 
       let gallery: Details['gallery'];
       if (hasGalleryTable) {
         const localHero = options.images[id];
+        const localGallery = options.gallery?.[id];
         const heroRemoteUrl = imageRow ? str(imageRow.url) : null;
         gallery = db
           .selectObjects(
@@ -548,10 +552,13 @@ export function createSqliteSource(db: Db, options: SourceOptions): PlantSource 
           .flatMap((gr) => {
             const rawUrl = str(gr.url);
             if (!rawUrl) return [];
-            const url = localHero && heroRemoteUrl && rawUrl === heroRemoteUrl ? localHero : galleryDisplayUrl(rawUrl);
+            const role = str(gr.role) ?? 'overall';
+            const localRoleUrl = localGallery?.[role];
+            const url = localRoleUrl
+              ?? (localHero && heroRemoteUrl && rawUrl === heroRemoteUrl ? localHero : galleryDisplayUrl(rawUrl));
             return [{
               url,
-              role: str(gr.role) ?? 'overall',
+              role,
               rank: num(gr.rank) ?? 1,
               width: num(gr.width),
               height: num(gr.height),

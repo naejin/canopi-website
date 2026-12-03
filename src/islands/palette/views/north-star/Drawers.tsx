@@ -1356,18 +1356,13 @@ function DossierDrawer({ rep, id }: { rep: PaletteReport; id: PlantId }) {
   }, [id]);
   const galleryItems = useMemo(() => {
     const out: { role: string; url: string | null; credit: string | null; licence: string | null; sourcePageUrl: string | null }[] = [];
-    if (taxon.image?.url && taxon.image.url.startsWith('/')) {
-      out.push({
-        role: 'overall',
-        url: taxon.image.url,
-        credit: taxon.image.credit,
-        licence: taxon.image.licence,
-        sourcePageUrl: taxon.image.source_page_url,
-      });
-    }
+    const seenRoles = new Set<string>();
+    const seenUrls = new Set<string>();
     if (details?.gallery?.length) {
       for (const g of details.gallery) {
-        if (g.url && g.url.startsWith('/') && !out.some((x) => x.role === g.role)) {
+        if (g.url && g.url.startsWith('/') && !seenRoles.has(g.role)) {
+          seenRoles.add(g.role);
+          seenUrls.add(g.url);
           out.push({
             role: g.role,
             url: g.url,
@@ -1378,11 +1373,21 @@ function DossierDrawer({ rep, id }: { rep: PaletteReport; id: PlantId }) {
         }
       }
     }
+    if (taxon.image?.url && taxon.image.url.startsWith('/') && !seenUrls.has(taxon.image.url) && !seenRoles.has('overall')) {
+      out.unshift({
+        role: 'overall',
+        url: taxon.image.url,
+        credit: taxon.image.credit,
+        licence: taxon.image.licence,
+        sourcePageUrl: taxon.image.source_page_url,
+      });
+    }
     if (!out.length) {
       out.push({ role: 'overall', url: null, credit: null, licence: null, sourcePageUrl: null });
     }
     return out;
   }, [taxon.image, details?.gallery]);
+  const roleLabel = (role: string) => T(`ns.dossier.role.${role}`) || role;
   const activePhoto = galleryItems[roleIdx] ?? galleryItems[0];
   const lightboxItems: LightboxPhoto[] = useMemo(
     () => galleryItems.filter((g): g is LightboxPhoto => typeof g.url === 'string' && g.url.length > 0),
@@ -1488,16 +1493,17 @@ function DossierDrawer({ rep, id }: { rep: PaletteReport; id: PlantId }) {
                 aria-label={T('ns.lightbox.openAria', { plant: taxCommonName(taxon) })}
                 onClick={() => {
                   if (lightboxItems.length === 0) return;
+                  const activeLightboxIdx = activePhoto.url ? lightboxItems.findIndex((x) => x.url === activePhoto.url) : 0;
                   nsLightbox.value = {
                     items: lightboxItems,
-                    initialIdx: Math.min(roleIdx, lightboxItems.length - 1),
+                    initialIdx: activeLightboxIdx >= 0 ? activeLightboxIdx : Math.min(roleIdx, lightboxItems.length - 1),
                     taxonName: taxCommonName(taxon),
                     canonicalName: taxon.canonical_name,
                     returnFocusTo: zoomBtnRef.current,
                   };
                 }}
               >
-                <img class="dossier-img" src={activePhoto.url} width={112} height={112} alt={`${taxCommonName(taxon)} (${activePhoto.role})`} />
+                <img class="dossier-img" src={activePhoto.url} width={112} height={112} alt={`${taxCommonName(taxon)} (${roleLabel(activePhoto.role)})`} />
                 <span class="herbarium-zoom-cue" aria-hidden="true">⤢</span>
               </button>
             ) : (
@@ -1577,7 +1583,7 @@ function DossierDrawer({ rep, id }: { rep: PaletteReport; id: PlantId }) {
             </button>
           </div>
           {galleryItems.length > 1 && (
-            <div class="pulse-chips" role="group" aria-label={T('ns.dossier.title')}>
+            <div class="pulse-chips" role="group" aria-label={T('ns.lightbox.rolesAria')}>
               {galleryItems.map((g, i) => (
                 <button
                   key={g.role}
@@ -1586,7 +1592,7 @@ function DossierDrawer({ rep, id }: { rep: PaletteReport; id: PlantId }) {
                   aria-pressed={i === roleIdx ? 'true' : 'false'}
                   onClick={() => setRoleIdx(i)}
                 >
-                  {g.role}
+                  {roleLabel(g.role)}
                 </button>
               ))}
             </div>
