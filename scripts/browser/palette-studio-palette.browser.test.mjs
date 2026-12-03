@@ -297,3 +297,178 @@ test('3-Zone Workbench: unified Studio Top Bar (0px shift, site menu, theme, lan
   assert.equal(await page1280.evaluate(() => !!document.querySelector('.right-wing.drawer')), false, '1280px opening Left Wing auto-parks Right Wing');
   assert.deepEqual(await pageErrorsOf(page1280), [], 'zero console/page errors at 1280px');
 });
+
+test('Stage 3 Polish: Picker hover/focus preview, verdict-delta highlight, keyboard shortcuts & static gallery JSON @real-data', async () => {
+  const page = await openSuggestedPalette({ width: 1440, theme: 'light' });
+
+  // 1. Static gallery JSON check: #ct-data carries galleryFile reference (no inline gallery map)
+  const pageDataCheck = await page.evaluate(() => {
+    const raw = JSON.parse(document.getElementById('ct-data')?.textContent ?? '{}');
+    return {
+      hasInlineGallery: raw.gallery !== undefined,
+      galleryUrl: raw.galleryFile?.url ?? '',
+    };
+  });
+  assert.equal(pageDataCheck.hasInlineGallery, false, '#ct-data does not inline gallery map');
+  assert.match(pageDataCheck.galleryUrl, /^\/data\/consortium\/gallery\.r-[0-9a-f]{16}\.[0-9a-f]{12}\.json$/, '#ct-data names digest-bearing static gallery JSON');
+
+  // 2. Top-bar tooltip hints for [, ], /
+  const hints = await page.evaluate(() => ({
+    place: document.querySelector('.place-pill')?.getAttribute('title') ?? '',
+    atlas: document.querySelector('.studio-right .bar-btn:not(.bar-btn-add)')?.getAttribute('title') ?? '',
+    add: document.querySelector('.bar-btn-add')?.getAttribute('title') ?? '',
+  }));
+  assert.ok(hints.place.includes('([)'), `place-pill title hints "[" (got ${JSON.stringify(hints.place)})`);
+  assert.ok(hints.atlas.includes('(])'), `Atlas button title hints "]" (got ${JSON.stringify(hints.atlas)})`);
+  assert.ok(hints.add.includes('(/)'), `Add plant button title hints "/" (got ${JSON.stringify(hints.add)})`);
+
+  // 3. Keyboard shortcuts: [ toggles Left Wing, ] toggles Right Wing, / opens Picker and focuses #picker-search
+  await page.evaluate(() => { (document.activeElement)?.blur?.(); });
+  await page.keyboard.press('[');
+  assert.ok(await has(page, '.land-panel[role="complementary"]', 4_000), '"[" opens Left Wing');
+  await page.keyboard.press('[');
+  await page.waitForFunction(() => !document.querySelector('.land-panel'), { timeout: 4_000 });
+
+  await page.keyboard.press(']');
+  assert.ok(await has(page, '.right-wing.drawer[role="complementary"]', 4_000), '"]" opens Right Wing');
+  await page.keyboard.press(']');
+  await page.waitForFunction(() => !document.querySelector('.right-wing.drawer'), { timeout: 4_000 });
+
+  // Modifiers (Ctrl/Alt) must NOT toggle wings
+  await page.keyboard.down('Control');
+  await page.keyboard.press('[');
+  await page.keyboard.up('Control');
+  assert.equal(await page.evaluate(() => !!document.querySelector('.land-panel')), false, 'Ctrl+[ does not toggle Left Wing');
+
+  // "/" opens Right Wing to Picker and focuses #picker-search
+  await page.keyboard.press('/');
+  assert.ok(await has(page, '.right-wing #picker-search', 6_000), '"/" opens Right Wing to Picker');
+  await page.waitForFunction(() => document.activeElement?.id === 'picker-search', { timeout: 4_000 });
+
+  // While focus is inside #picker-search (<input>), [ and ] must NOT toggle wings
+  await page.keyboard.type('[]');
+  const inputGuard = await page.evaluate(() => ({
+    val: document.getElementById('picker-search')?.value ?? '',
+    landOpen: !!document.querySelector('.land-panel'),
+    rightOpen: !!document.querySelector('.right-wing.drawer'),
+  }));
+  assert.equal(inputGuard.val, '[]', 'typing [ and ] inside #picker-search enters characters normally');
+  assert.equal(inputGuard.landOpen, false, '"[" inside #picker-search does not open Left Wing');
+  assert.equal(inputGuard.rightOpen, true, '"]" inside #picker-search does not close Right Wing');
+
+  // Clear search so candidate rows with phenology are visible
+  await page.evaluate(() => {
+    const inp = document.getElementById('picker-search');
+    if (inp) {
+      inp.value = '';
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  });
+  await page.waitForFunction(() => document.querySelectorAll('.picker-row-v7 .mini-year').length > 0, { timeout: 6_000 });
+
+  // 4. Picker Hover/Focus Preview -> Center Board (job tiles + Bloom & Fruit calendar, zero layout shift)
+  const heightsBefore = await page.evaluate(() => ({
+    jobStrip: Math.round(document.querySelector('.job-strip')?.getBoundingClientRect().height ?? 0),
+    yearTable: Math.round(document.querySelector('.year-table')?.getBoundingClientRect().height ?? 0),
+  }));
+
+  // Find a candidate picker row (not yet in palette) that has a MiniYearRibbon so we verify both job and phenology preview
+  const targetIdx = await page.evaluate(() => {
+    const rows = [...document.querySelectorAll('.picker-row-v7')];
+    const candIdx = rows.findIndex((r) => r.querySelector('.mini-year') && r.querySelector('.btn-primary'));
+    if (candIdx >= 0) return candIdx;
+    const anyIdx = rows.findIndex((r) => r.querySelector('.mini-year'));
+    return anyIdx >= 0 ? anyIdx : 0;
+  });
+  const targetRow = (await page.$$('.picker-row-v7'))[targetIdx];
+  assert.ok(targetRow, 'candidate picker row exists');
+  await targetRow.hover();
+
+  await page.waitForFunction(
+    () => document.querySelectorAll('.job-cell[data-preview-job="true"]').length > 0,
+    { timeout: 4_000 },
+  );
+  const previewOnHover = await page.evaluate(() => ({
+    jobCount: document.querySelectorAll('.job-cell[data-preview-job="true"]').length,
+    phenoCount: document.querySelectorAll('.yr-sum-cell[data-preview-pheno]').length,
+    jobStripH: Math.round(document.querySelector('.job-strip')?.getBoundingClientRect().height ?? 0),
+    yearTableH: Math.round(document.querySelector('.year-table')?.getBoundingClientRect().height ?? 0),
+  }));
+  assert.ok(previewOnHover.jobCount > 0, 'hovering candidate highlights filled job tiles on Center Board');
+  assert.ok(previewOnHover.phenoCount > 0, 'hovering candidate previews bloom/fruit months on Bloom & Fruit calendar');
+  assert.ok(Math.abs(previewOnHover.jobStripH - heightsBefore.jobStrip) <= 1, 'zero layout shift on job strip during preview');
+  assert.ok(Math.abs(previewOnHover.yearTableH - heightsBefore.yearTable) <= 1, 'zero layout shift on calendar during preview');
+
+  // Move mouse away -> preview clears cleanly
+  await page.mouse.move(10, 10);
+  await page.waitForFunction(
+    () => document.querySelectorAll('.job-cell[data-preview-job="true"]').length === 0
+      && document.querySelectorAll('.yr-sum-cell[data-preview-pheno]').length === 0,
+    { timeout: 4_000 },
+  );
+
+  // Keyboard focus on candidate row -> preview activates, then Escape closes Picker and clears preview
+  await page.evaluate((idx) => {
+    document.querySelectorAll('.picker-row-v7 .picker-row-open')[idx]?.focus();
+  }, targetIdx);
+  await page.waitForFunction(
+    () => document.querySelectorAll('.job-cell[data-preview-job="true"]').length > 0,
+    { timeout: 4_000 },
+  );
+  await closeDrawerWithEscape(page);
+  await page.waitForFunction(
+    () => document.querySelectorAll('.job-cell[data-preview-job="true"]').length === 0
+      && document.querySelectorAll('.yr-sum-cell[data-preview-pheno]').length === 0,
+    { timeout: 4_000 },
+  );
+
+  // 5. Site-Change Verdict-Delta Highlight (Your Land extreme pH edit flips at least one plant verdict -> ~1.2s highlight)
+  await page.keyboard.press('[');
+  assert.ok(await has(page, '.land-panel[role="complementary"]', 4_000), 'Left Wing opens for site edit');
+  await clickNth(page, '.land-panel .tune-details summary', 0);
+  assert.ok(await has(page, '.land-panel .tune-body .tuner-group', 4_000), 'Soil fine-tune expands');
+  const rowHBefore = await page.evaluate(() => Math.round(document.querySelector('.plant-row')?.getBoundingClientRect().height ?? 0));
+  // Set soil pH to 4.0 (acidic) to trigger fit verdict deltas on Mediterranean/neutral starter plants
+  const phChanged = await page.evaluate(() => {
+    const phInput = document.getElementById('ph-input');
+    if (!phInput) return false;
+    phInput.value = '4.0';
+    phInput.dispatchEvent(new Event('input', { bubbles: true }));
+    phInput.dispatchEvent(new Event('change', { bubbles: true }));
+    return true;
+  });
+  assert.ok(phChanged, 'soil pH numeric input found and edited in Your Land');
+  await page.waitForFunction(
+    () => document.querySelectorAll('.plant-row[data-verdict-delta="true"]').length > 0,
+    { timeout: 4_000 },
+  );
+  const deltaInfo = await page.evaluate(() => ({
+    deltaCount: document.querySelectorAll('.plant-row[data-verdict-delta="true"]').length,
+    rowHAfter: Math.round(document.querySelector('.plant-row')?.getBoundingClientRect().height ?? 0),
+  }));
+  assert.ok(deltaInfo.deltaCount > 0, 'site edit highlights verdict-changed plant rows with data-verdict-delta="true"');
+  assert.ok(Math.abs(deltaInfo.rowHAfter - rowHBefore) <= 1, 'zero layout shift during verdict-delta highlight');
+  await page.waitForFunction(
+    () => document.querySelectorAll('.plant-row[data-verdict-delta="true"]').length === 0,
+    { timeout: 3_000 },
+  );
+
+  // 6. PhotoLightbox blocks [, ], / shortcuts and uses local-only gallery photos from static JSON
+  await page.keyboard.press('['); // close Left Wing
+  await page.waitForFunction(() => !document.querySelector('.land-panel'), { timeout: 4_000 });
+  await clickNth(page, '.plant-row .plant-open', 0);
+  assert.ok(await has(page, '.right-wing .herbarium-zoom-btn', 6_000), 'Dossier opens with hero zoom button');
+  const dossierImgs = await page.evaluate(() =>
+    [...document.querySelectorAll('.right-wing img')].map((img) => img.getAttribute('src') ?? '').filter(Boolean),
+  );
+  assert.ok(dossierImgs.every((src) => src.startsWith('/')), `all Dossier images are local-only (got: ${JSON.stringify(dossierImgs)})`);
+  await clickNth(page, '.right-wing .herbarium-zoom-btn', 0);
+  assert.ok(await has(page, '.photo-lightbox-backdrop', 4_000), 'PhotoLightbox opens');
+  await page.keyboard.press('[');
+  assert.equal(await page.evaluate(() => !!document.querySelector('.land-panel')), false, '"[" is blocked while PhotoLightbox is open');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !document.querySelector('.photo-lightbox-backdrop'), { timeout: 4_000 });
+
+  assert.ok((await horizontalOverflow(page)) <= 1, 'zero horizontal overflow across Stage 3 flows');
+  assert.deepEqual(await pageErrorsOf(page), [], 'zero console/page errors across Stage 3 flows');
+});
