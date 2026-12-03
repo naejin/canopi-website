@@ -313,7 +313,7 @@ body:has(.ns-studio) > .site-header { display: none; }
   .studio-bar-sep { display: none; }
   .studio-brand-btn { min-height: 44px; padding: 0 6px; }
   .place-pill { min-height: 44px; padding: 0 9px; font-size: 13px; max-width: 34vw; }
-  .seg button { min-height: 40px; padding: 0 9px; font-size: 13px; }
+  .seg button { min-height: 44px; padding: 0 9px; font-size: 13px; }
   .bar-btn { min-height: 44px; }
   .bar-btn-more { min-width: 44px; }
   .more-menu button,
