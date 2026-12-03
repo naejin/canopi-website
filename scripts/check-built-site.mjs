@@ -407,7 +407,13 @@ for (const lang of locales) {
   assert.equal(pageData?.releaseId, consortiumIndex.release_id, `${path}: the island gets the release id`);
   assert.deepEqual(pageData?.db, { url: consortiumIndex.files[0].url, sha256: consortiumIndex.files[0].sha256, bytes: consortiumIndex.files[0].bytes, rawSha256: consortiumIndex.files[0].raw_sha256, rawBytes: consortiumIndex.files[0].raw_bytes }, `${path}: the island gets the installed database`);
   assert.deepEqual(pageData?.climates, consortiumIndex.climates.map((c) => c.toLowerCase()), `${path}: the island gets the installed climates`);
-  assert.deepEqual(pageData?.gallery ?? {}, consortiumIndex.gallery ?? {}, `${path}: the island gets the installed gallery map`);
+  assert.equal(pageData?.gallery, undefined, `${path}: gallery map is not inlined in #ct-data`);
+  const gf = consortiumIndex.gallery_file ?? null;
+  assert.deepEqual(
+    pageData?.galleryFile ?? null,
+    gf ? { url: gf.url, sha256: gf.sha256, bytes: gf.bytes } : null,
+    `${path}: the island gets the installed gallery_file reference`,
+  );
   // The names file (always named since PP-C 0b): its reference; the page never preloads it (Find
   // fetches it after first paint).
   const sn = consortiumIndex.search_names;
@@ -471,8 +477,9 @@ assert.ok(!existsSync(join(root, 'fr', 'guilde')), 'no /fr/guilde/: French is /f
 assert.notEqual(consortiumIndex.canopi_db_sha256, '0'.repeat(64), 'consortium: a real install, never the fixture');
 const consortiumInstall = verifyInstall(join(root, 'data', 'consortium'), consortiumIndex);
 assert.ok(consortiumInstall.databases > 0 && consortiumInstall.images > 0, 'consortium: database and photos');
-const galleryEntries = Object.values(consortiumIndex.gallery ?? {}).reduce((n, roles) => n + Object.keys(roles).length, 0);
-assert.ok(galleryEntries > 0, 'consortium: vendored plant_gallery role photos in palette-index.json');
+assert.equal(consortiumIndex.gallery, undefined, 'consortium: palette-index.json does not inline gallery entries');
+const galleryEntries = consortiumIndex.gallery_file?.entries ?? 0;
+assert.ok(galleryEntries > 0 && consortiumInstall.gallery === galleryEntries, 'consortium: vendored plant_gallery role photos in static gallery_file asset');
 for (const gone of ['manifest.json', 'labels.json', 'SHA256SUMS', 'tropical.json', 'temperate.json', 'mediterranean.json', 'palette-index.json']) assert.ok(!existsSync(join(root, 'data', 'consortium', gone)), `consortium: ${gone} is not served`);
 
 // Review B5 follow-up: a browser test run writes a marker file into dist/client and removes it when

@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import {
-  installConsortium, syncGalleryPhotos, verifyInstall, thumbnailUrl, databaseName, namesFileName, indexProblem, releaseVerifyProblem, stagingDirFor,
+  installConsortium, syncGalleryPhotos, verifyInstall, thumbnailUrl, databaseName, namesFileName, galleryFileName, galleryMapProblem, indexProblem, releaseVerifyProblem, stagingDirFor,
   DEFAULT_OUT, DATA_DIR, INDEX_PATH, STAGING_DIR, USER_AGENT, CANOPI_DATA_DIR, MAX_GZIP_BYTES,
 } from './install-consortium.mjs';
 import { writeFixtureExport, FIXTURE_RELEASE, FIXTURE_TRY, FIXTURE_CREDITS, FIXTURE_GRID_SHA256, FIXTURE_ADDITIONS, UNDECLARED_EXTRA, DECLARED_COLUMN } from './fixtures/consortium-v2/make-fixture.mjs';
@@ -569,25 +569,35 @@ test('schema 4.10 plant_gallery vendoring: reuses hero file, downloads distinct 
   assert.equal(sum.gallery.downloaded, 2);
   const idx = JSON.parse(readFileSync(join(out1, 'palette-index.json'), 'utf8'));
   assert.equal(indexProblem(idx), null);
-  assert.equal(idx.gallery[plant1Id].overall, idx.images[plant1Id], 'overall reuses hero local path');
-  assert.match(idx.gallery[plant1Id].leaf, new RegExp(`^/data/consortium/images/${plant1Id}\\.leaf\\.[0-9a-f]{12}\\.jpg$`));
-  assert.match(idx.gallery[plant1Id].flower, new RegExp(`^/data/consortium/images/${plant1Id}\\.flower\\.[0-9a-f]{12}\\.jpg$`));
+  assert.equal(idx.gallery, undefined, 'gallery map is never inlined in palette-index.json');
+  assert.ok(idx.gallery_file, 'gallery_file reference is written to palette-index.json');
+  assert.equal(idx.gallery_file.file, galleryFileName(idx.release_id, idx.gallery_file.sha256));
+  assert.equal(idx.gallery_file.entries, 3);
+  const galleryMap = JSON.parse(readFileSync(join(out1, idx.gallery_file.file), 'utf8'));
+  assert.equal(galleryMap[plant1Id].overall, idx.images[plant1Id], 'overall reuses hero local path');
+  assert.match(galleryMap[plant1Id].leaf, new RegExp(`^/data/consortium/images/${plant1Id}\\.leaf\\.[0-9a-f]{12}\\.jpg$`));
+  assert.match(galleryMap[plant1Id].flower, new RegExp(`^/data/consortium/images/${plant1Id}\\.flower\\.[0-9a-f]{12}\\.jpg$`));
   assert.ok(calls.some((c) => c.url.includes('/500px-FixtureLeaf.jpg')), 'Wikimedia gallery photo fetches 500px thumb');
   assert.ok(calls.some((c) => c.url.includes('/photos/777/medium.jpg')), 'iNaturalist gallery photo fetches medium thumb');
-  assert.equal(verifyInstall(out1, idx).images, Object.keys(idx.images).length + 2);
+  const verified1 = verifyInstall(out1, idx);
+  assert.equal(verified1.images, Object.keys(idx.images).length + 2);
+  assert.equal(verified1.gallery, 3);
 
-  // 2. indexProblem & verifyInstall catch broken gallery entries and missing files.
-  assert.match(indexProblem({ ...idx, gallery: { 'not-a-uuid': { leaf: '/data/consortium/images/a.jpg' } } }), /not a plant UUID/);
-  assert.match(indexProblem({ ...idx, gallery: { [plant1Id]: { bark: '/data/consortium/images/a.jpg' } } }), /not a known gallery role/);
-  assert.match(indexProblem({ ...idx, gallery: { [plant1Id]: { leaf: 'https://example.org/a.jpg' } } }), /not a local/);
-  const leafFile = idx.gallery[plant1Id].leaf.split('/').pop();
+  // 2. indexProblem, galleryMapProblem & verifyInstall catch inline gallery, broken entries, and missing files.
+  assert.match(indexProblem({ ...idx, gallery: {} }), /inline gallery/);
+  assert.match(indexProblem({ ...idx, gallery_file: { ...idx.gallery_file, file: 'gallery.json' } }), /not a digest-bearing gallery file/);
+  assert.match(galleryMapProblem({ 'not-a-uuid': { leaf: '/data/consortium/images/a.jpg' } }), /not a plant UUID/);
+  assert.match(galleryMapProblem({ [plant1Id]: { bark: '/data/consortium/images/a.jpg' } }), /not a known gallery role/);
+  assert.match(galleryMapProblem({ [plant1Id]: { leaf: 'https://example.org/a.jpg' } }), /not a local/);
+  const leafFile = galleryMap[plant1Id].leaf.split('/').pop();
   rmSync(join(out1, 'images', leafFile));
   assert.throws(() => verifyInstall(out1, idx), new RegExp(`images/${leafFile.replace(/\./g, '\\.')} is missing`));
 
   // 3. syncGalleryPhotos backfills from hero-only state (reusing hero) and is idempotent on second run.
   const idxNoGallery = { ...idx };
-  delete idxNoGallery.gallery;
-  const flowerFile = idx.gallery[plant1Id].flower.split('/').pop();
+  rmSync(join(out1, idx.gallery_file.file));
+  delete idxNoGallery.gallery_file;
+  const flowerFile = galleryMap[plant1Id].flower.split('/').pop();
   rmSync(join(out1, 'images', flowerFile));
   writeFileSync(join(out1, 'palette-index.json'), `${JSON.stringify(idxNoGallery, null, 2)}\n`);
   const syncCalls1 = [];

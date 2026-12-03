@@ -696,4 +696,8 @@ test('schema 4.10 plant_gallery: exact role order, local-first hero substitution
   );
   assert.equal(dLocal.gallery[3].url, localGallery[chestnutId].flower);
   assert.equal(dLocal.gallery[6].url, localGallery[chestnutId].fruit);
+
+  // Async gallery resolver (used in-browser when fetching static gallery.<release>.<digest>.json) produces identical local URLs.
+  const dAsync = await createSqliteSource(copy.db, { images, gallery: async () => localGallery }).details(chestnutId, 'Temperate', 'en');
+  assert.deepEqual(dAsync.gallery, dLocal.gallery, 'async gallery resolver yields identical local gallery URLs');
 });

@@ -53,6 +53,8 @@ const db = index.files[0];
 // reference only, fetched by Find after first paint, never preloaded.
 type NamesRef = { url: string; sha256: string; bytes: number; raw_sha256: string; raw_bytes: number };
 const searchNames = (index as { search_names: NamesRef }).search_names;
+type GalleryFileRef = { url: string; sha256: string; bytes: number; entries: number };
+const galleryFile = (index as { gallery_file?: GalleryFileRef }).gallery_file ?? null;
 const countryCodes = (c: Record<string, boolean>) => ({ checked: Object.keys(c).filter((k) => c[k]).join(' '), unchecked: Object.keys(c).filter((k) => !c[k]).join(' '), zones: zonesByCountry(Object.keys(c)) });
 // Each country's time zones from Node's CLDR data (the same the browser's Intl.Locale has), so the
 // island's country guess never asks the browser for all of them (store.zonesOfCountry; about 3.4 KB gzip).
@@ -70,7 +72,7 @@ const data = {
   // country line shows its final guess and "not checked" note in its first frame (N2 layout shift).
   countries: countryCodes(index.countries),
   images: index.images,
-  gallery: (index as { gallery?: Record<string, Record<string, string>> }).gallery ?? {},
+  galleryFile: galleryFile ? { url: galleryFile.url, sha256: galleryFile.sha256, bytes: galleryFile.bytes } : null,
   guide,
   // The title of each guide the plant dialog links (data/palette-guides.ts), in the guide language
   // (slug → title; views/details/Details.tsx).

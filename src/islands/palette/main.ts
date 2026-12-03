@@ -33,12 +33,35 @@ const getLoader = () => (loader ??= import('./data/load.ts').catch((err: unknown
 
 // The browser-test build's hook chunk (test-hook.ts), once asked for; null in a production build.
 let testHook: Promise<unknown> | null = null;
+type GalleryMap = Record<string, Record<string, string>>;
+let galleryCache: { url: string; promise: Promise<GalleryMap> } | null = null;
+function loadGalleryMap(url: string): Promise<GalleryMap> {
+  if (galleryCache?.url === url) return galleryCache.promise;
+  const promise = fetch(url, { credentials: 'same-origin' })
+    .then((res) => {
+      if (!res.ok) throw new Error(`gallery HTTP ${res.status}`);
+      return res.json() as Promise<unknown>;
+    })
+    .then((raw) => (raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as GalleryMap) : {}))
+    .catch(() => {
+      if (galleryCache?.url === url) galleryCache = null;
+      return {};
+    });
+  galleryCache = { url, promise };
+  return promise;
+}
 // Retry opens a new database: the one opened before is closed first (store.setSource).
 async function open(data: PageData): Promise<void> {
   load.value = { status: 'loading', error: null };
   slow.value = false;
   loadProgress.value = null;
   setSource(null);
+  const galleryResolver = data.gallery
+    ? data.gallery
+    : data.galleryFile
+      ? () => loadGalleryMap(data.galleryFile!.url)
+      : undefined;
+  if (typeof galleryResolver === 'function') void galleryResolver();
   let LoadError: Loader['LoadError'] | null = null;
   try {
     const mod = await getLoader();
@@ -49,7 +72,7 @@ async function open(data: PageData): Promise<void> {
     });
     let source;
     try {
-      source = mod.createSqliteSource(opened.db, { images: data.images, gallery: data.gallery });
+      source = mod.createSqliteSource(opened.db, { images: data.images, gallery: galleryResolver });
     } catch (err) {
       opened.db.close(); // never left open (pre-push review 4)
       throw err;

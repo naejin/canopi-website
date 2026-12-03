@@ -21,9 +21,10 @@ type Row = Record<string, unknown>;
 // (OO1's DB.selectObjects and selectArrays take a BindingSpec; the adapter only passes arrays of
 // strings and numbers.)
 export interface Db { selectObjects(sql: string, bind?: (string | number)[]): Row[]; selectArrays(sql: string, bind?: (string | number)[]): unknown[][] }
+export type GalleryMap = Record<string, Record<string, string>>;
 export interface SourceOptions {
   images: Record<string, string>;
-  gallery?: Record<string, Record<string, string>>;
+  gallery?: GalleryMap | (() => Promise<GalleryMap>);
 }
 
 const str = (v: unknown): string | null => (v === null || v === undefined ? null : String(v));
@@ -536,7 +537,8 @@ export function createSqliteSource(db: Db, options: SourceOptions): PlantSource 
       let gallery: Details['gallery'];
       if (hasGalleryTable) {
         const localHero = options.images[id];
-        const localGallery = options.gallery?.[id];
+        const galleryMap = typeof options.gallery === 'function' ? await options.gallery() : options.gallery;
+        const localGallery = galleryMap?.[id];
         const usedLocalRoles = new Set<string>();
         const heroRemoteUrl = imageRow ? str(imageRow.url) : null;
         gallery = db

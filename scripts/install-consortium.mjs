@@ -126,6 +126,8 @@ const isObject = (v) => typeof v === 'object' && v !== null && !Array.isArray(v)
 export const databaseName = (release, rawSha, climate = null, schema = LATEST_SCHEMA) => `consortium-v${schema}.${release}.${climate ? `${climate.toLowerCase()}.` : ''}${rawSha.slice(0, 12)}.sqlite.gz`;
 // The names file's name (schema 4): names.<release>.<12 hex of the raw TSV's sha256>.tsv.gz.
 export const namesFileName = (release, rawSha) => `names.${release}.${rawSha.slice(0, 12)}.tsv.gz`;
+// The gallery map's name: gallery.<release>.<12 hex of the JSON bytes' sha256>.json.
+export const galleryFileName = (release, digest) => `gallery.${release}.${digest.slice(0, 12)}.json`;
 const NAMES_KEYS = ['file', 'sha256', 'bytes', 'raw_sha256', 'raw_bytes', 'rows', 'core_raw_sha256'];
 
 export const isHttpUrl = (value) => {
@@ -653,13 +655,54 @@ export async function verifyExport(dir, { fixture = false, work, log = console.l
   return { manifest, databases, facts, names, tryList: { entry: tryEntry, bytes: tryBytes }, credits: { entry: creditEntry, bytes: creditBytes } };
 }
 
+// Builds the digest-named static gallery JSON artifact from a Map(uuid:role -> { name }) or plain object.
+export function buildGalleryArtifact(releaseId, galleryInput = new Map()) {
+  const gallery = {};
+  if (galleryInput instanceof Map) {
+    for (const [key, file] of [...galleryInput].sort(([a], [b]) => (a < b ? -1 : 1))) {
+      const [id, role] = key.split(':');
+      (gallery[id] ??= {})[role] = `${IMAGE_BASE}${file.name}`;
+    }
+  } else if (isObject(galleryInput)) {
+    for (const id of Object.keys(galleryInput).sort()) {
+      const roles = galleryInput[id];
+      if (!isObject(roles)) continue;
+      const sortedRoles = {};
+      for (const role of Object.keys(roles).sort()) sortedRoles[role] = roles[role];
+      if (Object.keys(sortedRoles).length) gallery[id] = sortedRoles;
+    }
+  }
+  const entries = Object.values(gallery).reduce((n, roles) => n + Object.keys(roles).length, 0);
+  if (!entries) return null;
+  const bytes = Buffer.from(JSON.stringify(gallery));
+  const digest = sha256(bytes);
+  const file = galleryFileName(releaseId, digest);
+  return {
+    gallery,
+    bytes,
+    ref: { file, url: `${PUBLIC_BASE}${file}`, sha256: digest, bytes: bytes.length, entries },
+  };
+}
+
+// Validates the shape of a parsed gallery JSON map ({ uuid: { role: "/data/consortium/images/..." } }).
+export function galleryMapProblem(gallery) {
+  if (!isObject(gallery)) return 'the gallery map is not an object.';
+  for (const [id, roles] of Object.entries(gallery)) {
+    if (!UUID.test(id)) return `the gallery key ${JSON.stringify(id)} is not a plant UUID.`;
+    if (!isObject(roles)) return `the gallery entry for ${id} is not an object.`;
+    for (const [role, path] of Object.entries(roles)) {
+      if (!GALLERY_ROLES.includes(role)) return `the gallery role ${JSON.stringify(role)} for ${id} is not a known gallery role.`;
+      if (typeof path !== 'string' || !path.startsWith(IMAGE_BASE) || !SAFE_NAME.test(path.slice(IMAGE_BASE.length))) return `the gallery image ${JSON.stringify(path)} is not a local ${IMAGE_BASE} file.`;
+    }
+  }
+  return null;
+}
+
 // The index the site reads at build time (design check A4). Plain data, stable key order.
 export function buildIndex(manifest, facts, photos, galleryPhotos = new Map()) {
-  const gallery = {};
-  for (const [key, file] of [...galleryPhotos].sort(([a], [b]) => (a < b ? -1 : 1))) {
-    const [id, role] = key.split(':');
-    (gallery[id] ??= {})[role] = `${IMAGE_BASE}${file.name}`;
-  }
+  const galleryArtifact = galleryPhotos && typeof galleryPhotos === 'object' && 'ref' in galleryPhotos
+    ? galleryPhotos
+    : buildGalleryArtifact(manifest.release_id, galleryPhotos);
   return {
     format_version: manifest.format_version,
     schema_version: manifest.schema_version,
@@ -672,7 +715,7 @@ export function buildIndex(manifest, facts, photos, galleryPhotos = new Map()) {
     countries: Object.fromEntries(Object.entries(facts.countries).sort(([a], [b]) => (a < b ? -1 : 1))),
     names: Object.fromEntries(manifest.climates.map((c) => [c.climate_zone, facts.names[c.climate_zone]])),
     images: Object.fromEntries([...photos].sort(([a], [b]) => (a < b ? -1 : 1)).map(([id, file]) => [id, `${IMAGE_BASE}${file.name}`])),
-    ...(Object.keys(gallery).length ? { gallery } : {}),
+    ...(galleryArtifact ? { gallery_file: galleryArtifact.ref } : {}),
     try_references: { sha256: manifest.try_references.sha256, rows: manifest.try_references.rows, dataset_ids: manifest.try_references.dataset_ids },
     source_credits: { sha256: manifest.source_credits.sha256, ...(manifest.source_credits.rows !== undefined ? { rows: manifest.source_credits.rows } : {}) },
     climate_grid_manifest_sha256: facts.grid,
@@ -705,16 +748,14 @@ export function indexProblem(index) {
     if (!UUID.test(id)) return `the index image key ${JSON.stringify(id)} is not a plant UUID.`;
     if (typeof path !== 'string' || !path.startsWith(IMAGE_BASE) || !SAFE_NAME.test(path.slice(IMAGE_BASE.length))) return `the index image ${JSON.stringify(path)} is not a local ${IMAGE_BASE} file.`;
   }
-  if (index.gallery !== undefined) {
-    if (!isObject(index.gallery)) return 'the index gallery is not an object.';
-    for (const [id, roles] of Object.entries(index.gallery)) {
-      if (!UUID.test(id)) return `the index gallery key ${JSON.stringify(id)} is not a plant UUID.`;
-      if (!isObject(roles)) return `the index gallery entry for ${id} is not an object.`;
-      for (const [role, path] of Object.entries(roles)) {
-        if (!GALLERY_ROLES.includes(role)) return `the index gallery role ${JSON.stringify(role)} for ${id} is not a known gallery role.`;
-        if (typeof path !== 'string' || !path.startsWith(IMAGE_BASE) || !SAFE_NAME.test(path.slice(IMAGE_BASE.length))) return `the index gallery image ${JSON.stringify(path)} is not a local ${IMAGE_BASE} file.`;
-      }
-    }
+  if (index.gallery !== undefined) return 'the index carries inline gallery entries; move them to gallery_file.';
+  if (index.gallery_file !== undefined) {
+    const g = index.gallery_file;
+    if (!isObject(g)) return 'the index gallery_file is not an object.';
+    if (typeof g.file !== 'string' || g.file !== galleryFileName(index.release_id, g.sha256 ?? '') || g.url !== `${PUBLIC_BASE}${g.file}`) return `the index gallery_file ${JSON.stringify(g.file)} is not a digest-bearing gallery file under ${PUBLIC_BASE}.`;
+    if (!HEX64.test(g.sha256 ?? '')) return 'the index gallery_file has no sha256.';
+    if (!Number.isInteger(g.bytes) || g.bytes <= 0 || g.bytes > MAX_FILE_BYTES) return 'the index gallery_file bytes is not a positive integer under 25 MiB.';
+    if (!Number.isInteger(g.entries) || g.entries <= 0) return 'the index gallery_file entries is not a positive integer.';
   }
   // The names file: always named (a bad one refuses the install).
   const n = index.search_names;
@@ -736,7 +777,15 @@ export function verifyInstall(dir, index, { log = console.log } = {}) {
   if (problem) broken(problem);
   if (!existsSync(join(dir, INSTALL_MARK))) broken(`${INSTALL_MARK} is missing.`);
   const namesFile = index.search_names?.file;
-  const allowed = new Set([INSTALL_MARK, 'images', INDEX_FILE, ...index.files.map((f) => f.file), ...(namesFile ? [namesFile] : [])]);
+  const galleryFile = index.gallery_file?.file;
+  const allowed = new Set([
+    INSTALL_MARK,
+    'images',
+    INDEX_FILE,
+    ...index.files.map((f) => f.file),
+    ...(namesFile ? [namesFile] : []),
+    ...(galleryFile ? [galleryFile] : []),
+  ]);
   const stray = readdirSync(dir).filter((n) => !allowed.has(n));
   if (stray.length) broken(`files the index does not name: ${stray.join(', ')}.`);
   for (const f of index.files) {
@@ -755,14 +804,26 @@ export function verifyInstall(dir, index, { log = console.log } = {}) {
     if (gz.length > MAX_FILE_BYTES) broken(`${namesFile} is over 25 MiB, which Cloudflare refuses to serve.`);
     if (gz.length > NAMES_BUDGET_BYTES) log(`Warning: ${namesFile} is ${gz.length} bytes gzipped, over the recorded names budget of ${NAMES_BUDGET_BYTES}; reported, not a failure.`);
   }
-  const galleryPaths = Object.values(index.gallery ?? {}).flatMap((roles) => Object.values(roles));
+  let galleryPaths = [];
+  if (galleryFile) {
+    let raw;
+    try { raw = readFileSync(join(dir, galleryFile)); } catch { broken(`${galleryFile} is missing.`); }
+    if (sha256(raw) !== index.gallery_file.sha256 || raw.length !== index.gallery_file.bytes) broken(`${galleryFile} does not match the index's sha256 and bytes.`);
+    if (raw.length > MAX_FILE_BYTES) broken(`${galleryFile} is over 25 MiB, which Cloudflare refuses to serve.`);
+    let parsed;
+    try { parsed = JSON.parse(raw.toString('utf8')); } catch { broken(`${galleryFile} is not valid JSON.`); }
+    const gProblem = galleryMapProblem(parsed);
+    if (gProblem) broken(`${galleryFile}: ${gProblem}`);
+    galleryPaths = Object.values(parsed).flatMap((roles) => Object.values(roles));
+    if (galleryPaths.length !== index.gallery_file.entries) broken(`${galleryFile} has ${galleryPaths.length} entries, expected ${index.gallery_file.entries}.`);
+  }
   const wanted = new Set([...Object.values(index.images), ...galleryPaths].map((p) => p.slice(IMAGE_BASE.length)));
   const present = existsSync(join(dir, 'images')) ? readdirSync(join(dir, 'images')) : [];
   for (const name of wanted) if (!present.includes(name)) broken(`images/${name} is missing.`);
   const extra = present.filter((n) => !wanted.has(n));
   if (extra.length) broken(`images the index does not name: ${extra.slice(0, 5).join(', ')}.`);
   for (const name of present) if (statSync(join(dir, 'images', name)).size > MAX_FILE_BYTES) broken(`images/${name} is over 25 MiB.`);
-  return { databases: index.files.length, images: wanted.size, names: namesFile ? 1 : 0 };
+  return { databases: index.files.length, images: wanted.size, names: namesFile ? 1 : 0, ...(galleryFile ? { gallery: galleryPaths.length } : {}) };
 }
 
 // Hosts a photo may be fetched from after a redirect, besides the host first asked.
@@ -884,12 +945,22 @@ async function loadReusablePhotos(outDir, listDir, work, indexPath = null) {
       const hit = readVerified(prevIdx.images[id], [id]);
       if (hit) reusable.images.set(id, { url, ...hit });
     }
-    if (isObject(prevIdx.gallery)) {
+    let prevGallery = isObject(prevIdx.gallery) ? prevIdx.gallery : null;
+    if (!prevGallery && typeof prevIdx.gallery_file?.file === 'string' && SAFE_NAME.test(prevIdx.gallery_file.file)) {
+      const gfPath = join(outDir, prevIdx.gallery_file.file);
+      if (existsSync(gfPath)) {
+        try {
+          const parsed = JSON.parse(readFileSync(gfPath, 'utf8'));
+          if (isObject(parsed)) prevGallery = parsed;
+        } catch { /* ignore unreadable gallery cache */ }
+      }
+    }
+    if (prevGallery) {
       for (const r of galleryRows) {
         const id = String(r.id), role = String(r.role), url = String(r.url);
         const key = `${id}:${role}`;
         if (reusable.gallery.has(key)) continue;
-        const hit = readVerified(prevIdx.gallery[id]?.[role], [id, `${id}.${role}`]);
+        const hit = readVerified(prevGallery[id]?.[role], [id, `${id}.${role}`]);
         if (hit) reusable.gallery.set(key, { url, ...hit });
       }
     }
@@ -1058,16 +1129,22 @@ export async function syncGalleryPhotos({
     mkdirSync(imagesDir, { recursive: true });
 
     const writeGalleryIndex = (filesMap) => {
-      const gallery = {};
-      for (const [key, file] of [...filesMap].sort(([a], [b]) => (a < b ? -1 : 1))) {
-        const [id, role] = key.split(':');
-        (gallery[id] ??= {})[role] = `${IMAGE_BASE}${file.name}`;
-      }
+      const artifact = buildGalleryArtifact(index.release_id, filesMap);
       const next = { ...index };
-      if (Object.keys(gallery).length) next.gallery = gallery;
-      else delete next.gallery;
+      delete next.gallery;
+      for (const name of readdirSync(out)) {
+        if (/^gallery\.r-[0-9a-f]{16}\.[0-9a-f]{12}\.json$/.test(name) && name !== artifact?.ref.file) {
+          rmSync(join(out, name), { force: true });
+        }
+      }
+      if (artifact) {
+        writeFileSync(join(out, artifact.ref.file), artifact.bytes);
+        next.gallery_file = artifact.ref;
+      } else {
+        delete next.gallery_file;
+      }
       writeFileSync(idxPath, `${JSON.stringify(next, null, 2)}\n`);
-      return next;
+      return { index: next, gallery: artifact?.gallery ?? {} };
     };
 
     const result = await fetchGalleryImages(galleryMap, heroFiles, heroMeta, {
@@ -1092,8 +1169,8 @@ export async function syncGalleryPhotos({
       const dest = join(imagesDir, name);
       if (!existsSync(dest)) writeFileSync(dest, bytes);
     }
-    const updatedIndex = writeGalleryIndex(result.files);
-    const galleryPaths = Object.values(updatedIndex.gallery ?? {}).flatMap((roles) => Object.values(roles));
+    const { index: updatedIndex, gallery: updatedGallery } = writeGalleryIndex(result.files);
+    const galleryPaths = Object.values(updatedGallery).flatMap((roles) => Object.values(roles));
     const wanted = new Set([...Object.values(updatedIndex.images), ...galleryPaths].map((p) => p.slice(IMAGE_BASE.length)));
     for (const name of readdirSync(imagesDir)) {
       if (!wanted.has(name)) rmSync(join(imagesDir, name), { force: true });
@@ -1136,12 +1213,14 @@ export async function installConsortium({ exportDir, outDir = DEFAULT_OUT, fixtu
     const galleryPhotos = images && facts.gallery.size
       ? await fetchGalleryImages(facts.gallery, photos.files, facts.images, { fetchImpl, delayMs, backoffMs, log, maxFailedShare, reusable: reusable.gallery, perHostParallel: fetchImpl === globalThis.fetch })
       : { files: new Map(), failed: [], total: 0, skipped: 0, reusedHero: 0, reusedGallery: 0, downloaded: 0 };
-    const index = buildIndex(manifest, facts, photos.files, galleryPhotos.files);
+    const galleryArtifact = buildGalleryArtifact(manifest.release_id, galleryPhotos.files);
+    const index = buildIndex(manifest, facts, photos.files, galleryArtifact);
     const indexBytes = Buffer.from(`${JSON.stringify(index, null, 2)}\n`);
 
     const written = new Map();
     for (const { entry, gz } of databases) written.set(entry.file, gz);
     if (names) written.set(names.entry.file, names.bytes);
+    if (galleryArtifact) written.set(galleryArtifact.ref.file, galleryArtifact.bytes);
     written.set(INSTALL_MARK, Buffer.from(INSTALL_MARK_TEXT));
     for (const { name, bytes } of photos.files.values()) written.set(`images/${name}`, bytes);
     for (const { name, bytes } of galleryPhotos.files.values()) if (!written.has(`images/${name}`)) written.set(`images/${name}`, bytes);

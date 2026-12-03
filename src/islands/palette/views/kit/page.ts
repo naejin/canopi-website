@@ -11,6 +11,12 @@ import type { Strings } from '../../strings.ts';
 // plants on the climate's own list in the installed release (ClimateHand's "its own list, N plants").
 interface StartData { zones: { id: string; label: string; places: string; size: number }[]; contact: string; site: string }
 
+export interface GalleryFileRef {
+  url: string;
+  sha256: string;
+  bytes: number;
+}
+
 // What the page hands the island (PalettePage.astro, checked by scripts/check-built-site.mjs).
 export interface PageData {
   lang: string;
@@ -20,7 +26,8 @@ export interface PageData {
   names?: DbRef | null; // schema 4's search names file (data/names-file.ts), null before schema 4
   climates: string[]; // site ids, lowercase ('tropical'), in the export's order
   images: Record<string, string>; // plant uuid → self-hosted photo path
-  gallery?: Record<string, Record<string, string>>; // plant uuid → { role → self-hosted photo path }
+  gallery?: Record<string, Record<string, string>>; // optional inline gallery map (tests / fallback)
+  galleryFile?: GalleryFileRef | null; // digest-named static JSON asset under /data/consortium/
   countries?: { checked: string; unchecked: string; zones?: Record<string, string> }; // space-separated ISO codes (store.knownCountries); each country's time zones (store.zonesOfCountry)
   guide: { url: string; lang: string } | null;
   guideTitles?: Record<string, string>; // guide slug → title in the guide's language (en or fr)
