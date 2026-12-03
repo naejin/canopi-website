@@ -30,7 +30,7 @@ const page = (section: 'guides' | 'books' | 'consortium') => (current === sectio
         <a class="nav-link" href={consortium} aria-current={page('consortium')}>{t('nav.consortium', lang)}</a>
         <button class="nav-link" type="button" data-open-donate>{t('header.donate', lang)}</button>
         <details class="lang-menu" data-lang-menu>
-          <summary class="nav-link" aria-label={`${t('header.language', lang)}: ${languageNames[lang]}`}>{lang.toUpperCase()}</summary>
+          <summary class="nav-link" aria-label={`${lang.toUpperCase()} — ${t('header.language', lang)}: ${languageNames[lang]}`}>{lang.toUpperCase()}</summary>
           <ul class="menu-panel" role="list">
             {locales.map((locale) => (
               <li><a href={pageUrl(path, menuTarget(locale))} lang={locale} hreflang={menuTarget(locale)} aria-current={locale === lang ? 'true' : undefined}>{languageNames[locale]}</a></li>
