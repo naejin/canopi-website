@@ -10,12 +10,13 @@ verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-18T04:53:14Z }
   - { by: antigravity/gemini, at: 2026-11-23T13:34:45Z }
   - { by: antigravity/deepcoder, at: 2026-12-03T12:53:08Z }
+  - { by: antigravity/gemini-2.5-pro, at: 2026-12-04T13:08:00Z }
 sources:
   - id: package-json
     resource: ../../package.json
     title: package.json
-    digest: sha256:8b05da751edfdf0c
-    last_modified: 2026-11-26T21:35:42Z
+    digest: sha256:6f079a627d4744da
+    last_modified: 2026-12-04T12:55:42Z
   - id: readme
     resource: ../../README.md
     title: README.md

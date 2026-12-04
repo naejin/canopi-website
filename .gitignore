@@ -4,6 +4,8 @@ dist-test/
 # canopi-climate grid, fetched and installed by every `astro build` (scripts/install-climate.mjs)
 /public/data/climate/
 /src/data/climate-index.json
+# WebP plant photos, fetched and installed by every `astro build` (scripts/install-palette-images.mjs)
+/public/data/consortium/images/
 # generated types
 .astro/
 worker-configuration.d.ts

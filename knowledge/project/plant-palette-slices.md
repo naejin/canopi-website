@@ -9,7 +9,7 @@ verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-19T13:01:19Z }
   - { by: antigravity/gemini, at: 2026-11-23T18:53:14Z }
   - { by: antigravity/gemini-3-pro, at: 2026-11-23T22:36:05Z }
-  - { by: antigravity/gemini-2.5-pro, at: 2026-12-04T10:32:08Z }
+  - { by: antigravity/gemini-2.5-pro, at: 2026-12-04T13:07:55Z }
 sources:
   - id: pp-b-owners-json
     resource: ../../scripts/plan/pp-b-owners.json
@@ -34,8 +34,8 @@ sources:
   - id: ci-yml
     resource: ../../.github/workflows/ci.yml
     title: .github/workflows/ci.yml
-    digest: sha256:af2644ba6c84cc80
-    last_modified: 2026-11-19T18:24:56Z
+    digest: sha256:106dd847e99bb4f6
+    last_modified: 2026-12-04T12:57:29Z
   - id: dependency-cruiser-cjs
     resource: ../../.dependency-cruiser.cjs
     title: .dependency-cruiser.cjs
@@ -54,8 +54,8 @@ sources:
   - id: package-json
     resource: ../../package.json
     title: package.json
-    digest: sha256:d14b4420b7c1325a
-    last_modified: 2026-12-03T14:42:57Z
+    digest: sha256:6f079a627d4744da
+    last_modified: 2026-12-04T12:55:42Z
   - id: browser-tests-test-mjs
     resource: ../../scripts/browser-tests.test.mjs
     title: scripts/browser-tests.test.mjs
@@ -145,7 +145,7 @@ sources:
     resource: ../../src/islands/palette/data/sqlite-source.ts
     title: src/islands/palette/data/sqlite-source.ts
     digest: sha256:dc246d5c351135f7
-    last_modified: 2026-12-04T10:28:15Z
+    last_modified: 2026-12-04T10:41:42Z
   - id: focus-ts
     resource: ../../src/islands/palette/focus.ts
     title: src/islands/palette/focus.ts

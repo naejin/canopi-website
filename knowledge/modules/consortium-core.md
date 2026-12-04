@@ -10,7 +10,7 @@ verified:
   - { by: antigravity/gemini, at: 2026-11-23T15:46:10Z }
   - { by: antigravity/gemini-3-pro, at: 2026-11-23T22:35:57Z }
   - { by: antigravity/deepcoder, at: 2026-12-03T10:35:42Z }
-  - { by: antigravity/gemini-2.5-pro, at: 2026-12-04T10:32:06Z }
+  - { by: antigravity/gemini-2.5-pro, at: 2026-12-04T13:07:53Z }
 sources:
   - id: types-ts
     resource: ../../src/lib/palette/types.ts
@@ -60,8 +60,8 @@ sources:
   - id: consortium-index-json
     resource: ../../src/data/palette-index.json
     title: src/data/palette-index.json
-    digest: sha256:1b2a2e80758aabe9
-    last_modified: 2026-12-04T10:00:23Z
+    digest: sha256:c1625727406d0586
+    last_modified: 2026-12-04T12:06:17Z
   - id: site-ts
     resource: ../../src/lib/palette/site.ts
     title: src/lib/palette/site.ts
@@ -176,7 +176,7 @@ sources:
     resource: ../../src/islands/palette/data/sqlite-source.ts
     title: src/islands/palette/data/sqlite-source.ts
     digest: sha256:dc246d5c351135f7
-    last_modified: 2026-12-04T10:28:15Z
+    last_modified: 2026-12-04T10:41:42Z
   - id: placed-ts
     resource: ../../src/lib/palette/placed.ts
     title: src/lib/palette/placed.ts

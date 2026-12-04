@@ -10,13 +10,13 @@ verified:
   - { by: antigravity/gemini, at: 2026-11-23T17:14:40Z }
   - { by: antigravity/gemini-3-pro, at: 2026-11-23T22:35:54Z }
   - { by: antigravity/deepcoder, at: 2026-12-03T13:09:34Z }
-  - { by: antigravity/gemini-2.5-pro, at: 2026-12-04T10:17:24Z }
+  - { by: antigravity/gemini-2.5-pro, at: 2026-12-04T13:07:52Z }
 sources:
   - id: consortium-index-json
     resource: ../../src/data/palette-index.json
     title: src/data/palette-index.json
-    digest: sha256:1b2a2e80758aabe9
-    last_modified: 2026-12-04T10:00:23Z
+    digest: sha256:c1625727406d0586
+    last_modified: 2026-12-04T12:06:17Z
   - id: header-astro
     resource: ../../src/components/Header.astro
     title: src/components/Header.astro

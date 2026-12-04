@@ -8,6 +8,7 @@ generated: { by: antigravity/deepcoder, at: 2026-12-03T12:53:20Z }
 verified:
   - { by: antigravity/gemini, at: 2026-11-23T14:27:46Z }
   - { by: antigravity/deepcoder, at: 2026-12-03T12:53:13Z }
+  - { by: antigravity/gemini-2.5-pro, at: 2026-12-04T13:07:56Z }
 sources:
   - id: agents-md
     resource: ../../AGENTS.md
@@ -22,8 +23,8 @@ sources:
   - id: ci-yml
     resource: ../../.github/workflows/ci.yml
     title: .github/workflows/ci.yml
-    digest: sha256:af2644ba6c84cc80
-    last_modified: 2026-11-19T18:24:56Z
+    digest: sha256:106dd847e99bb4f6
+    last_modified: 2026-12-04T12:57:29Z
 ---
 
 # Agentic delivery: canopi-website (Coral + Antigravity)

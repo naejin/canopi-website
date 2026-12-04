@@ -11,6 +11,7 @@ verified:
   - { by: antigravity/gemini, at: 2026-11-23T14:27:45Z }
   - { by: antigravity/gemini-3-pro, at: 2026-11-23T22:36:05Z }
   - { by: antigravity/deepcoder, at: 2026-12-03T12:53:12Z }
+  - { by: antigravity/gemini-2.5-pro, at: 2026-12-04T13:07:54Z }
 sources:
   - id: readme
     resource: ../../README.md
@@ -20,8 +21,8 @@ sources:
   - id: package-json
     resource: ../../package.json
     title: package.json
-    digest: sha256:8b05da751edfdf0c
-    last_modified: 2026-11-26T21:35:42Z
+    digest: sha256:6f079a627d4744da
+    last_modified: 2026-12-04T12:55:42Z
   - id: agents-md
     resource: ../../AGENTS.md
     title: AGENTS.md
@@ -40,8 +41,8 @@ sources:
   - id: ci-yml
     resource: ../../.github/workflows/ci.yml
     title: .github/workflows/ci.yml
-    digest: sha256:af2644ba6c84cc80
-    last_modified: 2026-11-19T18:24:56Z
+    digest: sha256:106dd847e99bb4f6
+    last_modified: 2026-12-04T12:57:29Z
   - id: node-version
     resource: ../../.node-version
     title: .node-version

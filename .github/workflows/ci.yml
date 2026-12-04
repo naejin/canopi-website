@@ -111,15 +111,30 @@ jobs:
         with:
           path: ${{ runner.temp }}/canopi-climate
           key: canopi-climate-${{ steps.climate.outputs.sha256 }}
+      - id: palette-images
+        name: Palette images cache location and pin
+        run: |
+          echo "CANOPI_PALETTE_IMAGES_CACHE=$RUNNER_TEMP/canopi-palette-images" >> "$GITHUB_ENV"
+          echo "sha256=$(jq -r .sha256 src/data/palette-images-release.json)" >> "$GITHUB_OUTPUT"
+      - id: palette-images-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: ${{ runner.temp }}/canopi-palette-images
+          key: canopi-palette-images-${{ steps.palette-images.outputs.sha256 }}
       - run: npm ci --no-audit --no-fund
-      # Installs the grid into public/data/climate and src/data/climate-index.json, so the unit tests
-      # that need them run instead of skipping.
+      # Installs the grid and WebP photos so the unit tests that need them run instead of skipping.
       - run: npm run install:climate
+      - run: npm run install:palette-images
       - if: steps.climate-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
         with:
           path: ${{ runner.temp }}/canopi-climate
           key: canopi-climate-${{ steps.climate.outputs.sha256 }}
+      - if: steps.palette-images-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ runner.temp }}/canopi-palette-images
+          key: canopi-palette-images-${{ steps.palette-images.outputs.sha256 }}
       - run: npm run check
       # On master (with .githooks/zero-markers at `fail`), failing() throws: a marker the scan below
       # cannot see (a double-quoted title) still fails (PP-C commit 0, design check c2 5.3).
@@ -163,6 +178,15 @@ jobs:
         with:
           path: ${{ runner.temp }}/canopi-climate
           key: canopi-climate-${{ steps.climate.outputs.sha256 }}
+      - id: palette-images
+        name: Palette images cache location and pin
+        run: |
+          echo "CANOPI_PALETTE_IMAGES_CACHE=$RUNNER_TEMP/canopi-palette-images" >> "$GITHUB_ENV"
+          echo "sha256=$(jq -r .sha256 src/data/palette-images-release.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v6
+        with:
+          path: ${{ runner.temp }}/canopi-palette-images
+          key: canopi-palette-images-${{ steps.palette-images.outputs.sha256 }}
       - run: npm ci --no-audit --no-fund
       - run: npm run build:browser-test
       # dist-test/ (with its hidden .assetsignore) and the climate index the location fixtures read.
@@ -242,6 +266,15 @@ jobs:
         with:
           path: ${{ runner.temp }}/canopi-climate
           key: canopi-climate-${{ steps.climate.outputs.sha256 }}
+      - id: palette-images
+        name: Palette images cache location and pin
+        run: |
+          echo "CANOPI_PALETTE_IMAGES_CACHE=$RUNNER_TEMP/canopi-palette-images" >> "$GITHUB_ENV"
+          echo "sha256=$(jq -r .sha256 src/data/palette-images-release.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v6
+        with:
+          path: ${{ runner.temp }}/canopi-palette-images
+          key: canopi-palette-images-${{ steps.palette-images.outputs.sha256 }}
       - run: npm ci --no-audit --no-fund
       - run: npm run build
       - name: Budgets and built pages

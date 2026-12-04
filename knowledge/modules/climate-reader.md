@@ -8,7 +8,7 @@ verified:
   - { by: antigravity/gemini, at: 2026-11-23T12:36:29Z }
   - { by: antigravity/gemini-3-pro, at: 2026-11-23T22:35:55Z }
   - { by: antigravity/deepcoder, at: 2026-12-03T12:53:07Z }
-  - { by: antigravity/gemini-2.5-pro, at: 2026-12-04T10:17:17Z }
+  - { by: antigravity/gemini-2.5-pro, at: 2026-12-04T13:07:58Z }
 sources:
   - id: index-ts
     resource: ../../src/lib/climate/index.ts
@@ -58,8 +58,8 @@ sources:
   - id: package-json
     resource: ../../package.json
     title: package.json
-    digest: sha256:d14b4420b7c1325a
-    last_modified: 2026-12-03T14:42:57Z
+    digest: sha256:6f079a627d4744da
+    last_modified: 2026-12-04T12:55:42Z
   - id: climate-integration-mjs
     resource: ../../scripts/climate-integration.mjs
     title: scripts/climate-integration.mjs
@@ -68,8 +68,8 @@ sources:
   - id: astro-config-mjs
     resource: ../../astro.config.mjs
     title: astro.config.mjs
-    digest: sha256:3d6f36ed83f14a26
-    last_modified: 2026-11-26T21:35:42Z
+    digest: sha256:d81db749920dbf09
+    last_modified: 2026-12-04T12:55:42Z
   - id: consortium-grid-check-mjs
     resource: ../../scripts/palette-grid-check.mjs
     title: scripts/palette-grid-check.mjs

@@ -8,6 +8,7 @@ verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-18T04:53:14Z }
   - { by: antigravity/gemini, at: 2026-11-23T12:36:25Z }
   - { by: antigravity/gemini-3-pro, at: 2026-11-23T22:35:51Z }
+  - { by: antigravity/gemini-2.5-pro, at: 2026-12-04T13:07:57Z }
 sources:
   - id: built-modules-mjs
     resource: ../../scripts/built-modules.mjs
@@ -27,8 +28,8 @@ sources:
   - id: astro-config-mjs
     resource: ../../astro.config.mjs
     title: astro.config.mjs
-    digest: sha256:3d6f36ed83f14a26
-    last_modified: 2026-11-26T21:35:42Z
+    digest: sha256:d81db749920dbf09
+    last_modified: 2026-12-04T12:55:42Z
   - id: timing-json
     resource: ../../scripts/browser/timing.json
     title: scripts/browser/timing.json
