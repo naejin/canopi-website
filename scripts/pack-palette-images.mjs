@@ -103,13 +103,15 @@ async function main() {
       if (!existsSync(srcPath)) throw new Error(`Missing source image: ${srcPath}`);
       const raw = readFileSync(srcPath);
       totalBefore += raw.length;
-      const webp = await sharp(raw)
-        .rotate()
-        .resize({ width: 800, height: 800, fit: 'inside', withoutEnlargement: true })
-        .webp({ quality: 78, effort: 4 })
-        .toBuffer();
+      const webp = oldName.endsWith('.webp')
+        ? raw
+        : await sharp(raw)
+          .rotate()
+          .resize({ width: 800, height: 800, fit: 'inside', withoutEnlargement: true })
+          .webp({ quality: 78, effort: 4 })
+          .toBuffer();
       const digest = sha256(webp);
-      const newName = webpNameFor(oldName, digest);
+      const newName = oldName.endsWith('.webp') ? oldName : webpNameFor(oldName, digest);
       totalAfter += webp.length;
       converted.set(oldName, { newName, bytes: webp.length, sha256: digest, data: webp });
     }
