@@ -352,8 +352,18 @@ export function createSqliteSource(db: Db, options: SourceOptions): PlantSource 
       const src = str(r.psrc);
       const traits = traitsOf(r);
       const light = lightOf(r);
-      const fallback = r.stratum === null && r.phase_start === null
-        ? defaultPlacementOf({ role: r.role as Taxon['role'], light, traits })
+      const role = (r.role ?? r.default_role) as Taxon['role'];
+      // Schema 4.8 curated plant-level defaults (plants.default_stratum, default_role, default_phase_start/end, default_from)
+      // take precedence over JS defaultPlacementOf() whenever climate-specific placement fields are null.
+      const curatedStratum = oneOf(strata, r.default_stratum);
+      const curatedStart = r.default_phase_start != null ? (phases[Number(r.default_phase_start)] ?? null) : null;
+      const curatedEnd = r.default_phase_end != null ? (phases[Number(r.default_phase_end)] ?? null) : null;
+      const defaultFrom = str(r.default_from);
+      const curatedSrc = defaultFrom ? `default_${defaultFrom}` : 'curated_default';
+      const needsStratumFallback = r.stratum === null && curatedStratum === null;
+      const needsPhaseFallback = (r.phase_start === null || r.phase_end === null) && !(curatedStart && curatedEnd);
+      const fallback = needsStratumFallback || needsPhaseFallback
+        ? defaultPlacementOf({ role, light, traits })
         : null;
       const extremes = hasExtremesTable ? extremesFromRows(extremesByPlant.get(plant)) : undefined;
       const frost = frostRecorded ? (frostByPlant.get(plant) ?? []).flatMap(frostOf) : undefined;
@@ -367,10 +377,12 @@ export function createSqliteSource(db: Db, options: SourceOptions): PlantSource 
         family: str(r.family),
         names: own,
         image: imageOf(id, images.get(plant)),
-        role: r.role as Taxon['role'],
+        role,
         stratum: r.stratum !== null ? { value: r.stratum as Stratum, sources: src ? [src] : [] }
+          : curatedStratum ? { value: curatedStratum, sources: [curatedSrc] }
           : fallback?.stratum ? { value: fallback.stratum, sources: [fallback.source ?? 'q10_default'] } : null,
         phases: r.phase_start !== null && r.phase_end !== null ? { start: phases[Number(r.phase_start)], end: phases[Number(r.phase_end)], sources: src ? [src] : [] }
+          : curatedStart && curatedEnd ? { start: curatedStart, end: curatedEnd, sources: [curatedSrc] }
           : fallback?.start && fallback?.end ? { start: fallback.start, end: fallback.end, sources: [fallback.source ?? 'q10_default'] } : null,
         functions,
         traits,
