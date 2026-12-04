@@ -1,4 +1,4 @@
-export const CANOPI_VERSION = '2.1.1';
+export const CANOPI_VERSION = '2.1.2';
 export const CANOPI_RELEASE_DATE = '2026-12-04';
 // The species count Canopi Web's catalog shows; check it when a release changes the catalog.
 export const CANOPI_SPECIES_COUNT = 175473;
