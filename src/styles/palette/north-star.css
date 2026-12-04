@@ -1527,7 +1527,8 @@ input[type="range"] { accent-color: var(--accent); width: 100%; min-height: 44px
   .guild-profile-svg { width: 100%; min-width: 780px; }
 }
 .elev-h { font-variant-numeric: tabular-nums; }
-.guild-sil-btn { cursor: pointer; transition: opacity 120ms ease; }
+html { scroll-padding-top: 72px; }
+.guild-sil-btn { cursor: pointer; transition: opacity 120ms ease; scroll-margin-top: 80px; }
 .guild-sil-btn:hover { opacity: 0.82; }
 .plant-row[data-pair-hl="true"] {
   outline: 2px dashed var(--accent); outline-offset: 1px;

@@ -307,6 +307,14 @@ export function GuildProfileSvg({ rep }: { rep: PaletteReport }) {
           }}
         >
           <title>{`${fullName} (${habitLabel(p.traits.habit)} · ${hTag} · ${lightNeed})`}</title>
+          <rect
+            x={(cx - Math.max(16, pW * 0.5 + 4)).toFixed(1)}
+            y={(soilY - Math.max(28, pH + 4)).toFixed(1)}
+            width={Math.max(32, pW + 8).toFixed(1)}
+            height={Math.max(32, pH + 10).toFixed(1)}
+            fill="transparent"
+            pointer-events="all"
+          />
           {isPartner && (
             <circle cx={cx.toFixed(1)} cy={(soilY - pH * 0.5).toFixed(1)} r={Math.max(14, pW * 0.6).toFixed(1)} fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-dasharray="3 2" />
           )}
