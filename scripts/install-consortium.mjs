@@ -99,7 +99,7 @@ export const MAX_GZIP_BYTES = 1_000_000;
 export const MAX_FILE_BYTES = 25 * 1024 * 1024;
 // The names budget the website recorded (format note "Size ceiling": canopi-data's NAMES_MAX_GZIP_BYTES
 // equals it). Owner rule 2026-11-16 (no hard limits): a larger file is reported, never refused.
-export const NAMES_BUDGET_BYTES = 300_000;
+export const NAMES_BUDGET_BYTES = 650_000;
 export const FORMAT_VERSION = 4;
 // The schema this installer reads: 4, at minor MIN_SCHEMA_MINOR or later (PP-C 0b).
 export const SCHEMA_VERSIONS = SCHEMAS;
