@@ -352,7 +352,7 @@ export function createSqliteSource(db: Db, options: SourceOptions): PlantSource 
       const src = str(r.psrc);
       const traits = traitsOf(r);
       const light = lightOf(r);
-      const role = (r.role ?? r.default_role) as Taxon['role'];
+      const role = (r.role ?? oneOf(['crop', 'support'] as const, r.default_role)) as Taxon['role'];
       // Schema 4.8 curated plant-level defaults (plants.default_stratum, default_role, default_phase_start/end, default_from)
       // take precedence over JS defaultPlacementOf() whenever climate-specific placement fields are null.
       const curatedStratum = oneOf(strata, r.default_stratum);

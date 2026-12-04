@@ -10,7 +10,7 @@ verified:
   - { by: antigravity/gemini, at: 2026-11-23T15:46:10Z }
   - { by: antigravity/gemini-3-pro, at: 2026-11-23T22:35:57Z }
   - { by: antigravity/deepcoder, at: 2026-12-03T10:35:42Z }
-  - { by: antigravity/gemini-2.5-pro, at: 2026-12-04T10:17:13Z }
+  - { by: antigravity/gemini-2.5-pro, at: 2026-12-04T10:32:06Z }
 sources:
   - id: types-ts
     resource: ../../src/lib/palette/types.ts
@@ -175,8 +175,8 @@ sources:
   - id: sqlite-source-ts
     resource: ../../src/islands/palette/data/sqlite-source.ts
     title: src/islands/palette/data/sqlite-source.ts
-    digest: sha256:cca2b57af952c732
-    last_modified: 2026-12-04T10:02:46Z
+    digest: sha256:dc246d5c351135f7
+    last_modified: 2026-12-04T10:28:15Z
   - id: placed-ts
     resource: ../../src/lib/palette/placed.ts
     title: src/lib/palette/placed.ts

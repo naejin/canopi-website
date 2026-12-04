@@ -9,7 +9,7 @@ verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-19T13:01:19Z }
   - { by: antigravity/gemini, at: 2026-11-23T18:53:14Z }
   - { by: antigravity/gemini-3-pro, at: 2026-11-23T22:36:05Z }
-  - { by: antigravity/gemini-2.5-pro, at: 2026-12-04T10:17:31Z }
+  - { by: antigravity/gemini-2.5-pro, at: 2026-12-04T10:32:08Z }
 sources:
   - id: pp-b-owners-json
     resource: ../../scripts/plan/pp-b-owners.json
@@ -144,8 +144,8 @@ sources:
   - id: sqlite-source-ts
     resource: ../../src/islands/palette/data/sqlite-source.ts
     title: src/islands/palette/data/sqlite-source.ts
-    digest: sha256:cca2b57af952c732
-    last_modified: 2026-12-04T10:02:46Z
+    digest: sha256:dc246d5c351135f7
+    last_modified: 2026-12-04T10:28:15Z
   - id: focus-ts
     resource: ../../src/islands/palette/focus.ts
     title: src/islands/palette/focus.ts

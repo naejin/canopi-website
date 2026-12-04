@@ -719,34 +719,62 @@ test('schema 4.8 curated plant defaults take precedence over JS defaultPlacement
     if (!existingCols.has(col)) rw.exec(`ALTER TABLE plants ADD COLUMN ${col} ${def}`);
   }
 
-  // Pick two Temperate plants: one gets curated Schema 4.8 defaults (with phase_start = 0 -> placenta_i),
-  // the other gets NULL curated defaults to verify JS defaultPlacementOf() fallback still works.
+  // Pick five Temperate plants to cover:
+  // 1) curated Schema 4.8 defaults with default_from = 'one' and phase_start = 0 -> placenta_i
+  // 2) curated Schema 4.8 defaults with default_from = 'rule' -> default_rule
+  // 3) partial curated defaults (stratum NULL, phases set, default_from NULL) -> JS stratum fallback + curated_default phases
+  // 4) all-NULL curated defaults -> JS defaultPlacementOf() fallback for both stratum and phases
+  // 5) non-NULL climate placement -> climate placement still takes precedence over curated defaults
   const rows = rw.prepare(
-    `SELECT p.plant, p.id, p.canonical_name FROM placements x JOIN plants p USING (plant)
-     WHERE x.climate_zone = 'Temperate' AND p.sun_exposure_preferred IS NOT NULL
-     ORDER BY p.canonical_name LIMIT 2`,
+    `SELECT p.plant, p.id, p.canonical_name, x.stratum FROM placements x JOIN plants p USING (plant)
+     WHERE x.climate_zone = 'Temperate' AND x.stratum IS NOT NULL
+     ORDER BY (p.sun_exposure_preferred IS NOT NULL) DESC, p.canonical_name LIMIT 5`,
   ).all();
-  assert.equal(rows.length, 2);
-  const [curatedTarget, jsFallbackTarget] = rows;
+  assert.equal(rows.length, 5);
+  // First two have sun_exposure_preferred IS NOT NULL so JS defaultPlacementOf() can produce a stratum fallback.
+  const [curatedPartial, jsFallbackTarget, curatedOne, curatedRule, climateOverride] = rows;
 
-  rw.prepare('UPDATE placements SET stratum = NULL, phase_start = NULL, phase_end = NULL, source = NULL WHERE plant IN (?, ?) AND climate_zone = ?')
-    .run(curatedTarget.plant, jsFallbackTarget.plant, 'Temperate');
+  rw.prepare('UPDATE placements SET stratum = NULL, phase_start = NULL, phase_end = NULL, source = NULL WHERE plant IN (?, ?, ?, ?) AND climate_zone = ?')
+    .run(curatedOne.plant, curatedRule.plant, curatedPartial.plant, jsFallbackTarget.plant, 'Temperate');
   rw.prepare('UPDATE plants SET default_stratum = ?, default_role = ?, default_phase_start = ?, default_phase_end = ?, default_from = ? WHERE plant = ?')
-    .run('low', 'support', 0, 2, 'one', curatedTarget.plant);
+    .run('low', 'support', 0, 2, 'one', curatedOne.plant);
+  rw.prepare('UPDATE plants SET default_stratum = ?, default_role = ?, default_phase_start = ?, default_phase_end = ?, default_from = ? WHERE plant = ?')
+    .run('medium', 'crop', 1, 3, 'rule', curatedRule.plant);
+  rw.prepare('UPDATE plants SET default_stratum = NULL, default_role = ?, default_phase_start = ?, default_phase_end = ?, default_from = NULL WHERE plant = ?')
+    .run('support', 2, 4, curatedPartial.plant);
   rw.prepare('UPDATE plants SET default_stratum = NULL, default_role = NULL, default_phase_start = NULL, default_phase_end = NULL, default_from = NULL WHERE plant = ?')
     .run(jsFallbackTarget.plant);
+  // Give climateOverride a different default_stratum than its climate placement to verify climate placement wins.
+  const otherStratum = climateOverride.stratum === 'low' ? 'emergent' : 'low';
+  rw.prepare('UPDATE plants SET default_stratum = ?, default_from = ? WHERE plant = ?')
+    .run(otherStratum, 'one', climateOverride.plant);
   rw.close();
 
   const copy = await openBytes(new Uint8Array(readFileSync(path)), expected);
   const pool = await createSqliteSource(copy.db, { images }).pool('Temperate');
 
-  const tCurated = pool.find((t) => t.id === String(curatedTarget.id));
-  assert.ok(tCurated);
-  assert.deepEqual(tCurated.stratum, { value: 'low', sources: ['default_one'] });
-  assert.deepEqual(tCurated.phases, { start: 'placenta_i', end: 'placenta_iii', sources: ['default_one'] });
+  const tOne = pool.find((t) => t.id === String(curatedOne.id));
+  assert.ok(tOne);
+  assert.deepEqual(tOne.stratum, { value: 'low', sources: ['default_one'] });
+  assert.deepEqual(tOne.phases, { start: 'placenta_i', end: 'placenta_iii', sources: ['default_one'] });
+
+  const tRule = pool.find((t) => t.id === String(curatedRule.id));
+  assert.ok(tRule);
+  assert.deepEqual(tRule.stratum, { value: 'medium', sources: ['default_rule'] });
+  assert.deepEqual(tRule.phases, { start: 'placenta_ii', end: 'secondary_i', sources: ['default_rule'] });
+
+  const tPartial = pool.find((t) => t.id === String(curatedPartial.id));
+  assert.ok(tPartial);
+  assert.deepEqual(tPartial.stratum?.sources, ['q10_default']);
+  assert.deepEqual(tPartial.phases, { start: 'placenta_iii', end: 'secondary_ii', sources: ['curated_default'] });
 
   const tJs = pool.find((t) => t.id === String(jsFallbackTarget.id));
   assert.ok(tJs);
   assert.deepEqual(tJs.stratum?.sources, ['q10_default']);
   assert.deepEqual(tJs.phases?.sources, ['q10_default']);
+
+  const tClimate = pool.find((t) => t.id === String(climateOverride.id));
+  assert.ok(tClimate);
+  assert.equal(tClimate.stratum?.value, climateOverride.stratum);
+  assert.notEqual(tClimate.stratum?.value, otherStratum);
 });

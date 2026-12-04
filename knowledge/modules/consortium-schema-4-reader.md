@@ -2,7 +2,7 @@
 type: Module
 title: Consortium schema 4 reader and installer
 description: "How the installer and the island read canopi-data schema 4.7 exports and nothing older: additive-tier checks, the required 4.2 to 4.7 additions (plant_aliases accepted, never read), the light span columns, the AI-estimate kinds on jobs and primary names, and the search names file."
-generated: { by: antigravity/deepcoder, at: 2026-12-03T12:52:36Z }
+generated: { by: antigravity/gemini-2.5-pro, at: 2026-12-04T10:31:16Z }
 verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-19T12:21:16Z }
   - { by: antigravity/gemini, at: 2026-11-23T12:36:36Z }
@@ -21,8 +21,8 @@ sources:
   - id: sqlite-source-ts
     resource: ../../src/islands/palette/data/sqlite-source.ts
     title: src/islands/palette/data/sqlite-source.ts
-    digest: sha256:cca2b57af952c732
-    last_modified: 2026-12-04T10:02:46Z
+    digest: sha256:dc246d5c351135f7
+    last_modified: 2026-12-04T10:28:15Z
   - id: source-ts
     resource: ../../src/lib/palette/source.ts
     title: src/lib/palette/source.ts
@@ -46,8 +46,8 @@ sources:
   - id: consortium-source-test-mjs
     resource: ../../scripts/palette-source.test.mjs
     title: scripts/palette-source.test.mjs
-    digest: sha256:72a09d7472ba3e90
-    last_modified: 2026-12-04T10:02:46Z
+    digest: sha256:d68c1a0fbf6065d5
+    last_modified: 2026-12-04T10:30:11Z
 enforced_by:
   - scripts/install-consortium.test.mjs
   - scripts/palette-source.test.mjs
@@ -72,6 +72,7 @@ enforced_by:
 - 4.5 light span: `Taxon.light` (`LightNiche { sunniest, shadiest, preferred }`, each a stratum code or null = unknown, never "no light needs") on every pool plant; a half span (one end set) reads as no span; an unknown code reads as null. Each end's and the preferred level's `trait_sources` row reaches `Details.traitSources` (core `traitFields` lists the three fields). The "Grows in" / "found mostly in" display belongs to the pf streams; `views/kit/fit.tsx` already reads `t.light`. Release `r-bcc417fd89a3147c`: a span on 625 of 681 plants (all `derived`), a preferred level on 310; test `palette-source.test.mjs` "schema 4.5: the light span …".
 - 4.6 `functions.kind` (`'llm'` or null; core `EstimateKind` = `Extract<LayerKind, 'llm'>`, the same word as `layer_values` and `trait_sources`) reaches every `TaxonFunction.kind`: with method `extraction` a model's reading of the cited work in `sources` (`pfaf` or a book's credit id), with method `curated` an estimate from the model's own knowledge (`llm-knowledge`). Estimated jobs count in lanes and holes like any other (inform, don't block).
 - 4.7 `plant_names.kind` (set on the primary row only) reaches `Details.nameKinds` (`Partial<Record<Locale, 'llm'>>`, every locale whatever the page language, `{}` when none); the Taxon keeps `names` as plain strings. The Sources words ("AI estimate", "estimate", "AI estimate, no source", "name: AI suggestion, no source") belong to the pf-f (Details) stream. Release `r-255553893fa4f4b4`: 19 `llm` jobs (4 extraction, 15 curated), 1,804 `llm` primaries, 45 of the 670 spans AI estimates (`llm-knowledge`); test `palette-source.test.mjs` "schemas 4.6 and 4.7 …".
+- 4.8 curated plant-level defaults (`plants.default_stratum`, `default_role`, `default_phase_start`, `default_phase_end`, `default_from` in `'one' | 'rule'`): in `readPool()`, when climate-specific `placements` fields are null, the reader reads these curated plant defaults (preserving `0 -> 'placenta_i'`, source `default_<default_from>` or `curated_default`, validating `default_stratum` and `default_role` against closed vocabularies) before falling back to JS `defaultPlacementOf()` (`q10_default`). Non-null climate placements always take precedence. Covered in `scripts/palette-source.test.mjs`.
 - Unknown vocabulary values are skipped, never shown raw.
 - `plant_aliases` is a declared schema-4 table: the installer accepts it and the reader never reads it; the source has no aliases reader (owner, 2026-11-17, "No backward compatibility work": old links and saves need not survive data or format changes). A token the release does not list is counted by the existing unknown notice (`LinkNotice.unknownCount`). `palette-source.test.mjs` opens a schema-4 export holding alias rows and asserts the source offers no `aliases`.
 - `trait_sources` rows are kept when `field` is one of core `traitFields`, the `plants` columns the reader reads, by export name (the staging export ships 21 such fields); any other field is skipped (open vocabulary; review c0-4 and round 2).

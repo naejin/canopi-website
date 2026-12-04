@@ -2,7 +2,7 @@
 type: Module
 title: Climate reader
 description: The canopi-climate v0.2 tile reader in src/lib/climate/ and its installer, which serves the tiles under /data/climate/ for the consortium page's location lookup.
-generated: { by: antigravity/deepcoder, at: 2026-12-03T12:53:18Z }
+generated: { by: antigravity/gemini-2.5-pro, at: 2026-12-04T10:31:15Z }
 verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-19T13:01:17Z }
   - { by: antigravity/gemini, at: 2026-11-23T12:36:29Z }
@@ -164,6 +164,6 @@ Update the pin (tag, file, URL, size, sha256 from the release's `.sha256`, manif
 
 # v0.7.0 Additive Layers & Decoupled Grid Matching (Slice 3.1)
 
-- `src/lib/climate/model.js` adds `CLIMATE_V07_PINS` (`climate_tiles_sha256`, `packs_v07_sha256`, `monolithic_tar_sha256`), `OPTIONAL_V07_LAYERS`, and `FROST_FREE_SENTINEL_DOY = 366`.
+- `src/lib/climate/model.js` adds `CLIMATE_V07_PINS` (`climate_tiles_sha256`, `packs_v07_sha256`, `monolithic_tar_sha256`), `COMPATIBLE_TILES_MANIFESTS` (whitelisting prior/patch grid manifests such as `v0.4.0` `c6c82ecc7cf5…` and `v0.7.1` `e91ed8f6334c…` that share the byte-identical `v0.7.0` `climate_tiles_sha256` `f689af2d4a81…`), `OPTIONAL_V07_LAYERS`, and `FROST_FREE_SENTINEL_DOY = 366`.
 - `scripts/palette-grid-check.mjs` and `scripts/install-climate.mjs` accept the decoupled `climate_tiles_sha256` alongside `grid_manifest_sha256` so v0.7.0 manifests match `canopi-data` Schema 4.9 exports without re-running tile extraction.
 - `src/lib/climate/v07.ts` provides pure-TS decoders for the optional v0.7.0 layers (`decodeFrostCalendar`, `decodeExtremesTail`, `decodePhenology`, `decodeWaterBalance`, `decodeSoilPlus`, `decodeTerrain` with `handM = null` south of `60°S`) and agronomic helpers (`soilAwcWithRock`, `photoperiod`, `adjustMicroclimate`, `evaluateTrajectory`, `AnalogueLoader`), tested in `scripts/climate-v07.test.mjs`.
