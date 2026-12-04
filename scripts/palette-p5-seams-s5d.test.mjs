@@ -156,11 +156,12 @@ const counts = (sum) => ({
 // Walk-through 2 N3: drier is a note, never a loss, so Seville's whole Mediterranean list went from 39 of
 // 102 outside by 2041–2070 (14 too hot, 30 too dry) and 11 of 25 by 2071–2099 to 14 of 102 and 6 of 25,
 // all too hot; 30 and 7 carry "may need watering".
+// r-23cb883cb7d3088c (schema 4.11, 875 species: Temperate 276, Tropical 290, Mediterranean 217).
 const EXPECT = {
-  lyon: { '2041-2070': { n: 0, m: 101, heat: 0, drier: 1 }, '2071-2099': { n: 0, m: 33, heat: 0, drier: 0 }, already: { heat: 1 }, todayOnly: 65, notChecked: 0 },
-  manaus: { '2041-2070': { n: 0, m: 146, heat: 0, drier: 1 }, '2071-2099': { n: 0, m: 60, heat: 0, drier: 0 }, already: { heat: 0 }, todayOnly: 62, notChecked: 0 },
-  seville: { '2041-2070': { n: 14, m: 102, heat: 14, drier: 30 }, '2071-2099': { n: 6, m: 25, heat: 6, drier: 7 }, already: { heat: 2 }, todayOnly: 71, notChecked: 0 },
-  oslo: { '2041-2070': { n: 0, m: 102, heat: 0, drier: 0 }, '2071-2099': { n: 0, m: 33, heat: 0, drier: 0 }, already: { heat: 0 }, todayOnly: 65, notChecked: 0 },
+  lyon: { '2041-2070': { n: 0, m: 164, heat: 0, drier: 5 }, '2071-2099': { n: 0, m: 44, heat: 0, drier: 3 }, already: { heat: 1 }, todayOnly: 67, notChecked: 0 },
+  manaus: { '2041-2070': { n: 0, m: 158, heat: 0, drier: 1 }, '2071-2099': { n: 0, m: 69, heat: 0, drier: 0 }, already: { heat: 0 }, todayOnly: 63, notChecked: 0 },
+  seville: { '2041-2070': { n: 16, m: 116, heat: 16, drier: 35 }, '2071-2099': { n: 6, m: 26, heat: 6, drier: 7 }, already: { heat: 2 }, todayOnly: 73, notChecked: 0 },
+  oslo: { '2041-2070': { n: 0, m: 165, heat: 0, drier: 0 }, '2071-2099': { n: 0, m: 44, heat: 0, drier: 0 }, already: { heat: 0 }, todayOnly: 67, notChecked: 0 },
 };
 
 test('real export, SSP2-4.5: whole lists through futureSummary (Lyon Temperate, Manaus Tropical, Seville Mediterranean, Oslo Temperate)', { skip: !existsSync(realFile) && 'no real install' }, async () => {

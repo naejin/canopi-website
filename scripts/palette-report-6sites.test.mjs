@@ -226,7 +226,7 @@ async function loadSiteLookups() {
 test('Schema 4.11 ingestion: quotes, extremes, phase 0, WGSRPD L3 names, and layerValues bulk query', async () => {
   const { source, db, close } = openRealSource();
   try {
-    assert.equal(source.info().releaseId, 'r-b5e142e37fa0deff');
+    assert.equal(source.info().releaseId, CONSORTIUM_INDEX.release_id);
     const medPool = await source.pool('Mediterranean');
     assert.ok(medPool.length >= 150, `Expected >= 150 Mediterranean taxa, got ${medPool.length}`);
 

@@ -90,12 +90,13 @@ export const CLIMATE_V07_PINS = Object.freeze({
 });
 
 /**
- * Prior grid manifest sha256s verified to share the exact byte-for-byte climate_tiles_sha256
- * (e.g. v0.4.0 manifest c6c82ecc7cf5... has identical tiles/ to v0.7.0 f689af2d4a81...).
+ * Prior/patch grid manifest sha256s verified to share the exact byte-for-byte climate_tiles_sha256
+ * (e.g. v0.4.0 manifest c6c82ecc7cf5... and v0.7.1 manifest e91ed8f6334c... have identical tiles/ to v0.7.0 f689af2d4a81...).
  */
 export const COMPATIBLE_TILES_MANIFESTS = Object.freeze({
   'f689af2d4a81ed62937ec7c209fab42a15285aeac666ce60f2b2cf99d43e1e5b': Object.freeze([
     'c6c82ecc7cf5e153eafe2afa9ac32db248d96264356965cb3ad447e6392ee548', // v0.4.0
+    'e91ed8f6334cbe86eb65f587248eebb8ceb00f9d57f16534e809296b15355c21', // v0.7.1
   ]),
 });
 

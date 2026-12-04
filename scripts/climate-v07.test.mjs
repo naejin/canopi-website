@@ -50,16 +50,18 @@ test('v0.7.1 WASM pins, v0.7.0 tile layer metadata, and frost sentinels (0 = fro
   assert.equal(Object.keys(ALL_LAYERS).length, 12);
 });
 
-test('consortiumGridProblem accepts decoupled climate_tiles_sha256 and verified compatible v0.4.0 manifest', () => {
+test('consortiumGridProblem accepts decoupled climate_tiles_sha256 and verified compatible manifests (v0.4.0, v0.7.1)', () => {
   const tilesSha = CLIMATE_V07_PINS.climate_tiles_sha256;
   const manifestSha = 'c'.repeat(64);
-  const v04Manifest = COMPATIBLE_TILES_MANIFESTS[tilesSha][0];
+  const compatManifests = COMPATIBLE_TILES_MANIFESTS[tilesSha];
+  assert.ok(compatManifests.includes('c6c82ecc7cf5e153eafe2afa9ac32db248d96264356965cb3ad447e6392ee548'), 'v0.4.0 manifest');
+  assert.ok(compatManifests.includes('e91ed8f6334cbe86eb65f587248eebb8ceb00f9d57f16534e809296b15355c21'), 'v0.7.1 manifest');
 
-  for (const want of [tilesSha, v04Manifest]) {
-    const consortium = { release_id: 'r-61c991c93df2effd', climate_grid_manifest_sha256: want };
+  for (const want of [tilesSha, ...compatManifests]) {
+    const consortium = { release_id: 'r-23cb883cb7d3088c', climate_grid_manifest_sha256: want };
     const climate = {
       release: { grid_manifest_sha256: manifestSha, climate_tiles_sha256: tilesSha },
-      consortium_grid_check: { status: 'matched', consortium_release: 'r-61c991c93df2effd' },
+      consortium_grid_check: { status: 'matched', consortium_release: 'r-23cb883cb7d3088c' },
     };
     assert.equal(consortiumGridProblem(consortium, climate), null);
   }

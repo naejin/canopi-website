@@ -314,7 +314,10 @@ const SITES = {
 // r-61c991c93df2effd (schema 4.10, all 7 climates curated: Tropical 268, Subtropical 480, Arid 237,
 // Mediterranean 200, Temperate 200, Continental 287, Boreal 185): Subtropical, Continental and Boreal
 // now read their own curated lists instead of borrowing.
-const KEPT = { lyon: 402, dakar: 94, lima: 123, hanoi: 275, montreal: 215, nairobi: 210, perth: 176, seville: 198, oslo: 277, manaus: 267, phoenix: 137, brisbane: 359, yakutsk: 12, chicago: 287 };
+// r-23cb883cb7d3088c (schema 4.11, +114 priority species, 875 total: Tropical 290, Subtropical 495,
+// Arid 241, Mediterranean 217, Temperate 276, Continental 293, Boreal 197): every site grows monotonically
+// (Yakutsk stays 12 annuals).
+const KEPT = { lyon: 407, dakar: 95, lima: 125, hanoi: 290, montreal: 221, nairobi: 221, perth: 192, seville: 215, oslo: 283, manaus: 289, phoenix: 140, brisbane: 374, yakutsk: 12, chicago: 293 };
 
 const index = JSON.parse(readFileSync(new URL('../src/data/palette-index.json', import.meta.url), 'utf8'));
 const real = await sourceOf(new URL(`../public${index.files[0].url}`, import.meta.url), { releaseId: index.release_id, climates: index.climates });
