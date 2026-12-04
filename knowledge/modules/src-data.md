@@ -9,12 +9,13 @@ generated: { by: antigravity/deepcoder, at: 2026-12-03T12:53:19Z }
 verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-18T06:33:42Z }
   - { by: antigravity/deepcoder, at: 2026-12-03T12:53:16Z }
+  - { by: antigravity/gemini-2.5-pro, at: 2026-12-04T10:17:20Z }
 sources:
   - id: data
     resource: ../../src/data
     title: src/data/
-    digest: sha256:0438b97f33051ace
-    last_modified: 2026-12-03T11:38:39Z
+    digest: sha256:cd167892992ecd04
+    last_modified: 2026-12-04T10:02:46Z
   - id: climate-release-json
     resource: ../../src/data/climate-release.json
     title: src/data/climate-release.json

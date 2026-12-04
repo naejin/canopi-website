@@ -9,6 +9,7 @@ verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-19T13:01:19Z }
   - { by: antigravity/gemini, at: 2026-11-23T18:53:14Z }
   - { by: antigravity/gemini-3-pro, at: 2026-11-23T22:36:05Z }
+  - { by: antigravity/gemini-2.5-pro, at: 2026-12-04T10:17:31Z }
 sources:
   - id: pp-b-owners-json
     resource: ../../scripts/plan/pp-b-owners.json
@@ -53,8 +54,8 @@ sources:
   - id: package-json
     resource: ../../package.json
     title: package.json
-    digest: sha256:8b05da751edfdf0c
-    last_modified: 2026-11-26T21:35:42Z
+    digest: sha256:d14b4420b7c1325a
+    last_modified: 2026-12-03T14:42:57Z
   - id: browser-tests-test-mjs
     resource: ../../scripts/browser-tests.test.mjs
     title: scripts/browser-tests.test.mjs
@@ -108,8 +109,8 @@ sources:
   - id: axe-json
     resource: ../../scripts/quality/baselines/axe.json
     title: scripts/quality/baselines/axe.json
-    digest: sha256:7262cafbcc481c1a
-    last_modified: 2026-12-03T12:09:04Z
+    digest: sha256:80c8719854e47d50
+    last_modified: 2026-12-03T18:16:11Z
   - id: datasourcespage-astro
     resource: ../../src/components/DataSourcesPage.astro
     title: src/components/DataSourcesPage.astro
@@ -143,8 +144,8 @@ sources:
   - id: sqlite-source-ts
     resource: ../../src/islands/palette/data/sqlite-source.ts
     title: src/islands/palette/data/sqlite-source.ts
-    digest: sha256:7652e7b2b17cc95d
-    last_modified: 2026-12-03T11:38:39Z
+    digest: sha256:cca2b57af952c732
+    last_modified: 2026-12-04T10:02:46Z
   - id: focus-ts
     resource: ../../src/islands/palette/focus.ts
     title: src/islands/palette/focus.ts
@@ -178,8 +179,8 @@ sources:
   - id: model-js
     resource: ../../src/lib/climate/model.js
     title: src/lib/climate/model.js
-    digest: sha256:a74e6e46152d0a81
-    last_modified: 2026-11-26T21:35:42Z
+    digest: sha256:7656f3facc7694d2
+    last_modified: 2026-12-04T10:00:23Z
   - id: soil-ts
     resource: ../../src/lib/climate/soil.ts
     title: src/lib/climate/soil.ts

@@ -10,12 +10,13 @@ verified:
   - { by: claude/opus-5.5, at: 2026-11-06T00:33:36Z }
   - { by: claude-code/claude-opus-5-5, at: 2026-11-19T12:21:18Z }
   - { by: antigravity/gemini, at: 2026-11-23T15:46:12Z }
+  - { by: antigravity/gemini-2.5-pro, at: 2026-12-04T10:17:22Z }
 sources:
   - id: lib
     resource: ../../src/lib
     title: src/lib/
-    digest: sha256:af15a1043bbf16a9
-    last_modified: 2026-11-26T22:28:02Z
+    digest: sha256:99afc7496f4da9d8
+    last_modified: 2026-12-04T10:00:23Z
   - id: contact-api
     resource: ../../src/pages/api/contact.ts
     title: src/pages/api/contact.ts

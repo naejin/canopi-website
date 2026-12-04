@@ -9,6 +9,7 @@ verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-19T13:01:20Z }
   - { by: antigravity/gemini, at: 2026-11-23T18:52:34Z }
   - { by: antigravity/gemini-3-pro, at: 2026-11-23T22:35:45Z }
+  - { by: antigravity/gemini-2.5-pro, at: 2026-12-04T10:17:28Z }
 sources:
   - id: decisions-consortium-v2-architecture
     resource: /decisions/consortium-v2-architecture.md
@@ -99,8 +100,8 @@ sources:
   - id: sqlite-source-ts
     resource: ../../src/islands/palette/data/sqlite-source.ts
     title: src/islands/palette/data/sqlite-source.ts
-    digest: sha256:7652e7b2b17cc95d
-    last_modified: 2026-12-03T11:38:39Z
+    digest: sha256:cca2b57af952c732
+    last_modified: 2026-12-04T10:02:46Z
   - id: focus-ts
     resource: ../../src/islands/palette/focus.ts
     title: src/islands/palette/focus.ts

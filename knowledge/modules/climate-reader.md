@@ -8,6 +8,7 @@ verified:
   - { by: antigravity/gemini, at: 2026-11-23T12:36:29Z }
   - { by: antigravity/gemini-3-pro, at: 2026-11-23T22:35:55Z }
   - { by: antigravity/deepcoder, at: 2026-12-03T12:53:07Z }
+  - { by: antigravity/gemini-2.5-pro, at: 2026-12-04T10:17:17Z }
 sources:
   - id: index-ts
     resource: ../../src/lib/climate/index.ts
@@ -32,8 +33,8 @@ sources:
   - id: model-js
     resource: ../../src/lib/climate/model.js
     title: src/lib/climate/model.js
-    digest: sha256:a74e6e46152d0a81
-    last_modified: 2026-11-26T21:35:42Z
+    digest: sha256:7656f3facc7694d2
+    last_modified: 2026-12-04T10:00:23Z
   - id: install-climate-mjs
     resource: ../../scripts/install-climate.mjs
     title: scripts/install-climate.mjs
@@ -57,8 +58,8 @@ sources:
   - id: package-json
     resource: ../../package.json
     title: package.json
-    digest: sha256:8b05da751edfdf0c
-    last_modified: 2026-11-26T21:35:42Z
+    digest: sha256:d14b4420b7c1325a
+    last_modified: 2026-12-03T14:42:57Z
   - id: climate-integration-mjs
     resource: ../../scripts/climate-integration.mjs
     title: scripts/climate-integration.mjs

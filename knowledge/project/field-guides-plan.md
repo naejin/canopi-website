@@ -8,6 +8,7 @@ generated: { by: antigravity/deepcoder, at: 2026-12-03T12:53:19Z }
 verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-14T12:25:07Z }
   - { by: antigravity/deepcoder, at: 2026-12-03T12:53:14Z }
+  - { by: antigravity/gemini-2.5-pro, at: 2026-12-04T10:17:30Z }
 sources:
   - id: guides
     resource: ../../src/content/guides
@@ -17,8 +18,8 @@ sources:
   - id: consortium-guides-ts
     resource: ../../src/data/palette-guides.ts
     title: src/data/palette-guides.ts
-    digest: sha256:a9e5c77fe5bbe57c
-    last_modified: 2026-11-26T21:35:42Z
+    digest: sha256:69d34ab03262ea22
+    last_modified: 2026-12-04T10:02:46Z
 ---
 
 # Field Guides plan

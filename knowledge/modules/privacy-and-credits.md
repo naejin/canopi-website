@@ -6,6 +6,7 @@ generated: { by: antigravity/deepcoder, at: 2026-12-03T12:52:37Z }
 verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-19T13:01:18Z }
   - { by: antigravity/gemini, at: 2026-11-23T12:36:40Z }
+  - { by: antigravity/gemini-2.5-pro, at: 2026-12-04T10:17:15Z }
 sources:
   - id: privacypage-astro
     resource: ../../src/components/PrivacyPage.astro
@@ -15,8 +16,8 @@ sources:
   - id: consortium-credits-ts
     resource: ../../src/data/palette-credits.ts
     title: src/data/palette-credits.ts
-    digest: sha256:74b464a6188aea53
-    last_modified: 2026-11-25T18:47:20Z
+    digest: sha256:29d91c61be511cb7
+    last_modified: 2026-12-04T10:00:23Z
   - id: datasourcespage-astro
     resource: ../../src/components/DataSourcesPage.astro
     title: src/components/DataSourcesPage.astro
@@ -40,13 +41,13 @@ sources:
   - id: contact-mjs
     resource: ../../src/lib/contact.mjs
     title: src/lib/contact.mjs
-    digest: sha256:bc8c6c22d43aba04
-    last_modified: 2026-11-09T23:41:46Z
+    digest: sha256:6df232ffbc57f1e3
+    last_modified: 2026-12-03T14:42:57Z
   - id: correction-mjs
     resource: ../../src/lib/correction.mjs
     title: src/lib/correction.mjs
-    digest: sha256:16cff4bec2a99cbf
-    last_modified: 2026-11-23T21:07:43Z
+    digest: sha256:accf26613083aa5f
+    last_modified: 2026-12-03T14:42:57Z
   - id: maplibre-notices-mjs
     resource: ../../scripts/maplibre-notices.mjs
     title: scripts/maplibre-notices.mjs

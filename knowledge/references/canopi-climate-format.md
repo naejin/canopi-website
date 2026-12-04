@@ -6,14 +6,15 @@ generated: { by: antigravity/deepcoder, at: 2026-12-03T12:53:19Z }
 verified:
   - { by: antigravity/gemini, at: 2026-11-23T12:36:43Z }
   - { by: antigravity/deepcoder, at: 2026-12-03T12:53:11Z }
+  - { by: antigravity/gemini-2.5-pro, at: 2026-12-04T10:17:32Z }
 sources:
   - id: github-com-opencanopi-canopi-climate-blo
     resource: https://github.com/opencanopi/canopi-climate/blob/v0.2.1/docs/format.md
   - id: model-js
     resource: ../../src/lib/climate/model.js
     title: src/lib/climate/model.js
-    digest: sha256:a74e6e46152d0a81
-    last_modified: 2026-11-26T21:35:42Z
+    digest: sha256:7656f3facc7694d2
+    last_modified: 2026-12-04T10:00:23Z
   - id: install-climate-mjs
     resource: ../../scripts/install-climate.mjs
     title: scripts/install-climate.mjs

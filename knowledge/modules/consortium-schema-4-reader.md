@@ -6,6 +6,7 @@ generated: { by: antigravity/deepcoder, at: 2026-12-03T12:52:36Z }
 verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-19T12:21:16Z }
   - { by: antigravity/gemini, at: 2026-11-23T12:36:36Z }
+  - { by: antigravity/gemini-2.5-pro, at: 2026-12-04T10:17:12Z }
 sources:
   - id: consortium-schema-mjs
     resource: ../../scripts/palette-schema.mjs
@@ -20,8 +21,8 @@ sources:
   - id: sqlite-source-ts
     resource: ../../src/islands/palette/data/sqlite-source.ts
     title: src/islands/palette/data/sqlite-source.ts
-    digest: sha256:7652e7b2b17cc95d
-    last_modified: 2026-12-03T11:38:39Z
+    digest: sha256:cca2b57af952c732
+    last_modified: 2026-12-04T10:02:46Z
   - id: source-ts
     resource: ../../src/lib/palette/source.ts
     title: src/lib/palette/source.ts
@@ -45,8 +46,8 @@ sources:
   - id: consortium-source-test-mjs
     resource: ../../scripts/palette-source.test.mjs
     title: scripts/palette-source.test.mjs
-    digest: sha256:efda2d1ec478ac84
-    last_modified: 2026-12-03T11:38:39Z
+    digest: sha256:72a09d7472ba3e90
+    last_modified: 2026-12-04T10:02:46Z
 enforced_by:
   - scripts/install-consortium.test.mjs
   - scripts/palette-source.test.mjs

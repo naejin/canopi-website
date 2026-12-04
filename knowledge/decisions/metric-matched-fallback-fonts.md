@@ -9,7 +9,7 @@ verified:
   - { by: antigravity/gemini, at: 2026-11-23T17:14:39Z }
   - { by: antigravity/gemini-3-pro, at: 2026-11-23T22:35:53Z }
   - { by: antigravity/deepcoder, at: 2026-12-03T13:21:18Z }
-  - { by: antigravity/gemini-2.5-pro, at: 2026-12-03T22:40:39Z }
+  - { by: antigravity/gemini-2.5-pro, at: 2026-12-04T10:17:27Z }
 sources:
   - id: fonts-css
     resource: ../../src/styles/fonts.css
@@ -39,8 +39,8 @@ sources:
   - id: north-star-css
     resource: ../../src/styles/palette/north-star.css
     title: src/styles/palette/north-star.css
-    digest: sha256:921684878dd4538c
-    last_modified: 2026-12-03T22:31:58Z
+    digest: sha256:6827c826b0cae443
+    last_modified: 2026-12-04T10:13:03Z
 enforced_by: [scripts/browser/palette-studio-plan-i18n.browser.test.mjs]
 ---
 
