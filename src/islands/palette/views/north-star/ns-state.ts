@@ -957,7 +957,7 @@ function koppenToZone(koppen: string | null | undefined): ClimateZone | null {
   return null;
 }
 
-export const nsSiteIsExample = signal<boolean>(true);
+export const nsSiteIsExample = signal<boolean>(false);
 let pickSeq = 0;
 
 export async function pickCoordinates(

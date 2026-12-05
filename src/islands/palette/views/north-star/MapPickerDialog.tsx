@@ -150,10 +150,22 @@ export function MapPickerDialog({
           setLonInput(c.lng.toFixed(4));
           void runLiveLookup(c.lat, c.lng);
         });
+        let mapLoaded = false;
+        map.on('load', () => {
+          mapLoaded = true;
+          map.resize();
+        });
         map.on('error', () => {
-          // If style/tiles fail (e.g. offline), reveal coordinate fallback without crashing
-          setMapFailed(true);
+          // If style/tiles fail before initial load (e.g. offline), clean up and show fallback.
+          // If the map already loaded, keep it mounted and just reveal the coordinate fallback.
           setShowCoordsForm(true);
+          if (!mapLoaded) {
+            if (mapRef.current) {
+              mapRef.current.remove();
+              mapRef.current = null;
+            }
+            setMapFailed(true);
+          }
         });
         mapRef.current = map;
       } catch {
