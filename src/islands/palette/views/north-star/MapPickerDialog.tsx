@@ -2,6 +2,7 @@
 // Interactive OpenFreeMap (MapLibre GL JS) map picker dialog for Arrival & Studio.
 // Lazy-loads maplibre-gl on open so first-run JS stays 0 KB.
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { loadMapLibreModule } from '../../../../lib/location/maplibre.ts';
 import type { SiteLookup } from '../../../../lib/palette/index.ts';
 import { resolveEffectiveSite } from '../../../../lib/palette/index.ts';
 import { buildTier1V07 } from '../../state/climate-v07.ts';
@@ -130,7 +131,7 @@ export function MapPickerDialog({
 
     void (async () => {
       try {
-        const { default: maplibregl } = await import('./maplibre-loader.ts');
+        const maplibregl = await loadMapLibreModule();
         if (cancelled || !mapHostRef.current) return;
         const map = new maplibregl.Map({
           container: mapHostRef.current,
@@ -140,6 +141,9 @@ export function MapPickerDialog({
           attributionControl: { compact: true },
         });
         map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+        requestAnimationFrame(() => {
+          if (!cancelled) map.resize();
+        });
         map.on('click', (e: { lngLat: { lat: number; lng: number } }) => {
           map.easeTo({ center: [e.lngLat.lng, e.lngLat.lat], duration: 300 });
         });
