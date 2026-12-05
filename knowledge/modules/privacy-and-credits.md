@@ -6,7 +6,7 @@ generated: { by: antigravity/deepcoder, at: 2026-12-03T12:52:37Z }
 verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-19T13:01:18Z }
   - { by: antigravity/gemini, at: 2026-11-23T12:36:40Z }
-  - { by: antigravity/gemini-2.5-pro, at: 2026-12-04T17:30:31Z }
+  - { by: antigravity/gemini-2.5-pro, at: 2026-12-05T13:15:34Z }
 sources:
   - id: privacypage-astro
     resource: ../../src/components/PrivacyPage.astro
@@ -16,8 +16,8 @@ sources:
   - id: consortium-credits-ts
     resource: ../../src/data/palette-credits.ts
     title: src/data/palette-credits.ts
-    digest: sha256:fe3920249759bed3
-    last_modified: 2026-12-04T17:15:46Z
+    digest: sha256:a4b2127db230c25b
+    last_modified: 2026-12-05T12:48:12Z
   - id: datasourcespage-astro
     resource: ../../src/components/DataSourcesPage.astro
     title: src/components/DataSourcesPage.astro

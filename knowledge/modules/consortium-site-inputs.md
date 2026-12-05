@@ -6,7 +6,7 @@ generated: { by: antigravity/deepcoder, at: 2026-12-03T12:52:36Z }
 verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-19T12:21:16Z }
   - { by: antigravity/gemini, at: 2026-11-23T12:36:37Z }
-  - { by: antigravity/gemini-2.5-pro, at: 2026-12-04T10:17:18Z }
+  - { by: antigravity/gemini-2.5-pro, at: 2026-12-05T13:15:34Z }
 sources:
   - id: site-inputs-ts
     resource: ../../src/lib/palette/site-inputs.ts
@@ -41,8 +41,8 @@ sources:
   - id: consortium-scenarios-json
     resource: ../../scripts/fixtures/consortium-scenarios.json
     title: scripts/fixtures/consortium-scenarios.json
-    digest: sha256:5aeafafad851d888
-    last_modified: 2026-12-04T10:00:23Z
+    digest: sha256:94e45c9aa2cf75e7
+    last_modified: 2026-12-05T12:48:12Z
   - id: state-ts
     resource: ../../src/lib/palette/state.ts
     title: src/lib/palette/state.ts

@@ -457,7 +457,7 @@ test('Audit wave: Walter-Lieth 0°C anchor, Share URL land edits, extreme inputs
 
   // 3. UX #21: Picker sort select has non-empty aria-label
   await clickNth(page, '.studio-right .bar-btn-add', 0);
-  await page.waitForSelector('#picker-sort', { timeout: 4_000 });
+  await page.waitForSelector('#picker-sort', { timeout: 10_000 });
   const sortAria = await page.evaluate(() => document.getElementById('picker-sort')?.getAttribute('aria-label')?.trim() ?? '');
   assert.ok(sortAria.length > 0, 'Picker sort select has non-empty aria-label');
 

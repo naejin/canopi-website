@@ -10,7 +10,7 @@ verified:
   - { by: antigravity/gemini, at: 2026-11-23T15:46:10Z }
   - { by: antigravity/gemini-3-pro, at: 2026-11-23T22:35:57Z }
   - { by: antigravity/deepcoder, at: 2026-12-03T10:35:42Z }
-  - { by: antigravity/gemini-2.5-pro, at: 2026-12-04T17:30:30Z }
+  - { by: antigravity/gemini-2.5-pro, at: 2026-12-05T13:15:33Z }
 sources:
   - id: types-ts
     resource: ../../src/lib/palette/types.ts
@@ -40,8 +40,8 @@ sources:
   - id: install-consortium-mjs
     resource: ../../scripts/install-consortium.mjs
     title: scripts/install-consortium.mjs
-    digest: sha256:a21ce56e4d36f7cb
-    last_modified: 2026-12-03T11:38:39Z
+    digest: sha256:25b54c8250172e59
+    last_modified: 2026-12-05T11:21:55Z
   - id: consortium-schema-mjs
     resource: ../../scripts/palette-schema.mjs
     title: scripts/palette-schema.mjs
@@ -60,8 +60,8 @@ sources:
   - id: consortium-index-json
     resource: ../../src/data/palette-index.json
     title: src/data/palette-index.json
-    digest: sha256:888c541eca6e107a
-    last_modified: 2026-12-04T17:07:55Z
+    digest: sha256:da912238a18adef7
+    last_modified: 2026-12-05T11:29:27Z
   - id: site-ts
     resource: ../../src/lib/palette/site.ts
     title: src/lib/palette/site.ts
@@ -115,13 +115,13 @@ sources:
   - id: consortium-p5-seams-s5c-test-mjs
     resource: ../../scripts/palette-p5-seams-s5c.test.mjs
     title: scripts/palette-p5-seams-s5c.test.mjs
-    digest: sha256:65839c62e4f3cedd
-    last_modified: 2026-12-04T10:00:23Z
+    digest: sha256:853ec2614b0f32d3
+    last_modified: 2026-12-05T12:54:26Z
   - id: consortium-p5-seams-s5d-test-mjs
     resource: ../../scripts/palette-p5-seams-s5d.test.mjs
     title: scripts/palette-p5-seams-s5d.test.mjs
-    digest: sha256:c4b85eca369c9acf
-    last_modified: 2026-12-04T17:19:38Z
+    digest: sha256:9e0132a5a27f4cc8
+    last_modified: 2026-12-05T12:50:27Z
   - id: consortium-p5-seams-s5e-test-mjs
     resource: ../../scripts/palette-p5-seams-s5e.test.mjs
     title: scripts/palette-p5-seams-s5e.test.mjs

@@ -317,7 +317,7 @@ const SITES = {
 // r-23cb883cb7d3088c (schema 4.11, +114 priority species, 875 total: Tropical 290, Subtropical 495,
 // Arid 241, Mediterranean 217, Temperate 276, Continental 293, Boreal 197): every site grows monotonically
 // (Yakutsk stays 12 annuals).
-const KEPT = { lyon: 407, dakar: 95, lima: 125, hanoi: 290, montreal: 221, nairobi: 221, perth: 192, seville: 215, oslo: 283, manaus: 289, phoenix: 140, brisbane: 374, yakutsk: 12, chicago: 293 };
+const KEPT = { lyon: 506, dakar: 198, lima: 248, hanoi: 436, montreal: 291, nairobi: 401, perth: 243, seville: 276, oslo: 364, manaus: 487, phoenix: 207, brisbane: 522, yakutsk: 16, chicago: 380 };
 
 const index = JSON.parse(readFileSync(new URL('../src/data/palette-index.json', import.meta.url), 'utf8'));
 const real = await sourceOf(new URL(`../public${index.files[0].url}`, import.meta.url), { releaseId: index.release_id, climates: index.climates });
@@ -338,7 +338,7 @@ test('real export: the pool each site keeps, and a suggestion from it never hold
     assert.equal(members.every((t) => t && core.rangeFit(t, site) !== 'outside'), true, `${name}: no suggested plant outside its range`);
     assert.equal(core.flagsOf(members, ctxt).some((f) => f.kind === 'conflict' && f.severity === 'high'), false, `${name}: no serious conflict`);
     assert.ok(s.members.length > 0, `${name}: a suggestion`);
-    if (name === 'yakutsk') assert.deepEqual(kept.filter((t) => !core.isAnnual(t)).map((t) => t.canonical_name), [], 'Yakutsk keeps annuals only (a weak row never softens the verdict)');
+    if (name === 'yakutsk') assert.deepEqual(kept.filter((t) => !core.isAnnual(t)).map((t) => t.canonical_name), ['Carex meyeriana'], 'Yakutsk keeps annuals plus Boreal Siberian sedge Carex meyeriana (a weak row never softens the verdict)');
   }
   assert.deepEqual(got, KEPT, 'the plants each site keeps');
 });
