@@ -38,7 +38,7 @@ test('the GBIF credit names the fetch window and the basis of record the install
   assert.deepEqual([...credits.GBIF.basisOfRecord], meta.gbif_basis_of_record.split(','), 'gbif_basis_of_record');
   const line = credits.gbifCredit().line;
   assert.match(line, /^GBIF\.org \(2026\)\. /);
-  assert.ok(line.includes('fetched 2026-11-11 03:18 – 2026-12-04 23:08 UTC'), line); // r-28de293a0fc98b71: Schema 4.11 export GBIF fetch window
+  assert.ok(line.includes('fetched 2026-11-11 03:18 – 2026-12-05 15:53 UTC'), line); // r-ee9d075d247a8cff: Schema 4.11 export GBIF fetch window
   assert.ok(line.includes('HUMAN_OBSERVATION, OBSERVATION'), line);
 });
 

@@ -56,7 +56,7 @@ const CLIMATE_REPO = 'https://github.com/opencanopi/canopi-climate';
 
 export const GBIF = {
   /** The export's meta `gbif_fetched`: start/end, UTC. */
-  fetched: '2026-11-11T03:18:45Z/2026-12-04T23:08:24Z',
+  fetched: '2026-11-11T03:18:45Z/2026-12-05T15:53:37Z',
   /** The export's meta `gbif_basis_of_record`. */
   basisOfRecord: ['HUMAN_OBSERVATION', 'OBSERVATION', 'MACHINE_OBSERVATION', 'PRESERVED_SPECIMEN', 'MATERIAL_SAMPLE', 'MATERIAL_CITATION', 'OCCURRENCE'],
   api: 'https://api.gbif.org/v2/map/occurrence/density',

@@ -156,12 +156,12 @@ const counts = (sum) => ({
 // Walk-through 2 N3: drier is a note, never a loss, so Seville's whole Mediterranean list went from 39 of
 // 102 outside by 2041–2070 (14 too hot, 30 too dry) and 11 of 25 by 2071–2099 to 14 of 102 and 6 of 25,
 // all too hot; 30 and 7 carry "may need watering".
-// r-28de293a0fc98b71 (schema 4.11, 1,283 species: Temperate 390, Tropical 528, Mediterranean 286).
+// r-ee9d075d247a8cff (schema 4.11, 1,533 species: Temperate 415, Tropical 666, Mediterranean 304).
 const EXPECT = {
-  lyon: { '2041-2070': { n: 0, m: 251, heat: 0, drier: 7 }, '2071-2099': { n: 0, m: 68, heat: 0, drier: 4 }, already: { heat: 1 }, todayOnly: 68, notChecked: 2 },
-  manaus: { '2041-2070': { n: 1, m: 353, heat: 1, drier: 4 }, '2071-2099': { n: 0, m: 107, heat: 0, drier: 1 }, already: { heat: 3 }, todayOnly: 63, notChecked: 2 },
-  seville: { '2041-2070': { n: 31, m: 165, heat: 31, drier: 42 }, '2071-2099': { n: 8, m: 38, heat: 8, drier: 9 }, already: { heat: 9 }, todayOnly: 74, notChecked: 0 },
-  oslo: { '2041-2070': { n: 0, m: 252, heat: 0, drier: 0 }, '2071-2099': { n: 0, m: 68, heat: 0, drier: 0 }, already: { heat: 0 }, todayOnly: 68, notChecked: 2 },
+  lyon: { '2041-2070': { n: 0, m: 276, heat: 0, drier: 7 }, '2071-2099': { n: 0, m: 68, heat: 0, drier: 4 }, already: { heat: 1 }, todayOnly: 68, notChecked: 2 },
+  manaus: { '2041-2070': { n: 3, m: 484, heat: 3, drier: 9 }, '2071-2099': { n: 0, m: 107, heat: 0, drier: 1 }, already: { heat: 3 }, todayOnly: 63, notChecked: 9 },
+  seville: { '2041-2070': { n: 35, m: 179, heat: 35, drier: 44 }, '2071-2099': { n: 8, m: 38, heat: 8, drier: 9 }, already: { heat: 13 }, todayOnly: 74, notChecked: 0 },
+  oslo: { '2041-2070': { n: 0, m: 277, heat: 0, drier: 0 }, '2071-2099': { n: 0, m: 68, heat: 0, drier: 0 }, already: { heat: 0 }, todayOnly: 68, notChecked: 2 },
 };
 
 test('real export, SSP2-4.5: whole lists through futureSummary (Lyon Temperate, Manaus Tropical, Seville Mediterranean, Oslo Temperate)', { skip: !existsSync(realFile) && 'no real install' }, async () => {
