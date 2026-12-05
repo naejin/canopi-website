@@ -339,3 +339,78 @@ test('By job Lenses & 200-Species Scale: Job Strip live filter, All jobs 6-row p
   assert.ok((await horizontalOverflow(page)) <= 1, 'zero horizontal overflow on mobile 390px at 200-species scale');
   assert.deepEqual(await pageErrorsOf(page), [], 'zero console/page errors across 200-species Job Lenses flow');
 });
+
+test('Arrival UX polish & OpenFreeMap MapPickerDialog on Arrival and Studio @real-data', async () => {
+  const page = await openArrival({ width: 1440, theme: 'light' });
+  await has(page, '.arrival-card-head-cta .btn-primary:not([disabled])', 15_000);
+
+  // 1. Arrival starts with EXAMPLE SITE badge and primary CTA above the fold
+  const arrivalInit = await page.evaluate(() => {
+    const badge = document.querySelector('.arrival-badge');
+    const cta = document.querySelector('.arrival-card-head-cta .btn-primary');
+    const ctaRect = cta?.getBoundingClientRect();
+    return {
+      isExample: badge?.classList.contains('arrival-badge-example') ?? false,
+      ctaBottom: ctaRect ? Math.round(ctaRect.bottom) : 9999,
+      ctaText: cta?.textContent?.trim() ?? '',
+    };
+  });
+  assert.equal(arrivalInit.isExample, true, 'Arrival shows EXAMPLE SITE badge before user picks their own site');
+  assert.ok(arrivalInit.ctaBottom <= 900, `Primary CTA is above the fold on 1440x900 (bottom=${arrivalInit.ctaBottom}px)`);
+  assert.ok((await horizontalOverflow(page)) <= 1, 'zero horizontal overflow on Arrival');
+
+  const openMapDialog = async (scope) => {
+    await page.evaluate((sel) => {
+      [...document.querySelectorAll(`${sel} button`)].find((b) => /Pick on a map/i.test(b.textContent ?? ''))?.click();
+    }, scope);
+    await page.waitForFunction(() => document.querySelector('dialog.map-picker-dialog')?.hasAttribute('open'), { timeout: 6_000 });
+  };
+
+  // 2. Open MapPickerDialog on Arrival and use coordinate fallback -> switches to YOUR LAND
+  await openMapDialog('.place-bar');
+
+  // Reveal coordinate fallback form if not already visible, enter Lyon coordinates, and submit
+  await page.evaluate(() => {
+    const form = document.querySelector('.map-picker-coords');
+    if (!form) {
+      const toggle = [...document.querySelectorAll('.map-picker-head-actions button')].find((b) => /Enter coordinates/i.test(b.textContent ?? ''));
+      toggle?.click();
+    }
+  });
+  await has(page, '.map-picker-coords input[type="number"]', 4_000);
+  await page.evaluate(() => {
+    const inputs = [...document.querySelectorAll('.map-picker-coords input[type="number"]')];
+    const setVal = (el, val) => {
+      el.value = val;
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    if (inputs[0]) setVal(inputs[0], '45.76');
+    if (inputs[1]) setVal(inputs[1], '4.84');
+    document.querySelector('.map-picker-coords button[type="submit"]')?.click();
+  });
+  await page.waitForFunction(() => !document.querySelector('dialog.map-picker-dialog')?.hasAttribute('open'), { timeout: 6_000 });
+  await has(page, '.arrival-badge-yours', 8_000);
+
+  // 3. Enter Studio and open MapPickerDialog from Your Land -> Change place
+  await clickNth(page, '.arrival-card-head-cta .btn-primary', 0);
+  await has(page, '.studio-shell', 15_000);
+  await page.evaluate(() => {
+    const landBtn = [...document.querySelectorAll('button')].find((b) => /Your land|Change place/i.test(b.textContent ?? ''));
+    landBtn?.click();
+  });
+  await page.waitForFunction(
+    () => [...document.querySelectorAll('button')].some((b) => /Change place/i.test(b.textContent ?? '')),
+    { timeout: 6_000 },
+  );
+  await page.evaluate(() => {
+    const chg = [...document.querySelectorAll('button')].find((b) => /Change place/i.test(b.textContent ?? ''));
+    chg?.click();
+  });
+  await has(page, '.land-change-box', 6_000);
+  await openMapDialog('.land-change-box');
+  await clickNth(page, '.map-picker-close', 0);
+  await page.waitForFunction(() => !document.querySelector('dialog.map-picker-dialog')?.hasAttribute('open'), { timeout: 4_000 });
+
+  assert.ok((await horizontalOverflow(page)) <= 1, 'zero horizontal overflow in Studio after closing MapPickerDialog');
+  assert.deepEqual(await pageErrorsOf(page), [], 'zero console/page errors across Arrival & Studio MapPickerDialog flow');
+});

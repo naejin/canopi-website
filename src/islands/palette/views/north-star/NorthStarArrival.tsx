@@ -29,6 +29,7 @@ import {
   launchWithStarter,
   NS_PRESETS,
   nsSiteError,
+  nsSiteIsExample,
   nsSiteLoading,
   openCanopiAndToast,
   pickCoordinates,
@@ -51,7 +52,6 @@ const DIRECT_CLIMATES: readonly { id: ClimateZone; presetId: string; koppen: str
 export function NorthStarArrival() {
   markStart();
   const [openErr, setOpenErr] = useState<string | null>(null);
-  const [mapPickOpen, setMapPickOpen] = useState(false);
   const [climatePickOpen, setClimatePickOpen] = useState(false);
 
   const loc = store.location.value;
@@ -68,7 +68,7 @@ export function NorthStarArrival() {
     startNsWatchers();
     if (!store.location.value && !nsSiteLoading.value) {
       const def = NS_PRESETS[0];
-      void pickCoordinates(def.lat, def.lon, presetSiteLabel(def), def.zone, def.country);
+      void pickCoordinates(def.lat, def.lon, presetSiteLabel(def), def.zone, def.country, false, true);
     }
   }, []);
 
@@ -112,7 +112,7 @@ export function NorthStarArrival() {
         aria-pressed={loc?.label === pLabel ? 'true' : 'false'}
         onClick={() => {
           onPicked?.();
-          void pickCoordinates(p.lat, p.lon, pLabel, p.zone, p.country);
+          void pickCoordinates(p.lat, p.lon, pLabel, p.zone, p.country, false, true);
         }}
       >
         {fullLabel ? pLabel : presetCityName(p)}
@@ -127,103 +127,101 @@ export function NorthStarArrival() {
       <p class="arrival-lede">{T('ns.arrival.lede')}</p>
 
       <div class="place-bar">
-        <PlaceSearchBox
-          inputId="place-search"
-          extraActions={
-            <>
-              <button
-                type="button"
-                class="btn-ghost"
-                aria-expanded={mapPickOpen ? 'true' : 'false'}
-                onClick={() => {
-                  setMapPickOpen(!mapPickOpen);
-                  if (!mapPickOpen) setClimatePickOpen(false);
-                }}
-              >
-                {T('ns.arrival.pickMap')}
-              </button>
-              <button
-                type="button"
-                class="link-button small tap-link"
-                onClick={() => {
-                  setClimatePickOpen(!climatePickOpen);
-                  if (!climatePickOpen) setMapPickOpen(false);
-                }}
-              >
-                {T('ns.arrival.noLocClimate')}
-              </button>
-            </>
-          }
-        />
-
-        {mapPickOpen && (
-          <div class="land-alert" style={{ background: 'var(--bg)', borderColor: 'var(--border-strong)' }}>
-            <strong>{T('ns.arrival.pickMapTitle')}</strong>
-            <div class="sample-strip" style={{ margin: 0 }}>
-              {NS_PRESETS.map((p) => renderPresetChip(p, true, () => setMapPickOpen(false)))}
-            </div>
-          </div>
-        )}
-
-        {climatePickOpen && (
-          <div class="land-alert" style={{ background: 'var(--bg)', borderColor: 'var(--border-strong)' }}>
-            <strong>{T('ns.arrival.pickClimateTitle')}</strong>
-            <div class="sample-strip" style={{ margin: 0 }}>
-              {DIRECT_CLIMATES.map((dc) => {
-                const pr = NS_PRESETS.find((x) => x.id === dc.presetId)!;
-                const active = zone === dc.id;
-                return (
-                  <button
-                    key={dc.id}
-                    type="button"
-                    class="sample-chip"
-                    aria-pressed={active ? 'true' : 'false'}
-                    onClick={() => {
-                      setClimatePickOpen(false);
-                      void pickCoordinates(pr.lat, pr.lon, presetSiteLabel(pr), pr.zone, pr.country);
-                    }}
-                  >
-                    {`${zoneName(dc.id)} (${dc.koppen})`}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
+        <PlaceSearchBox inputId="place-search" />
       </div>
 
       <div class="sample-strip" aria-label={T('ns.arrival.presetsAria')}>
         <span class="small muted">{T('ns.arrival.tryPlace')}</span>
         {NS_PRESETS.map((p) => renderPresetChip(p, false))}
+        <span class="small muted" aria-hidden="true">·</span>
+        <button
+          type="button"
+          class="link-button small tap-link"
+          aria-expanded={climatePickOpen ? 'true' : 'false'}
+          onClick={() => setClimatePickOpen(!climatePickOpen)}
+        >
+          {T('ns.arrival.orPickClimate')}
+        </button>
       </div>
+
+      {climatePickOpen && (
+        <div class="land-alert arrival-climate-box">
+          <strong>{T('ns.arrival.pickClimateTitle')}</strong>
+          <div class="sample-strip" style={{ margin: 0 }}>
+            {DIRECT_CLIMATES.map((dc) => {
+              const pr = NS_PRESETS.find((x) => x.id === dc.presetId)!;
+              const active = zone === dc.id;
+              return (
+                <button
+                  key={dc.id}
+                  type="button"
+                  class="sample-chip"
+                  aria-pressed={active ? 'true' : 'false'}
+                  onClick={() => {
+                    setClimatePickOpen(false);
+                    void pickCoordinates(pr.lat, pr.lon, presetSiteLabel(pr), pr.zone, pr.country, false, false);
+                  }}
+                >
+                  {`${zoneName(dc.id)} (${dc.koppen})`}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {nsSiteError.value && (
         <p class="ns-err" role="alert" style={{ marginBottom: '12px' }}>{nsSiteError.value}</p>
       )}
 
       <section class="arrival-card" aria-label={T('ns.arrival.placeCardAria')} aria-busy={isHydrating ? 'true' : undefined}>
-        <div>
-          <p class="pulse-kicker pulse-kicker-keepcase">
-            {isHydrating ? (
-              <span class="ns-skel ns-skel-kicker" aria-hidden="true" />
-            ) : effToday.koppen ? (
-              <>
-                {effToday.koppen} → {eff2050.koppen || effToday.koppen} ({T('ns.scen.y2050.short')})
-                {effToday.usdaZone ? ` · USDA ${effToday.usdaZone}` : ''}
-              </>
-            ) : zone ? (
-              <>
-                {zoneName(zone)}
-                {effToday.usdaZone ? ` · USDA ${effToday.usdaZone}` : ''}
-              </>
+        <div class="arrival-card-head">
+          <div class="arrival-card-head-main">
+            <p class="pulse-kicker pulse-kicker-keepcase arrival-kicker-row">
+              <span class={nsSiteIsExample.value ? 'arrival-badge arrival-badge-example' : 'arrival-badge arrival-badge-yours'}>
+                {nsSiteIsExample.value ? T('ns.arrival.exampleBadge') : T('ns.arrival.yourLandBadge')}
+              </span>
+              {isHydrating ? (
+                <span class="ns-skel ns-skel-kicker" aria-hidden="true" />
+              ) : effToday.koppen ? (
+                <span>
+                  {effToday.koppen} → {eff2050.koppen || effToday.koppen} ({T('ns.scen.y2050.short')})
+                  {effToday.usdaZone ? ` · USDA ${effToday.usdaZone}` : ''}
+                </span>
+              ) : zone ? (
+                <span>
+                  {zoneName(zone)}
+                  {effToday.usdaZone ? ` · USDA ${effToday.usdaZone}` : ''}
+                </span>
+              ) : (
+                <span>{T('ns.climateUnknown')}</span>
+              )}
+            </p>
+            <h2 class="arrival-site-title">
+              {siteLabel}
+            </h2>
+          </div>
+          <div class="arrival-card-head-cta">
+            {!noStarter ? (
+              <button
+                type="button"
+                class="btn-primary"
+                disabled={isHydrating}
+                onClick={launchWithStarter}
+              >
+                {isHydrating
+                  ? T('ns.arrival.preparing')
+                  : (shortName ? T('ns.arrival.openPalette', { place: shortName }) : T('ns.arrival.startCta'))}
+              </button>
             ) : (
-              T('ns.climateUnknown')
+              <button type="button" class="btn-primary" onClick={launchEmpty}>
+                {T('ns.arrival.scratchCta')}
+              </button>
             )}
-          </p>
-          <h2 style={{ fontSize: '26px', marginTop: '4px' }}>
-            {siteLabel}
-          </h2>
-          <p class="muted" style={{ marginTop: '6px' }}>
+          </div>
+        </div>
+        <div>
+          <p class="muted" style={{ marginTop: 0 }}>
             {isHydrating ? (
               <span class="ns-skel ns-skel-sub" aria-hidden="true" />
             ) : noStarter ? (
@@ -384,22 +382,12 @@ export function NorthStarArrival() {
           <p class="small muted">{T('ns.arrival.invasiveUnknown', { country: countryName })}</p>
         )}
 
-        <div class="place-actions">
+        <div class="place-actions arrival-card-foot">
           {!noStarter && (
-            <button
-              type="button"
-              class="btn-primary"
-              disabled={isHydrating}
-              onClick={launchWithStarter}
-            >
-              {isHydrating
-                ? T('ns.arrival.preparing')
-                : (shortName ? T('ns.arrival.openPalette', { place: shortName }) : T('ns.arrival.startCta'))}
+            <button type="button" class="btn-ghost" onClick={launchEmpty}>
+              {T('ns.arrival.scratchCta')}
             </button>
           )}
-          <button type="button" class={noStarter ? 'btn-primary' : 'btn-ghost'} onClick={launchEmpty}>
-            {T('ns.arrival.scratchCta')}
-          </button>
           <button type="button" class="btn-ghost" onClick={() => void onOpenCanopiFile()}>
             {T('ns.file.openCanopi')}
           </button>

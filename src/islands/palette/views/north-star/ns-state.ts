@@ -957,6 +957,7 @@ function koppenToZone(koppen: string | null | undefined): ClimateZone | null {
   return null;
 }
 
+export const nsSiteIsExample = signal<boolean>(true);
 let pickSeq = 0;
 
 export async function pickCoordinates(
@@ -966,7 +967,9 @@ export async function pickCoordinates(
   fallbackZone?: ClimateZone,
   fallbackCountry?: string,
   preserveOverrides = false,
+  isExample = false,
 ): Promise<void> {
+  nsSiteIsExample.value = isExample;
   const seq = ++pickSeq;
   nsSiteLoading.value = true;
   nsSiteError.value = null;

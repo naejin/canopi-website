@@ -557,6 +557,7 @@ const ROLE_CAPS = {
   palette: 10.6 * KB, // North Star Studio chunk (size notes only)
   climateWasm: 10 * KB, // canopi-climate v0.7.1 wasm-bindgen JS glue
 };
+const MAPLIBRE_BUDGET = 330 * KB;
 const kb = (n) => `${(n / KB).toFixed(1)} KB`;
 assert.ok(existsSync(join(root, '..', CHUNK_ROLES_FILE)), `${join(root, '..', CHUNK_ROLES_FILE)} is missing: the build writes it (astro.config.mjs canopi:consortium-chunk-roles)`);
 assert.ok(!existsSync(join(root, CHUNK_ROLES_FILE)), `${CHUNK_ROLES_FILE} must not be served`);
@@ -569,7 +570,7 @@ for (const [kind, { chunks }] of Object.entries(ROLE_ENTRIES)) {
   if (chunks === '1+') assert.ok(found.length >= 1, `at least one ${kind} chunk, found none`);
   else assert.equal(found.length, chunks, `${chunks} ${kind} chunk(s), found ${list}`);
 }
-const report = { firstRun: 0, firstRunList: [], costs: {}, preloads: [] };
+const report = { firstRun: 0, firstRunList: [], costs: {}, maplibre: 0, preloads: [] };
 for (const lang of locales) {
   const path = `${consortiumPath(lang)}index.html`;
   const html = readFileSync(join(root, path), 'utf8');
@@ -587,10 +588,11 @@ for (const lang of locales) {
   const lazy = onDemandChunks(graph, scripts, roles, gzOne);
   const roleChunks = Object.values(roles.features).flat();
   for (const p of roleChunks) assert.ok(graph.has(p), `${path}: the role chunk ${p} is not in the page's graph`);
-  const astro = readdirSync(join(root, '_astro')).map((f) => `/_astro/${f}`);
-  // Legacy views/location/ (MapLibre map dialog) was retired in Wave 7.5: verify MapLibre stays absent from dist/.
-  assert.deepEqual([...roles.maplibre, ...roles.maplibreCss], [], `${path}: no MapLibre chunks or CSS in dist/`);
-  for (const p of astro.filter((f) => f.endsWith('.js'))) assert.ok(!readFileSync(join(root, p), 'utf8').includes('maplibregl'), `${path}: ${p} unexpectedly bundles MapLibre`);
+  // OpenFreeMap MapPickerDialog lazy-loads MapLibre GL JS + CSS on demand (never in first-run, <= 330 KB gzip).
+  assert.ok(roles.maplibre.length > 0 && lazy.maplibre.length > 0, `${path}: MapLibre is in the build and loads on demand`);
+  report.maplibre = gz(lazy.maplibre) + roles.maplibreCss.reduce((n, p) => n + gzipSync(readFileSync(join(root, p)), { level: 9 }).length, 0);
+  assert.ok(report.maplibre > 0, `${path}: MapLibre counts 0 bytes: its chunks were not found`);
+  if (report.maplibre > MAPLIBRE_BUDGET) sizeNotes.push(`${path}: MapLibre is ${kb(report.maplibre)} gzip, the reference is 330 KB`);
   // Per-part caps (A14).
   const roleOf = (p) => Object.entries(roles.features).find(([, list]) => list.includes(p))?.[0];
   for (const [chunk, cost] of Object.entries(lazy.costs)) {
@@ -641,7 +643,7 @@ for (const lang of locales) {
 }
 const costLine = Object.keys(ROLE_CAPS).map((r) => `${r} ${report.costs[r] === undefined ? 'none' : kb(report.costs[r])}/${kb(ROLE_CAPS[r])}`).join(', ');
 for (const n of sizeNotes) console.warn(`size warning (reported, not a failure): ${n}`);
-console.log(`Consortium island JS (gzip -9, caps per chunk, no total): first run ${kb(report.firstRun)} over ${report.firstRunList.map((p) => p.replace('/_astro/', '')).join(', ')} (budget ${FIRST_RUN_BUDGET / KB} KB); parts on first use, largest per role/cap: ${costLine}; MapLibre absent; modulepreload ${report.preloads.map((p) => p.replace('/_astro/', '')).join(', ')}.`);
+console.log(`Consortium island JS (gzip -9, caps per chunk, no total): first run ${kb(report.firstRun)} over ${report.firstRunList.map((p) => p.replace('/_astro/', '')).join(', ')} (budget ${FIRST_RUN_BUDGET / KB} KB); parts on first use, largest per role/cap: ${costLine}; MapLibre with its worker and CSS ${kb(report.maplibre)} (budget 330 KB); modulepreload ${report.preloads.map((p) => p.replace('/_astro/', '')).join(', ')}.`);
 
 // P5 design check A: Workers static assets take at most 20,000 files on the Free plan (100,000 Paid);
 // every file of the build counts, the Web Edition under /app/ and the climate tiles included.

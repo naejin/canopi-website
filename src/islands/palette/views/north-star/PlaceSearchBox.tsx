@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { findPlaces, placeName } from '../../state/location.ts';
 import { T } from '../../strings.ts';
 import { coords } from '../kit/names.ts';
+import { MapPickerDialog } from './MapPickerDialog.tsx';
 import { pickCoordinates } from './ns-state.ts';
 
 interface PlaceHit {
@@ -28,6 +29,7 @@ export function PlaceSearchBox({
   const [hits, setHits] = useState<PlaceHit[]>([]);
   const [searching, setSearching] = useState(false);
   const [searchErr, setSearchErr] = useState<string | null>(null);
+  const [mapOpen, setMapOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -133,10 +135,14 @@ export function PlaceSearchBox({
           <button type="button" class="btn-ghost" onClick={onUseMyLocation}>
             {T('ns.arrival.useGps')}
           </button>
+          <button type="button" class="btn-ghost" onClick={() => setMapOpen(true)}>
+            {T('ns.arrival.pickMap')}
+          </button>
           {extraActions}
         </div>
       </form>
       {searchErr && <p class="ns-err" role="alert">{searchErr}</p>}
+      <MapPickerDialog open={mapOpen} onClose={() => setMapOpen(false)} onPicked={onPicked} />
     </div>
   );
 }
