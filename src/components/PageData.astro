@@ -1,14 +1,86 @@
 ---
 // The strings and data the page's scripts show, in the page's language (src/scripts/page-data.js).
-import { t, type Locale } from '../i18n/utils';
-import { CANOPI_VERSION } from '../data/release';
-interface Props { lang: Locale; keys: string[]; installers?: Record<string, unknown>; }
-const { lang, keys, installers = {} } = Astro.props;
+// Includes installers and shared header/download/donate/support keys by default so dialogs and
+// support forms work on every route.
+import { t, tOr, type Locale } from '../i18n/utils';
+import { CANOPI_DOWNLOADS, CANOPI_VERSION } from '../data/release';
+
+interface Props {
+  lang: Locale;
+  keys?: string[];
+  installers?: Record<string, unknown>;
+}
+const { lang, keys = [], installers } = Astro.props;
+
+const defaultInstallers = {
+  windows: {
+    name: t('edition.installer.windowsExe', lang),
+    url: CANOPI_DOWNLOADS.windowsSetupExe,
+    label: t('download.forPlatform', lang, { platform: 'Windows' }),
+    after: t('download.installWindows', lang),
+  },
+  'windows-msi': {
+    name: t('edition.installer.windowsMsi', lang),
+    url: CANOPI_DOWNLOADS.windowsMsi,
+    after: t('download.installWindows', lang),
+  },
+  'mac-arm': {
+    name: t('edition.installer.macApple', lang),
+    url: CANOPI_DOWNLOADS.macAppleSiliconDmg,
+    label: t('download.forPlatform', lang, { platform: 'Mac' }),
+    after: t('download.installMac', lang),
+  },
+  'mac-intel': {
+    name: t('edition.installer.macIntel', lang),
+    url: CANOPI_DOWNLOADS.macIntelDmg,
+    label: t('download.forPlatform', lang, { platform: 'Mac (Intel)' }),
+    after: t('download.installMac', lang),
+  },
+  linux: {
+    name: t('edition.installer.linuxAppImage', lang),
+    url: CANOPI_DOWNLOADS.linuxAppImage,
+    label: t('download.forPlatform', lang, { platform: 'Linux' }),
+    after: t('download.installLinux', lang),
+  },
+  'linux-deb': {
+    name: t('edition.installer.linuxDeb', lang),
+    url: CANOPI_DOWNLOADS.linuxDeb,
+    after: t('download.installDeb', lang),
+  },
+};
+
+const sharedStrings: Record<string, string> = {
+  'header.themeDark': t('header.themeDark', lang),
+  'header.themeLight': t('header.themeLight', lang),
+  'download.forPlatform': t('download.forPlatform', lang),
+  'download.recommendedBtn': tOr('download.recommendedBtn', '{label} · {name} ↓', lang),
+  'download.gratFile': tOr('download.gratFile', '{filename} is downloading…', lang),
+  'donate.frameTitle': t('donate.frameTitle', lang),
+  'donate.slow': t('donate.slow', lang),
+  'donate.loading': t('donate.loading', lang),
+  'donate.continueAmount': tOr('donate.continueAmount', 'Continue to HelloAsso · €{amount}{suffix} →', lang),
+  'donate.continueDefault': tOr('donate.continueDefault', 'Continue to HelloAsso →', lang),
+  'donate.summaryMonthly': tOr('donate.summaryMonthly', 'Monthly gift', lang),
+  'donate.summaryOnce': tOr('donate.summaryOnce', 'One-time gift', lang),
+  'donate.summaryAmount': tOr('donate.summaryAmount', '{label} of €{amount}{suffix} to Canopi', lang),
+  'donate.summaryDefault': tOr('donate.summaryDefault', '{label} to Canopi', lang),
+  'support.ctaAmount': tOr('support.ctaAmount', 'Give €{amount}{suffix} with HelloAsso →', lang),
+  'support.ctaInsetAmount': tOr('support.ctaInsetAmount', 'Give €{amount}{suffix} →', lang),
+  'support.ctaMonthly': tOr('support.ctaMonthly', 'Give monthly with HelloAsso →', lang),
+  'support.ctaChoose': tOr('support.ctaChoose', 'Choose amount on HelloAsso →', lang),
+  'support.ctaInsetDefault': tOr('support.ctaInsetDefault', 'Give via HelloAsso →', lang),
+  'support.perMonth': tOr('support.perMonth', '/month', lang),
+  'support.taxAfter': tOr('support.taxAfter', 'after 66% French tax deduction · HelloAsso emails your receipt', lang),
+  'support.taxNoAmount': tOr('support.taxNoAmount', '66% tax deductible in France · HelloAsso emails your receipt', lang),
+};
+
+const extraStrings = Object.fromEntries(keys.map((key) => [key, t(key, lang)]));
+
 const data = {
   lang,
   version: CANOPI_VERSION,
-  installers,
-  strings: Object.fromEntries(['header.themeDark', 'header.themeLight', 'donate.frameTitle', 'donate.slow', ...keys].map((key) => [key, t(key, lang)])),
+  installers: installers && Object.keys(installers).length > 0 ? installers : defaultInstallers,
+  strings: { ...sharedStrings, ...extraStrings },
 };
 ---
-<script type="application/json" id="page-data" set:html={JSON.stringify(data)} />
+<script type="application/json" id="page-data" set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />

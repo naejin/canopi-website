@@ -1,61 +1,416 @@
 ---
 // The home page for one locale; src/pages/index.astro and src/pages/[lang]/index.astro render it.
+import '../styles/north-star.css';
 import Base from '../layouts/Base.astro';
 import Header from './Header.astro';
 import Hero from './Hero.astro';
-import FeaturedDesign from './FeaturedDesign.astro';
-import Network from './Network.astro';
-import WhatYouCanDo from './WhatYouCanDo.astro';
-import LearnAndTry from './LearnAndTry.astro';
-import AboutCanopi from './AboutCanopi.astro';
-import Bibliography from './Bibliography.astro';
-import Contact from './Contact.astro';
 import Footer from './Footer.astro';
-import DownloadDialog from './DownloadDialog.astro';
 import DonateDialog from './DonateDialog.astro';
 import PageData from './PageData.astro';
-import { t, type Locale } from '../i18n/utils';
-import { CANOPI_DOWNLOADS } from '../data/release';
+import paletteIndex from '../data/palette-index.json';
+import { publishedGuides } from '../lib/guides';
+import { guideLangOf, guidePath, guidesPath } from '../i18n/guides';
+import { t, tOr, consortiumPath, type Locale } from '../i18n/utils';
+import { CANOPI_RELEASES_URL, CANOPI_VERSION } from '../data/release';
+import { WEB_URL } from '../data/site';
 
 interface Props { lang: Locale; }
 const { lang } = Astro.props;
 
-// The installers, as the hero's script offers them.
-const installers = {
-  windows: { name: t('edition.installer.windowsExe', lang), url: CANOPI_DOWNLOADS.windowsSetupExe, label: t('download.forPlatform', lang, { platform: 'Windows' }), after: t('download.installWindows', lang) },
-  'windows-msi': { name: t('edition.installer.windowsMsi', lang), url: CANOPI_DOWNLOADS.windowsMsi, after: t('download.installWindows', lang) },
-  'mac-arm': { name: t('edition.installer.macApple', lang), url: CANOPI_DOWNLOADS.macAppleSiliconDmg, label: t('download.forPlatform', lang, { platform: 'Mac' }), after: t('download.installMac', lang) },
-  'mac-intel': { name: t('edition.installer.macIntel', lang), url: CANOPI_DOWNLOADS.macIntelDmg, label: t('download.forPlatform', lang, { platform: 'Mac (Intel)' }), after: t('download.installMac', lang) },
-  linux: { name: t('edition.installer.linuxAppImage', lang), url: CANOPI_DOWNLOADS.linuxAppImage, label: t('download.forPlatform', lang, { platform: 'Linux' }), after: t('download.installLinux', lang) },
-  'linux-deb': { name: t('edition.installer.linuxDeb', lang), url: CANOPI_DOWNLOADS.linuxDeb, after: t('download.installDeb', lang) },
-};
-// Strings the scripts show; keys match src/scripts/*.js.
-const keys = [
-  'edition.web.cta', 'edition.desktop.cta', 'download.forPlatform', 'download.after', 'download.thisComputer',
-  'design.canvasLabel', 'design.hintPointer', 'design.hintTouch', 'design.by', 'design.stats', 'design.org',
-  'design.role.apple', 'design.role.berry', 'design.role.nut', 'design.role.pod', 'design.role.carrot',
-  'design.role.chili', 'design.role.medicinal', 'design.role.bee', 'design.role.timber', 'design.role.biomass',
-  'design.choiceMeta',
-  'contact.sending', 'contact.sent', 'contact.failed', 'contact.refused', 'contact.invalid',
-];
+const speciesCount = new Intl.NumberFormat(lang).format(
+  new Set(Object.values(paletteIndex.names).flat()).size,
+);
+const guideCount = (await publishedGuides(guideLangOf(lang))).length;
+const guideCountFormatted = new Intl.NumberFormat(lang).format(guideCount);
+const spreadLedeParts = tOr('spread.lede', 'Start in your browser, export a {file} file, and lay out your planting plan on the map of your land.', lang).split('{file}');
 ---
 
 <Base title={t('meta.title', lang)} description={t('meta.description', lang)} lang={lang}>
   <Header lang={lang} />
-  <main id="main">
+  <main id="main" class="ns-page">
     <Hero lang={lang} />
-    <WhatYouCanDo lang={lang} />
-    <FeaturedDesign lang={lang} />
-    <LearnAndTry lang={lang} />
-    <AboutCanopi lang={lang} />
-    <Bibliography lang={lang} />
-    <Network lang={lang} />
-    <Contact lang={lang} />
+
+    <!-- Band 2: Editorial Spread + Two Botanical Engraving Plates -->
+    <section class="band band-tools" id="tools">
+      <div class="wrap">
+        <div class="spread-intro">
+          <h2>{tOr('spread.title', 'Two tools, one file.', lang)}</h2>
+          <p>{spreadLedeParts[0]}<code>.canopi</code>{spreadLedeParts[1] ?? ''}</p>
+        </div>
+
+        <!-- Feature 1: Plant Palette + Botanical 6-Strata Engraving Plate -->
+        <article class="feature-row" id="palette" data-reveal>
+          <div class="feature-copy">
+            <h3>{t('nav.consortium.full', lang)}</h3>
+            <p class="feature-spec tnum">{tOr('spread.palette.spec', '{count} species · OpenFreeMap · Zero install', lang, { count: speciesCount })}</p>
+            <p>{tOr('spread.palette.body', 'Pin your land on the map to read local frost, heat, soil pH, and 2050 climate shifts — then assemble a balanced multi-strata palette.', lang)}</p>
+            <div class="feature-links">
+              <a class="inline-link" href={consortiumPath(lang)}>{tOr('spread.palette.cta', 'Open Plant Palette', lang)} <span class="arr" aria-hidden="true">→</span></a>
+              <a class="quiet-link" href={guidePath('plant-palette', lang)}>{tOr('spread.palette.tutorial', '5-min tutorial', lang)}</a>
+            </div>
+          </div>
+
+          <div class="plate" aria-label={tOr('spread.strata.plateLabel', 'Interactive food forest strata elevation', lang)}>
+            <svg class="strata-svg" id="strata-svg" viewBox="0 0 540 256" fill="none" aria-label={tOr('spread.strata.svgLabel', 'Interactive six-layer botanical elevation engraving', lang)}>
+              <defs>
+                <pattern id="hatch-canopy" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(42)">
+                  <line x1="0" y1="0" x2="0" y2="6" stroke="var(--plant-canopy)" stroke-width="0.65" stroke-opacity="0.34"/>
+                </pattern>
+                <pattern id="hatch-sub" width="5.5" height="5.5" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)">
+                  <line x1="0" y1="0" x2="0" y2="5.5" stroke="var(--plant-sub)" stroke-width="0.65" stroke-opacity="0.34"/>
+                </pattern>
+                <pattern id="hatch-shrub" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                  <line x1="0" y1="0" x2="0" y2="5" stroke="var(--plant-shrub)" stroke-width="0.6" stroke-opacity="0.34"/>
+                </pattern>
+                <pattern id="hatch-ground" width="4.5" height="4.5" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+                  <line x1="0" y1="0" x2="0" y2="4.5" stroke="var(--plant-ground)" stroke-width="0.55" stroke-opacity="0.34"/>
+                </pattern>
+              </defs>
+
+              <!-- Vertical elevation scale ticks on left margin -->
+              <g class="tnum" stroke="var(--border-strong)" stroke-width="0.9" opacity="0.88">
+                <line x1="42" y1="28" x2="42" y2="196" stroke="var(--border)" stroke-width="0.8"/>
+                <line x1="38" y1="34" x2="44" y2="34"/>
+                <line x1="38" y1="100" x2="44" y2="100"/>
+                <line x1="38" y1="154" x2="44" y2="154"/>
+                <line x1="38" y1="196" x2="44" y2="196"/>
+                <text x="34" y="38" text-anchor="end" font-size="11" fill="var(--text-muted)" font-family="var(--font-sans)" stroke="none">15 m</text>
+                <text x="34" y="104" text-anchor="end" font-size="11" fill="var(--text-muted)" font-family="var(--font-sans)" stroke="none">8 m</text>
+                <text x="34" y="158" text-anchor="end" font-size="11" fill="var(--text-muted)" font-family="var(--font-sans)" stroke="none">3 m</text>
+                <text x="34" y="200" text-anchor="end" font-size="11" fill="var(--text-muted)" font-family="var(--font-sans)" stroke="none">0 m</text>
+              </g>
+
+              <!-- Botanical groundline -->
+              <line x1="42" y1="196" x2="534" y2="196" stroke="var(--border-strong)" stroke-width="1"/>
+              <line x1="48" y1="200" x2="528" y2="200" stroke="var(--border)" stroke-width="0.85" stroke-dasharray="1.5 5"/>
+
+              <!-- 1. Canopy Tree (Castanea sativa) -->
+              <g class="stratum-group" data-stratum="canopy" role="button" tabindex="0" aria-label="Canopy layer: Castanea sativa, nut crop">
+                <path class="ink-path" style="--len:540" d="M138 196 C137 162 138 130 138 90 M138 142 C126 128 116 118 102 106 M138 132 C152 120 164 108 176 96 M138 112 C130 98 124 88 118 76 M138 108 C146 96 152 86 158 78" stroke="var(--plant-canopy)" stroke-width="1.5" stroke-linecap="round"/>
+                <path d="M86 114 C68 106 60 88 70 72 C74 56 92 42 112 38 C122 22 150 20 164 34 C186 34 206 50 206 72 C216 88 206 108 188 114 C178 128 156 134 138 130 C118 134 96 128 86 114 Z" fill="var(--plant-canopy)" fill-opacity="0.10"/>
+                <path d="M86 114 C68 106 60 88 70 72 C74 56 92 42 112 38 C122 22 150 20 164 34 C186 34 206 50 206 72 C216 88 206 108 188 114 C178 128 156 134 138 130 C118 134 96 128 86 114 Z" fill="url(#hatch-canopy)" stroke="var(--plant-canopy)" stroke-width="1.25" stroke-linejoin="round"/>
+                <path class="ink-path" style="--len:240" d="M90 78 C108 58 130 52 150 56 C168 58 182 68 190 82" stroke="var(--plant-canopy)" stroke-width="0.85" stroke-opacity="0.52" stroke-dasharray="2 3"/>
+              </g>
+
+              <!-- 2. Sub-canopy Fruit Tree (Ficus carica) -->
+              <g class="stratum-group" data-stratum="sub" role="button" tabindex="0" aria-label="Sub-canopy layer: Ficus carica, fruit bearer">
+                <path class="ink-path" style="--len:340" d="M254 196 C254 174 252 156 252 132 M252 162 C240 148 230 138 220 128 M252 154 C266 142 278 134 286 124" stroke="var(--plant-sub)" stroke-width="1.4" stroke-linecap="round"/>
+                <path d="M212 138 C198 132 196 114 206 102 C212 86 230 76 250 78 C268 74 288 84 296 100 C308 112 306 130 292 138 C282 150 266 154 252 150 C236 154 220 150 212 138 Z" fill="var(--plant-sub)" fill-opacity="0.11"/>
+                <path d="M212 138 C198 132 196 114 206 102 C212 86 230 76 250 78 C268 74 288 84 296 100 C308 112 306 130 292 138 C282 150 266 154 252 150 C236 154 220 150 212 138 Z" fill="url(#hatch-sub)" stroke="var(--plant-sub)" stroke-width="1.25" stroke-linejoin="round"/>
+              </g>
+
+              <!-- 3. Nitrogen-fixing Shrub (Elaeagnus umbellata) -->
+              <g class="stratum-group" data-stratum="shrub" role="button" tabindex="0" aria-label="Nitrogen fixer layer: Elaeagnus umbellata">
+                <path class="ink-path" style="--len:280" d="M348 196 C342 176 334 160 326 146 M348 196 C348 172 350 156 352 138 M348 196 C356 176 366 162 374 148" stroke="var(--plant-shrub)" stroke-width="1.3" stroke-linecap="round"/>
+                <path d="M310 154 C304 140 314 124 330 122 C340 114 360 114 370 124 C386 126 394 142 386 156 C378 168 362 172 348 168 C332 172 316 166 310 154 Z" fill="var(--plant-shrub)" fill-opacity="0.11"/>
+                <path d="M310 154 C304 140 314 124 330 122 C340 114 360 114 370 124 C386 126 394 142 386 156 C378 168 362 172 348 168 C332 172 316 166 310 154 Z" fill="url(#hatch-shrub)" stroke="var(--plant-shrub)" stroke-width="1.2" stroke-linejoin="round"/>
+              </g>
+
+              <!-- 4. Pollinator / Herbaceous Layer (Lavandula angustifolia) -->
+              <g class="stratum-group" data-stratum="herb" role="button" tabindex="0" aria-label="Pollinator layer: Lavandula angustifolia">
+                <path d="M432 196 C422 188 412 184 404 182 M432 196 C424 185 418 178 414 174 M432 196 C440 185 446 178 452 174 M432 196 C444 188 454 184 462 182" stroke="var(--plant-herb)" stroke-width="1" stroke-opacity="0.72" stroke-linecap="round"/>
+                <path class="ink-path" style="--len:240" d="M432 196 C425 178 418 164 411 148 M432 196 C432 174 432 158 432 138 M432 196 C440 178 446 164 453 148 M442 196 C449 180 456 168 463 156" stroke="var(--plant-herb)" stroke-width="1.15" stroke-linecap="round"/>
+                <path d="M411 146 L408 149 L411 151 L414 149 Z M413 151 L410 154 L413 156 L416 154 Z M415 156 L412 159 L415 161 L418 159 Z" fill="var(--plant-herb)" fill-opacity="0.72"/>
+                <path d="M432 136 L429 140 L432 142 L435 140 Z M432 142 L428.5 146 L432 148 L435.5 146 Z M432 148 L429 152 L432 154 L435 152 Z M432 154 L429.5 157 L432 159 L434.5 157 Z" fill="var(--plant-herb)" fill-opacity="0.82"/>
+                <path d="M453 146 L450 149 L453 151 L456 149 Z M451 151 L448 154 L451 156 L454 154 Z M449 156 L446 159 L449 161 L452 159 Z" fill="var(--plant-herb)" fill-opacity="0.72"/>
+                <path d="M463 154 L460.5 157 L463 159 L465.5 157 Z M460 159 L457.5 162 L460 164 L462.5 162 Z" fill="var(--plant-herb)" fill-opacity="0.65"/>
+              </g>
+
+              <!-- 5. Groundcover Living Mulch (Fragaria vesca) -->
+              <g class="stratum-group" data-stratum="ground" role="button" tabindex="0" aria-label="Groundcover layer: Fragaria vesca, living mulch">
+                <path class="ink-path" style="--len:360" d="M74 196 Q96 189 116 196 Q142 189 164 196 M206 196 Q230 189 254 196 Q276 190 298 196 M474 196 Q496 189 518 196" stroke="var(--plant-ground)" stroke-width="1" stroke-linecap="round"/>
+                <g fill="url(#hatch-ground)" stroke="var(--plant-ground)" stroke-width="1.05" stroke-linejoin="round">
+                  <path d="M84 196 C80 188 73 186 76 182 C80 180 84 185 84 191 C84 184 88 179 92 182 C95 186 88 188 84 196 Z"/>
+                  <path d="M84 194 C89 189 96 188 97 192 C96 195 90 196 84 196 Z"/>
+                  <path d="M124 196 C120 189 114 187 117 183 C121 181 124 186 124 191 C124 185 129 180 133 183 C135 187 128 189 124 196 Z"/>
+                  <path d="M164 196 C160 189 154 187 157 184 C161 182 164 186 164 192 C164 186 169 182 173 185 C175 188 168 190 164 196 Z"/>
+                  <path d="M222 196 C218 188 212 186 215 182 C219 180 222 185 222 191 C222 184 227 179 231 182 C233 186 226 188 222 196 Z"/>
+                  <path d="M284 196 C280 189 274 187 277 184 C281 182 284 186 284 192 C284 186 289 182 293 185 C295 188 288 190 284 196 Z"/>
+                  <path d="M494 196 C490 188 483 186 486 182 C490 180 494 185 494 191 C494 184 499 179 503 182 C505 186 498 188 494 196 Z"/>
+                  <path d="M514 196 C511 190 506 188 509 185 C512 183 514 187 514 192 C514 187 519 183 522 186 C524 189 518 190 514 196 Z"/>
+                </g>
+              </g>
+
+              <!-- 6. Root & Mycorrhizal Horizon -->
+              <g class="stratum-group" data-stratum="root" role="button" tabindex="0" aria-label="Roots and mycorrhizal fungi layer">
+                <path class="ink-path" style="--len:460" d="M138 196 C134 216 114 226 92 234 M138 196 C138 218 130 232 124 242 M138 196 C146 218 168 228 192 232 M254 196 C248 214 232 224 212 228 M254 196 C262 216 284 224 306 228 M348 196 C342 214 326 222 310 226 M348 196 C356 214 374 222 394 226" stroke="var(--plant-root)" stroke-width="1.15" stroke-linecap="round"/>
+                <path class="ink-path" style="--len:360" d="M178 228 Q216 242 246 226 Q284 240 324 224 Q364 238 414 220" stroke="var(--plant-root)" stroke-width="0.9" stroke-dasharray="2 3" stroke-opacity="0.78"/>
+                <circle cx="216" cy="234" r="1.4" fill="var(--plant-root)" fill-opacity="0.65"/>
+                <circle cx="284" cy="232" r="1.4" fill="var(--plant-root)" fill-opacity="0.65"/>
+                <circle cx="362" cy="230" r="1.4" fill="var(--plant-root)" fill-opacity="0.65"/>
+              </g>
+            </svg>
+
+            <div class="plate-bar">
+              <span class="plate-caption" id="strata-caption">
+                <strong>{tOr('spread.strata.allTitle', 'All strata', lang)}</strong> · {tOr('spread.strata.allNote', '6 layers · select a layer to inspect', lang)}
+              </span>
+              <div class="plate-pills" role="group" aria-label={tOr('spread.strata.filterLabel', 'Highlight stratum', lang)}>
+                <button type="button" class="plate-pill is-active" data-pick-stratum="all">{tOr('spread.filter.all', 'All', lang)}</button>
+                <button type="button" class="plate-pill" data-pick-stratum="canopy">{tOr('spread.strata.canopy', 'Canopy', lang)}</button>
+                <button type="button" class="plate-pill" data-pick-stratum="sub">{tOr('spread.strata.sub', 'Sub-canopy', lang)}</button>
+                <button type="button" class="plate-pill" data-pick-stratum="shrub">{tOr('spread.strata.nfixer', 'N-fixer', lang)}</button>
+                <button type="button" class="plate-pill" data-pick-stratum="herb">{tOr('spread.strata.pollinator', 'Pollinator', lang)}</button>
+                <button type="button" class="plate-pill" data-pick-stratum="ground">{tOr('spread.strata.ground', 'Ground', lang)}</button>
+                <button type="button" class="plate-pill" data-pick-stratum="root">{tOr('spread.strata.roots', 'Roots', lang)}</button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Feature 2: Canopi Desktop & Canopi Web + Landscape-Architecture Map Plate -->
+        <article class="feature-row" id="desktop" data-reveal>
+          <div class="feature-copy">
+            <h3>{tOr('spread.desktop.title', 'Canopi Desktop & Web', lang)}</h3>
+            <p class="feature-spec tnum">{tOr('spread.desktop.spec', 'v{version} · Linux, macOS, Windows · or in your browser', lang, { version: CANOPI_VERSION })}</p>
+            <p>{tOr('spread.desktop.body', 'Place plants on the map of your land with Canvas tools, filter crowns by layer and role, and check mature spacing. Canopi Desktop adds full plant details, terrain data, and offline use.', lang)}</p>
+            <div class="feature-links-stack">
+              <a class="inline-link" href={CANOPI_RELEASES_URL} data-open-downloads>{t('edition.desktop.cta', lang)} <span class="arr" aria-hidden="true">↓</span></a>
+              <div class="feature-links-secondary">
+                <a class="quiet-link" href={WEB_URL}>{t('edition.web.cta', lang)} ↗</a>
+                <a class="quiet-link" href={guidePath('canopi-app', lang)}>{tOr('spread.desktop.tutorial', '10-min tutorial', lang)}</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="plate" aria-label={tOr('spread.map.plateLabel', 'Interactive top-down planting plan with layer and role filters', lang)}>
+            <svg class="canopy-svg" id="canopy-svg" viewBox="0 0 540 248" fill="none" aria-label={tOr('spread.map.svgLabel', 'Top-down botanical planting plan with scalloped tree crowns, spacing guide, scale bar, and compass', lang)}>
+              <defs>
+                <pattern id="map-hatch-canopy" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+                  <line x1="0" y1="0" x2="0" y2="6" stroke="var(--plant-canopy)" stroke-width="0.65" stroke-opacity="0.34"/>
+                </pattern>
+                <pattern id="map-hatch-sub" width="5.5" height="5.5" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)">
+                  <line x1="0" y1="0" x2="0" y2="5.5" stroke="var(--plant-sub)" stroke-width="0.65" stroke-opacity="0.34"/>
+                </pattern>
+                <pattern id="map-hatch-shrub" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                  <line x1="0" y1="0" x2="0" y2="5" stroke="var(--plant-shrub)" stroke-width="0.65" stroke-opacity="0.36"/>
+                </pattern>
+                <pattern id="map-hatch-herb" width="4.5" height="4.5" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+                  <line x1="0" y1="0" x2="0" y2="4.5" stroke="var(--plant-herb)" stroke-width="0.6" stroke-opacity="0.34"/>
+                </pattern>
+                <pattern id="map-hatch-ground" width="4.5" height="4.5" patternUnits="userSpaceOnUse" patternTransform="rotate(25)">
+                  <line x1="0" y1="0" x2="0" y2="4.5" stroke="var(--plant-ground)" stroke-width="0.6" stroke-opacity="0.34"/>
+                </pattern>
+              </defs>
+
+              <!-- Topographic contour lines -->
+              <path d="M18 54 Q180 22 340 54 T524 40" stroke="var(--svg-ink-soft)" stroke-width="1" fill="none"/>
+              <path d="M14 122 Q170 92 330 128 T526 112" stroke="var(--svg-ink-soft)" stroke-width="1" fill="none"/>
+              <path d="M18 190 Q190 162 360 194 T522 178" stroke="var(--svg-ink-soft)" stroke-width="1" fill="none"/>
+
+              <!-- 10 m spacing guide between Chestnut & Fig -->
+              <g class="spacing-guide" id="spacing-guide">
+                <line x1="142" y1="106" x2="306" y2="86" stroke="var(--border-strong)" stroke-width="0.95" stroke-dasharray="3 4"/>
+                <text x="210" y="84" font-size="11" fill="var(--text-muted)" font-family="var(--font-sans)" class="tnum">10 m</text>
+              </g>
+
+              <!-- Compass hairline -->
+              <g opacity="0.72" stroke="var(--text-muted)" stroke-width="1">
+                <line x1="506" y1="26" x2="506" y2="48"/>
+                <path d="M502.5 31 L506 25 L509.5 31" fill="none"/>
+                <text x="506" y="19" text-anchor="middle" font-size="11" fill="var(--text-muted)" font-family="var(--font-sans)" stroke="none">N</text>
+              </g>
+
+              <!-- Architectural scale bar -->
+              <g stroke="var(--text-muted)" stroke-width="1" opacity="0.78" class="tnum">
+                <line x1="20" y1="230" x2="112" y2="230"/>
+                <line x1="20" y1="226" x2="20" y2="234"/>
+                <line x1="66" y1="227" x2="66" y2="233"/>
+                <line x1="112" y1="226" x2="112" y2="234"/>
+                <text x="20" y="220" text-anchor="middle" font-size="11" fill="var(--text-muted)" font-family="var(--font-sans)" stroke="none">0</text>
+                <text x="66" y="220" text-anchor="middle" font-size="11" fill="var(--text-muted)" font-family="var(--font-sans)" stroke="none">5m</text>
+                <text x="112" y="220" text-anchor="middle" font-size="11" fill="var(--text-muted)" font-family="var(--font-sans)" stroke="none">10m</text>
+              </g>
+
+              <!-- Tree 1: Sweet Chestnut (Canopy · Nut) -->
+              <g class="crown-group" data-tree="chestnut" data-roles="canopy fruit-nut" role="button" tabindex="0" aria-label="Sweet chestnut, Castanea sativa, canopy nut tree, 12 meter spread">
+                <circle cx="151" cy="113" r="57" fill="var(--plant-shadow)"/>
+                <path d="M142 46 C158 42 174 52 184 64 C198 72 204 90 198 106 C204 124 194 144 178 152 C166 164 146 168 130 162 C112 164 94 152 88 136 C78 122 80 100 90 86 C92 68 106 54 122 50 C128 46 136 46 142 46 Z" fill="var(--plant-canopy)" fill-opacity="0.12"/>
+                <path class="crown-outline" d="M142 46 C158 42 174 52 184 64 C198 72 204 90 198 106 C204 124 194 144 178 152 C166 164 146 168 130 162 C112 164 94 152 88 136 C78 122 80 100 90 86 C92 68 106 54 122 50 C128 46 136 46 142 46 Z" fill="url(#map-hatch-canopy)" stroke="var(--plant-canopy)" stroke-width="1.3"/>
+                <path d="M142 106 L120 78 M142 106 L168 84 M142 106 L162 132 M142 106 L114 126" stroke="var(--plant-canopy)" stroke-width="0.85" stroke-opacity="0.5" stroke-linecap="round"/>
+                <circle cx="142" cy="106" r="2.6" fill="var(--text)"/>
+              </g>
+
+              <!-- Tree 2: Common Fig (Sub-canopy · Fruit) -->
+              <g class="crown-group" data-tree="fig" data-roles="fruit-nut" role="button" tabindex="0" aria-label="Common fig, Ficus carica, fruit tree, 6 meter spread">
+                <circle cx="313" cy="92" r="45" fill="var(--plant-shadow)"/>
+                <path d="M306 40 C320 38 336 46 344 58 C354 68 356 86 348 100 C346 116 332 130 316 132 C300 136 282 130 272 118 C260 106 258 86 266 72 C270 54 288 42 306 40 Z" fill="var(--plant-sub)" fill-opacity="0.12"/>
+                <path class="crown-outline" d="M306 40 C320 38 336 46 344 58 C354 68 356 86 348 100 C346 116 332 130 316 132 C300 136 282 130 272 118 C260 106 258 86 266 72 C270 54 288 42 306 40 Z" fill="url(#map-hatch-sub)" stroke="var(--plant-sub)" stroke-width="1.25"/>
+                <path d="M306 86 L286 68 M306 86 L328 72 M306 86 L318 110" stroke="var(--plant-sub)" stroke-width="0.85" stroke-opacity="0.5" stroke-linecap="round"/>
+                <circle cx="306" cy="86" r="2.3" fill="var(--text)"/>
+              </g>
+
+              <!-- Tree 3: Autumn Olive (Nitrogen fixer) -->
+              <g class="crown-group" data-tree="olive" data-roles="n-fixer" role="button" tabindex="0" aria-label="Autumn olive, Elaeagnus umbellata, nitrogen fixer, 4.5 meter spread">
+                <circle cx="414" cy="140" r="35" fill="var(--plant-shadow)"/>
+                <path d="M408 98 C422 96 436 104 442 118 C448 132 442 150 430 160 C416 170 398 170 386 160 C374 150 370 132 376 118 C382 104 394 98 408 98 Z" fill="var(--plant-shrub)" fill-opacity="0.12"/>
+                <path class="crown-outline" d="M408 98 C422 96 436 104 442 118 C448 132 442 150 430 160 C416 170 398 170 386 160 C374 150 370 132 376 118 C382 104 394 98 408 98 Z" fill="url(#map-hatch-shrub)" stroke="var(--plant-shrub)" stroke-width="1.2"/>
+                <path d="M408 134 L394 118 M408 134 L426 122 M408 134 L416 152" stroke="var(--plant-shrub)" stroke-width="0.8" stroke-opacity="0.48" stroke-linecap="round"/>
+                <circle cx="408" cy="134" r="2.1" fill="var(--text)"/>
+              </g>
+
+              <!-- Tree 4: Hazelnut (Nut shrub) -->
+              <g class="crown-group" data-tree="hazel" data-roles="fruit-nut" role="button" tabindex="0" aria-label="Hazelnut, Corylus avellana, nut shrub, 4 meter spread">
+                <circle cx="236" cy="164" r="29" fill="var(--plant-shadow)"/>
+                <path d="M230 128 C244 126 258 136 260 150 C264 166 254 182 240 186 C224 190 208 182 202 168 C196 154 204 136 218 130 C222 128 226 128 230 128 Z" fill="var(--plant-sub)" fill-opacity="0.11"/>
+                <path class="crown-outline" d="M230 128 C244 126 258 136 260 150 C264 166 254 182 240 186 C224 190 208 182 202 168 C196 154 204 136 218 130 C222 128 226 128 230 128 Z" fill="url(#map-hatch-sub)" stroke="var(--plant-sub)" stroke-width="1.15"/>
+                <path d="M230 158 L216 144 M230 158 L244 146 M230 158 L238 174 M230 158 L215 168" stroke="var(--plant-sub)" stroke-width="0.78" stroke-opacity="0.46" stroke-linecap="round"/>
+                <circle cx="230" cy="158" r="2" fill="var(--text)"/>
+              </g>
+
+              <!-- Pollinator & Groundcover clusters -->
+              <g class="crown-group" data-tree="pollinator" data-roles="pollinator" role="button" tabindex="0" aria-label="Lavender, Lavandula angustifolia, pollinator border">
+                <path d="M96 153 C103 151 110 156 113 163 C118 168 117 177 112 183 C108 190 99 192 92 189 C84 191 77 185 77 177 C73 170 77 161 84 158 C88 154 92 153 96 153 Z" fill="var(--plant-herb)" fill-opacity="0.14"/>
+                <path class="crown-outline" d="M96 153 C103 151 110 156 113 163 C118 168 117 177 112 183 C108 190 99 192 92 189 C84 191 77 185 77 177 C73 170 77 161 84 158 C88 154 92 153 96 153 Z" fill="url(#map-hatch-herb)" stroke="var(--plant-herb)" stroke-width="1.1" stroke-dasharray="3 2"/>
+                <circle cx="96" cy="172" r="1.7" fill="var(--text)"/>
+              </g>
+              <g class="crown-group" data-tree="ground" data-roles="fruit-nut pollinator" role="button" tabindex="0" aria-label="Wild strawberry, Fragaria vesca, living mulch and berry">
+                <path d="M344 154 C353 152 361 157 364 165 C369 172 367 182 360 188 C354 195 344 196 336 193 C327 194 320 187 321 178 C318 170 323 160 331 157 C335 154 340 154 344 154 Z" fill="var(--plant-ground)" fill-opacity="0.14"/>
+                <path class="crown-outline" d="M344 154 C353 152 361 157 364 165 C369 172 367 182 360 188 C354 195 344 196 336 193 C327 194 320 187 321 178 C318 170 323 160 331 157 C335 154 340 154 344 154 Z" fill="url(#map-hatch-ground)" stroke="var(--plant-ground)" stroke-width="1.1" stroke-dasharray="3 2"/>
+                <circle cx="344" cy="174" r="1.7" fill="var(--text)"/>
+              </g>
+            </svg>
+
+            <div class="plate-bar">
+              <span class="plate-caption tnum" id="map-caption">
+                <strong>{tOr('spread.map.allTitle', 'All layers', lang)}</strong> · {tOr('spread.map.allNote', '6 species · select a crown to inspect', lang)}
+              </span>
+              <div class="plate-pills" role="group" aria-label={tOr('spread.map.filterLabel', 'Filter planting plan by layer or role', lang)}>
+                <button type="button" class="plate-pill is-active" data-map-filter="all">{tOr('spread.filter.all', 'All', lang)}</button>
+                <button type="button" class="plate-pill" data-map-filter="canopy">{tOr('spread.strata.canopy', 'Canopy', lang)}</button>
+                <button type="button" class="plate-pill" data-map-filter="fruit-nut">{tOr('spread.map.fruitNut', 'Fruit & Nut', lang)}</button>
+                <button type="button" class="plate-pill" data-map-filter="n-fixer">{tOr('spread.strata.nfixer', 'N-fixer', lang)}</button>
+                <button type="button" class="plate-pill" data-map-filter="pollinator">{tOr('spread.strata.pollinator', 'Pollinator', lang)}</button>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <div class="wrap"><div class="rule-draw" data-reveal></div></div>
+
+    <!-- Band 3: Ruled Monograph Index (Real Field Guides + Tutorials) -->
+    <section class="band band-guides" id="guides" data-reveal>
+      <div class="wrap">
+        <div class="index-head">
+          <div class="index-title-wrap">
+            <h2>{tOr('home.guides.title', 'Tutorials & Field Guides', lang)}</h2>
+            <svg class="botanical-sprig" viewBox="0 0 64 38" fill="none" aria-hidden="true">
+              <path class="ink-path" style="--len:140" d="M4 32 C18 24 36 16 58 10" stroke="currentColor" stroke-width="1.15" stroke-linecap="round"/>
+              <path class="ink-path" style="--len:80" d="M22 23 C18 14 24 7 32 8 C31 15 27 20 22 23 Z" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/>
+              <path class="ink-path" style="--len:80" d="M36 17 C41 25 49 27 54 22 C48 18 42 16 36 17 Z" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/>
+              <path class="ink-path" style="--len:70" d="M44 13 C42 6 48 2 55 4 C53 9 49 12 44 13 Z" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <a class="inline-link" href={guidesPath(lang)}>{tOr('home.guides.all', 'All {count} guides', lang, { count: guideCountFormatted })} <span class="arr" aria-hidden="true">→</span></a>
+        </div>
+
+        <div class="toc-list">
+          <a class="toc-row" href={guidePath('plant-palette', lang)}>
+            <span class="toc-cat toc-cat-tut">{tOr('home.guides.tutPaletteCat', 'Tutorial · Palette', lang)}</span>
+            <span class="toc-title">
+              {tOr('home.guides.tutPaletteTitle', 'Build your first plant palette in 5 minutes', lang)}
+              <span class="toc-sub">{tOr('home.guides.tutPaletteSub', 'Pin your land on OpenFreeMap, check 2050 climate shifts, balance roles, export .canopi.', lang)}</span>
+            </span>
+            <span class="toc-meta">{tOr('home.guides.tutPaletteTime', '5 min', lang)} <span class="toc-arrow" aria-hidden="true">→</span></span>
+          </a>
+
+          <a class="toc-row" href={guidePath('canopi-app', lang)}>
+            <span class="toc-cat toc-cat-tut">{tOr('home.guides.tutAppCat', 'Tutorial · App', lang)}</span>
+            <span class="toc-title">
+              {tOr('home.guides.tutAppTitle', 'Plan your first site in Canopi Desktop or Web', lang)}
+              <span class="toc-sub">{tOr('home.guides.tutAppSub', 'Import your palette, place plants on your map with Canvas tools, check mature spacing.', lang)}</span>
+            </span>
+            <span class="toc-meta">{tOr('home.guides.tutAppTime', '10 min', lang)} <span class="toc-arrow" aria-hidden="true">→</span></span>
+          </a>
+
+          <a class="toc-row" href={guidePath('food-forest', lang)}>
+            <span class="toc-cat">{tOr('home.guides.guideCat', 'Field Guide', lang)}</span>
+            <span class="toc-title">
+              {tOr('home.guides.foodForestTitle', 'Food forests', lang)}
+              <span class="toc-sub">{tOr('home.guides.foodForestSub', 'Multi-layer perennial planting systems designed to feed both soil and harvest.', lang)}</span>
+            </span>
+            <span class="toc-meta">EN · FR <span class="toc-arrow" aria-hidden="true">→</span></span>
+          </a>
+
+          <a class="toc-row" href={guidePath('mycorrhizal-fungi', lang)}>
+            <span class="toc-cat">{tOr('home.guides.guideCat', 'Field Guide', lang)}</span>
+            <span class="toc-title">
+              {tOr('home.guides.mycorrhizalTitle', 'Mycorrhizal fungi', lang)}
+              <span class="toc-sub">{tOr('home.guides.mycorrhizalSub', 'How fungal networks link tree and shrub roots to share water and nutrients.', lang)}</span>
+            </span>
+            <span class="toc-meta">EN · FR <span class="toc-arrow" aria-hidden="true">→</span></span>
+          </a>
+
+          <a class="toc-row" href={guidePath('nut-staples', lang)}>
+            <span class="toc-cat">{tOr('home.guides.guideCat', 'Field Guide', lang)}</span>
+            <span class="toc-title">
+              {tOr('home.guides.nutStaplesTitle', 'Nut staples', lang)}
+              <span class="toc-sub">{tOr('home.guides.nutStaplesSub', 'Chestnut, hazelnut, and oak as long-lived perennial staple crops.', lang)}</span>
+            </span>
+            <span class="toc-meta">EN · FR <span class="toc-arrow" aria-hidden="true">→</span></span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Band 4: Full-Bleed HelloAsso Band -->
+    <section class="support-band" id="support" data-reveal>
+      <div class="wrap support-grid">
+        <div class="support-copy">
+          <div class="support-copy-head">
+            <svg class="seed-svg" viewBox="0 0 46 58" fill="none" aria-hidden="true">
+              <path class="ink-path" style="--len:110" d="M23 30 C14 30 10 38 12 46 C14 52 20 55 23 56 C26 55 32 52 34 46 C36 38 32 30 23 30 Z" stroke="currentColor" stroke-width="1.25"/>
+              <path class="ink-path" style="--len:70" d="M11 36 C16 32 30 32 35 36" stroke="currentColor" stroke-width="1.15" stroke-linecap="round"/>
+              <path class="ink-path" style="--len:90" d="M23 30 C23 20 22 14 23 6" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/>
+              <path class="ink-path" style="--len:70" d="M23 18 C27 10 35 8 40 11 C36 16 30 19 23 18 Z" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/>
+              <path class="ink-path" style="--len:70" d="M23 22 C18 15 10 14 6 18 C11 22 17 23 23 22 Z" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/>
+            </svg>
+            <h2>{tOr('support.titleLine1', 'Free forever,', lang)}<br />{tOr('support.titleLine2', 'funded by growers.', lang)}</h2>
+          </div>
+          <p>{tOr('support.body', 'Canopi is a French non-profit association (loi 1901). No ads, no subscriptions, no trackers. Donations fund botanical data, climate grids, and open-source development.', lang)}</p>
+          <p class="support-fine">
+            <strong>{tOr('support.zeroFees', '0% platform fees', lang)}</strong> {tOr('support.zeroFeesTail', 'via HelloAsso — 100% of your gift goes to Canopi.', lang)}
+          </p>
+        </div>
+
+        <div class="support-form" data-support-form aria-label={tOr('support.formLabel', 'Support Canopi via HelloAsso', lang)}>
+          <div class="freq-tabs" role="group" aria-label={t('donate.frequency', lang)}>
+            <button type="button" class="freq-tab" aria-pressed="true" data-freq="once">{t('donate.oneTime', lang)}</button>
+            <button type="button" class="freq-tab" aria-pressed="false" data-freq="monthly">{t('donate.monthly', lang)}</button>
+            <span class="freq-indicator" data-freq-indicator aria-hidden="true"></span>
+          </div>
+          <div class="amt-row" role="group" aria-label={t('donate.amountLabel', lang)}>
+            <button type="button" class="amt-btn tnum" aria-pressed="false" data-amt="5">€5</button>
+            <button type="button" class="amt-btn tnum" aria-pressed="true" data-amt="15">€15</button>
+            <button type="button" class="amt-btn tnum" aria-pressed="false" data-amt="30">€30</button>
+            <button type="button" class="amt-btn tnum" aria-pressed="false" data-amt="50">€50</button>
+            <button type="button" class="amt-btn tnum" aria-pressed="false" data-amt="100">€100</button>
+            <button type="button" class="amt-btn" aria-pressed="false" data-amt="other">{tOr('support.other', 'Other', lang)}</button>
+          </div>
+          <div class="custom-amt-wrap" data-custom-wrap hidden>
+            <span class="custom-amt-prefix" aria-hidden="true">€</span>
+            <input class="custom-amt-input" data-custom-input type="number" min="1" step="1" inputmode="numeric" placeholder="25" aria-label={t('donate.otherAmount', lang)} />
+          </div>
+          <div class="support-cta-wrap">
+            <button type="button" class="btn btn-primary support-cta" id="donate-cta" data-support-cta>
+              {tOr('support.ctaDefault', 'Give €15 with HelloAsso →', lang)}
+            </button>
+            <p class="tax-readout tnum" id="tax-readout" data-tax-readout aria-live="polite">
+              <strong>€5.10</strong> {tOr('support.taxReadoutTail', 'after 66% French tax deduction · HelloAsso emails your receipt', lang)}
+            </p>
+            <p class="support-note">
+              {tOr('support.checkoutNote', 'Secure HelloAsso checkout (French & English) · Card, Apple Pay & Google Pay · No account required', lang)}
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
   <Footer lang={lang} />
-  <DownloadDialog lang={lang} />
   <DonateDialog lang={lang} />
-  <PageData lang={lang} keys={keys} installers={installers} />
+  <PageData lang={lang} keys={[]} />
   <script>
     import '../scripts/home.js';
   </script>

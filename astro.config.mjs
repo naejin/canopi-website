@@ -144,7 +144,7 @@ export default defineConfig({
   // rehypeGuideTerms places each <Term>'s glossary note beside the block that first uses it;
   // rehypeGuideChecklists tells each checklist <Item> its list, for page-unique checkbox ids.
   // climateTiles and paletteImages install the pinned grid and WebP photos before every build (and dev, if missing).
-  integrations: [climateTiles(), paletteImages(), mdx({ rehypePlugins: [rehypeGuideTerms, rehypeGuideChecklists] }), sitemap({ filter: (page) => !page.includes('/contact/') }), consortiumModulePreload],
+  integrations: [climateTiles(), paletteImages(), mdx({ rehypePlugins: [rehypeGuideTerms, rehypeGuideChecklists] }), sitemap({ filter: (page) => !page.includes('/contact/sent/') && !page.includes('/contact/failed/') }), consortiumModulePreload],
   adapter: cloudflare(),
 
   vite: {

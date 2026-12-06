@@ -18,6 +18,8 @@
 // - donations: src/scripts/donate.js (HelloAsso's iframe is created when the dialog first opens).
 // The site has no analytics script and its code sets no cookies. The association's mailbox address is
 // never written in a page (scripts/check-built-site.mjs).
+// The Site Privacy policy
+import '../styles/subpages.css';
 import Base from '../layouts/Base.astro';
 import Header from './Header.astro';
 import Footer from './Footer.astro';
@@ -40,7 +42,7 @@ const WORKERS_LOGS = 'https://developers.cloudflare.com/workers/observability/lo
 const logsParts = t('privacy.site.logs', lang).split('{link}');
 const policyParts = t('privacy.policy', lang).split('{link}');
 const askParts = t('privacy.ask.body', lang).split('{link}');
-const contactHref = `${localizedUrl('/', lang)}#contact`;
+const contactHref = localizedUrl('/contact/', lang);
 
 // Every key is written out, so the unused-key check (scripts/homepage.test.mjs) finds it.
 const sections: { id: string; title: string; paragraphs: string[]; policies?: Policy[] }[] = [

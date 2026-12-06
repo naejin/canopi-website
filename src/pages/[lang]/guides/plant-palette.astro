@@ -1,0 +1,9 @@
+---
+import TutorialPalette from '../../../components/tutorials/TutorialPalette.astro';
+
+export function getStaticPaths() {
+  return [{ params: { lang: 'fr' } }];
+}
+---
+
+<TutorialPalette lang="fr" />

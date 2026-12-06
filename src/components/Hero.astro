@@ -1,49 +1,42 @@
 ---
-// The brand at first glance and the right download in one click. Without JS the actions are
-// Canopi Web and the releases page; src/scripts/downloads.js adapts them to the visitor's system.
-import { t, type Locale } from '../i18n/utils';
+import { tOr, consortiumPath, type Locale } from '../i18n/utils';
 import { CANOPI_RELEASES_URL, CANOPI_VERSION } from '../data/release';
 import { WEB_URL } from '../data/site';
+
 interface Props { lang: Locale; }
 const { lang } = Astro.props;
-// Day and night paintings in the locale's own tradition; CSS downloads only the one that applies.
+
 const painting = (variant: string) => `url(/hero/hero-${lang}${variant}.jpg)`;
 const paintingStyle = [
   `--hero-day:${painting('')}`, `--hero-night:${painting('-night')}`,
   `--hero-day-small:${painting('-1200')}`, `--hero-night-small:${painting('-night-1200')}`,
 ].join(';');
+const editionsParts = tOr('hero.meta.editions', 'Canopi Desktop v{version} & {webLink}', lang, { version: CANOPI_VERSION }).split('{webLink}');
 ---
 <section class="hero" id="top" aria-labelledby="hero-title">
   <div class="hero-painting" style={paintingStyle} aria-hidden="true"></div>
-  <canvas class="hero-mask" aria-hidden="true"></canvas>
+  <canvas class="hero-mask" id="hero-mask" aria-hidden="true"></canvas>
   <div class="wrap hero-inner">
-    <img class="hero-logo" src="/canopi-logo.svg" width="88" height="88" alt="" />
-    <h1 id="hero-title" class="hero-title">Canopi</h1>
-    <p class="hero-tagline">{t('hero.tagline', lang)}</p>
-    <ul class="hero-proof" role="list">
-      <li>{t('hero.proof.free', lang)}</li>
-      <li>{t('hero.proof.open', lang)}</li>
-      <li>{t('hero.proof.nonprofit', lang)}</li>
-      <li>{t('hero.proof.languages', lang)}</li>
-    </ul>
-    <div class="hero-actions">
-      <a class="button button-primary" data-primary-action href={WEB_URL}>{t('edition.web.cta', lang)} <span aria-hidden="true">↗</span></a>
-      <a class="button button-secondary" data-secondary-action href={CANOPI_RELEASES_URL}>{t('edition.desktop.cta', lang)} <span aria-hidden="true">↓</span></a>
+    <img class="hero-logo hero-stagger" style="--i:0" src="/canopi-logo.svg" width="76" height="76" alt="" />
+    <h1 id="hero-title" class="hero-title hero-stagger" style="--i:1">{tOr('hero.title', 'Design living food forests.', lang)}</h1>
+    <p class="hero-lede hero-stagger" style="--i:2">{tOr('hero.lede', 'Climate-adapted plant palettes, map-based planting plans, and 45 field guides.', lang)}</p>
+    <div class="hero-actions hero-stagger" style="--i:3">
+      <a class="btn btn-primary" href={consortiumPath(lang)}>{tOr('hero.cta.palette', 'Build a Plant Palette', lang)}</a>
+      <a class="btn btn-outline" href={CANOPI_RELEASES_URL} data-open-downloads>{tOr('hero.cta.getCanopi', 'Get Canopi', lang)}</a>
     </div>
-    <p class="hero-editions">{t('hero.editions', lang)}</p>
-    <div class="mac-chooser" data-mac-chooser hidden>
-      <p>{t('download.pickMac', lang)} <span class="muted">{t('download.helpMac', lang)}</span></p>
-      <div class="mac-chips">
-        <a class="chip" data-installer="mac-arm">{t('hero.macArm', lang)}</a>
-        <a class="chip" data-installer="mac-intel">{t('hero.macIntel', lang)}</a>
-      </div>
-    </div>
-    <p class="install-note" data-install-note role="status" hidden></p>
-    <p class="support-note" data-support-note hidden>{t('download.support', lang)} <button class="link-button" type="button" data-open-donate>{t('download.supportLink', lang)}</button></p>
-    <p class="hero-meta">
-      <button class="link-button" type="button" data-open-downloads>{t('hero.allSystems', lang)}</button>
-      <span class="meta-sep" aria-hidden="true">·</span>
-      <span>{t('hero.version', lang, { version: CANOPI_VERSION })}</span>
+    <p class="hero-meta hero-stagger" style="--i:4">
+      <span>{tOr('hero.meta.free', 'Free & open source', lang)}</span>
+      <span>{editionsParts[0]}<a href={WEB_URL}>Canopi Web</a>{editionsParts[1] ?? ''}</span>
+      <span>{tOr('hero.meta.languages', '11 languages', lang)}</span>
     </p>
   </div>
+
+  <svg class="scroll-cue" id="scroll-cue" width="22" height="40" viewBox="0 0 22 40" fill="none" aria-hidden="true">
+    <g class="scroll-stem">
+      <path d="M11 2 V34" stroke="currentColor" stroke-width="1.05" stroke-linecap="round"/>
+      <path d="M11 26 C11 20 17 18 19 13 C15 14 11.5 18 11 23" stroke="currentColor" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M11 30 C11 25 6 24 4 20 C7.5 21 10.5 24 11 28" stroke="currentColor" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="11" cy="36" r="1.5" fill="currentColor"/>
+    </g>
+  </svg>
 </section>

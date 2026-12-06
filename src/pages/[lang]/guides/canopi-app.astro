@@ -1,0 +1,9 @@
+---
+import TutorialApp from '../../../components/tutorials/TutorialApp.astro';
+
+export function getStaticPaths() {
+  return [{ params: { lang: 'fr' } }];
+}
+---
+
+<TutorialApp lang="fr" />

@@ -1,116 +1,140 @@
 ---
-// The Field Guides index: every published guide, grouped by domain, with its promise and glance.
+// The Tutorials & Field Guides index: Tutorials 01 & 02 plus every published field guide in a
+// filterable ruled monograph list.
 // Pages: src/pages/guides/index.astro (en) and src/pages/[lang]/guides/index.astro (fr).
+import '../../styles/north-star.css';
 import '../../styles/guides.css';
 import Base from '../../layouts/Base.astro';
 import Header from '../Header.astro';
 import Footer from '../Footer.astro';
 import DonateDialog from '../DonateDialog.astro';
 import PageData from '../PageData.astro';
-import ClimateBadge from '../ClimateBadge.astro';
 import ClimatePicker from '../ClimatePicker.astro';
-import { guideDomains, publishedGuides, slugOf } from '../../lib/guides';
-import {
-  cardSkillOf,
-  DOMAIN_TO_VIGNETTE,
-  GUIDE_VIGNETTES,
-  VIGNETTE_STROKE_WIDTH,
-  VIGNETTE_VIEWBOX,
-} from '../../lib/guide-vignettes';
-import { gt, guideLocales, guidePath, guidesPath, type GuideLang } from '../../i18n/guides';
+import { publishedGuides, slugOf } from '../../lib/guides';
+import { gt, gtOr, guideLocales, guidePath, guidesPath, topicForDomain, type GuideLang } from '../../i18n/guides';
 import { consortiumPath, localizedUrl, t } from '../../i18n/utils';
-interface Props { lang: GuideLang; }
+
+interface Props {
+  lang: GuideLang;
+}
+
 const { lang } = Astro.props;
 const guides = await publishedGuides(lang);
-// The climate picker joins the index once a guide has blocks for some climates only.
 const climateGuides = guides.some((e) => e.data.climates);
-const groups = guideDomains.map((domain) => ({ domain, guides: guides.filter((e) => e.data.domain === domain) })).filter((g) => g.guides.length);
+const totalCount = guides.length + 2;
+const title = gtOr('section.allTitle', 'Tutorials & Field Guides', lang);
+const description = gtOr(
+  'section.allLede',
+  'Start with a short walkthrough of the tools, or read any of the {count} illustrated botanical field guides.',
+  lang,
+  { count: guides.length },
+);
+
 const structuredData = {
   '@context': 'https://schema.org',
   '@type': 'CollectionPage',
-  name: gt('section.title', lang),
-  description: gt('section.lede', lang),
+  name: title,
+  description,
   inLanguage: lang,
   url: new URL(guidesPath(lang), Astro.site).href,
-  hasPart: guides.map((e) => ({ '@type': 'Article', headline: e.data.title, url: new URL(guidePath(slugOf(e), lang), Astro.site).href })),
+  hasPart: [
+    {
+      '@type': 'Article',
+      headline: gtOr('index.tut01.title', 'Build your first plant palette in 5 minutes', lang),
+      url: new URL(guidePath('plant-palette', lang), Astro.site).href,
+    },
+    {
+      '@type': 'Article',
+      headline: gtOr('index.tut02.title', 'Plan your first site in Canopi Desktop or Web', lang),
+      url: new URL(guidePath('canopi-app', lang), Astro.site).href,
+    },
+    ...guides.map((e) => ({
+      '@type': 'Article',
+      headline: e.data.title,
+      url: new URL(guidePath(slugOf(e), lang), Astro.site).href,
+    })),
+  ],
 };
 ---
-<Base title={`${gt('section.title', lang)} · Canopi`} description={gt('section.lede', lang)} lang={lang} path="/guides/" alternates={guideLocales} structuredData={structuredData}>
+
+<Base title={`${title} · Canopi`} description={description} lang={lang} path="/guides/" alternates={guideLocales} structuredData={structuredData}>
   <Header lang={lang} path="/guides/" alternates={guideLocales} current="guides" />
-  <main id="main" class="guide-page">
-    <div class="wrap guide-index">
-      <header class="guide-index-head">
-        <h1>{gt('section.title', lang)}</h1>
-        <p class="guide-small">{gt('section.languages', lang)}</p>
-        <p class="guide-index-books"><a href={localizedUrl('/bibliography/', lang)}>{gt('section.books', lang)}</a></p>
-        <p class="guide-index-books"><a href={consortiumPath(lang)}>{t('learn.consortium.link', lang)}</a></p>
-        {climateGuides && <ClimatePicker lang={lang} />}
-      </header>
-      {groups.map(({ domain, guides: list }) => {
-        const vigKind = DOMAIN_TO_VIGNETTE[domain];
-        const vigPrims = GUIDE_VIGNETTES[vigKind];
-        return (
-          <section class="guide-domain" id={domain} aria-labelledby={`guide-domain-${domain}`}>
-            <div class="guide-domain-head">
-              <svg
-                class="guide-domain-vignette"
-                viewBox={VIGNETTE_VIEWBOX}
-                width="48"
-                height="48"
-                fill="none"
-                stroke="currentColor"
-                stroke-width={VIGNETTE_STROKE_WIDTH}
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                {vigPrims.map((p) => {
-                  const Tag = p.tag as 'path' | 'circle' | 'ellipse';
-                  return <Tag {...p.attrs} />;
-                })}
-              </svg>
-              <h2 id={`guide-domain-${domain}`}>{gt(`domain.${domain}`, lang)}</h2>
-            </div>
-            <ul class="guide-index-list" role="list">
-              {list.map((e) => {
-                const slug = slugOf(e);
-                const skill = cardSkillOf(slug, e.data.glance, lang);
-                return (
-                  <li class="guide-index-item">
-                    <svg
-                      class="guide-card-vignette"
-                      viewBox={VIGNETTE_VIEWBOX}
-                      width="48"
-                      height="48"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width={VIGNETTE_STROKE_WIDTH}
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                    >
-                      {vigPrims.map((p) => {
-                        const Tag = p.tag as 'path' | 'circle' | 'ellipse';
-                        return <Tag {...p.attrs} />;
-                      })}
-                    </svg>
-                    <div class="guide-index-body">
-                      <div class="guide-index-meta">
-                        <span class="guide-index-topic">{gt(`domain.${domain}`, lang)}</span>
-                        <span class="guide-index-skill">{skill}</span>
-                      </div>
-                      <h3><a href={guidePath(slug, lang)}>{e.data.title}</a></h3>
-                      <p class="guide-index-desc">{e.data.description}</p>
-                      {e.data.climates && <p class="guide-index-climates">{e.data.climates.map((zone) => <ClimateBadge zone={zone} lang={lang} />)}</p>}
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        );
-      })}
-    </div>
+  <main id="main" class="ns-page">
+    <section class="guides-header">
+      <div class="wrap">
+        <h1>{title}</h1>
+        <p>{description}</p>
+        <div class="guides-utility">
+          <a class="quiet-link" href={localizedUrl('/bibliography/', lang)}>{gt('section.books', lang)}</a>
+          <a class="quiet-link" href={consortiumPath(lang)}>{t('learn.consortium.link', lang)}</a>
+        </div>
+        {climateGuides && <div class="guides-utility"><ClimatePicker lang={lang} /></div>}
+        <div class="topic-tabs" role="group" aria-label={gtOr('tab.aria', 'Filter by topic', lang)}>
+          <button type="button" class="topic-tab" aria-pressed="true" data-topic-filter="all">
+            {gtOr('tab.all', 'All ({count})', lang, { count: totalCount })}
+          </button>
+          <button type="button" class="topic-tab" aria-pressed="false" data-topic-filter="tutorials">
+            {gtOr('tab.tutorials', 'Tutorials (2)', lang)}
+          </button>
+          <button type="button" class="topic-tab" aria-pressed="false" data-topic-filter="forests">
+            {gtOr('tab.forests', 'Forests & Trees', lang)}
+          </button>
+          <button type="button" class="topic-tab" aria-pressed="false" data-topic-filter="soil">
+            {gtOr('tab.soil', 'Living Soil', lang)}
+          </button>
+          <button type="button" class="topic-tab" aria-pressed="false" data-topic-filter="pollinators">
+            {gtOr('tab.pollinators', 'Pollinators', lang)}
+          </button>
+          <button type="button" class="topic-tab" aria-pressed="false" data-topic-filter="seeds">
+            {gtOr('tab.seeds', 'Seeds & Crops', lang)}
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="guides-toc-section">
+      <div class="wrap">
+        <div class="toc-list" id="guides-toc">
+          <a class="toc-row" href={guidePath('plant-palette', lang)} data-topic="tutorials">
+            <span class="toc-cat toc-cat-tut">{gtOr('index.tut01.cat', 'Tutorial 01', lang)}</span>
+            <span class="toc-title">
+              {gtOr('index.tut01.title', 'Build your first plant palette in 5 minutes', lang)}
+              <span class="toc-sub">{gtOr('index.tut01.sub', 'Pin your land on OpenFreeMap, check 2050 climate shifts, balance roles, export .canopi.', lang)}</span>
+            </span>
+            <span class="toc-meta">{gtOr('index.tut01.meta', '5 min', lang)} <span class="toc-arrow">→</span></span>
+          </a>
+          <a class="toc-row" href={guidePath('canopi-app', lang)} data-topic="tutorials">
+            <span class="toc-cat toc-cat-tut">{gtOr('index.tut02.cat', 'Tutorial 02', lang)}</span>
+            <span class="toc-title">
+              {gtOr('index.tut02.title', 'Plan your first site in Canopi Desktop or Web', lang)}
+              <span class="toc-sub">{gtOr('index.tut02.sub', 'Import your palette, place plants on your map with Canvas tools, check mature spacing.', lang)}</span>
+            </span>
+            <span class="toc-meta">{gtOr('index.tut02.meta', '10 min', lang)} <span class="toc-arrow">→</span></span>
+          </a>
+          {guides.map((e) => {
+            const slug = slugOf(e);
+            const topic = topicForDomain(e.data.domain);
+            return (
+              <a class="toc-row" href={guidePath(slug, lang)} data-topic={topic}>
+                <span class="toc-cat">{gt(`domain.${e.data.domain}`, lang)}</span>
+                <span class="toc-title">
+                  {e.data.title}
+                  <span class="toc-sub">{e.data.description}</span>
+                </span>
+                <span class="toc-meta">EN · FR <span class="toc-arrow">→</span></span>
+              </a>
+            );
+          })}
+        </div>
+
+        <div class="guides-end-support">
+          <p class="muted">{gtOr('index.endSupport', 'All tutorials and {count} field guides are free, ad-free, and funded by readers.', lang, { count: guides.length })}</p>
+          <button type="button" class="inline-link" data-open-donate data-donate-amount="10" data-donate-freq="once">
+            {gtOr('index.endCta', 'Chip in €10 via HelloAsso', lang)} <span class="arr">→</span>
+          </button>
+        </div>
+      </div>
+    </section>
   </main>
   <Footer lang={lang} />
   <DonateDialog lang={lang} />

@@ -24,6 +24,24 @@ export function gt(key: string, lang: GuideLang, replacements?: Record<string, s
   return value;
 }
 
+export function gtOr(key: string, fallback: string, lang: GuideLang, replacements?: Record<string, string | number>): string {
+  let value = strings[lang][key] ?? fallback;
+  for (const [k, v] of Object.entries(replacements ?? {})) value = value.replaceAll(`{${k}}`, String(v));
+  return value;
+}
+
+const DOMAIN_TOPIC: Record<GuideDomain, string> = {
+  perennials: 'forests',
+  soil: 'soil',
+  pests: 'pollinators',
+  seeds: 'seeds',
+  crops: 'seeds',
+  seasons: 'seeds',
+  kitchen: 'seeds',
+};
+
+export const topicForDomain = (domain: GuideDomain): string => DOMAIN_TOPIC[domain];
+
 // The guides in the reader's language, else in English.
 export const guidesPath = (lang: Locale): string => (isGuideLang(lang) ? localizedUrl('/guides/', lang) : '/guides/');
 export const guidePath = (slug: string, lang: Locale): string => (isGuideLang(lang) ? localizedUrl(`/guides/${slug}/`, lang) : `/guides/${slug}/`);

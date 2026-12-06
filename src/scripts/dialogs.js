@@ -3,6 +3,10 @@
 // `data-own-dialog` runs all of this itself (the consortium tool's sheet) and is left alone.
 const openers = new WeakMap();
 
+export function getDialogOpener(dialog) {
+  return openers.get(dialog) ?? null;
+}
+
 export function openDialog(dialog, opener) {
   if (!dialog || dialog.open) return;
   openers.set(dialog, opener ?? document.activeElement);
@@ -13,6 +17,8 @@ export function openDialog(dialog, opener) {
 export function initDialogs() {
   for (const dialog of document.querySelectorAll('dialog')) {
     if (dialog.hasAttribute('data-own-dialog')) continue;
+    if (dialog.dataset.dialogBound === 'true') continue;
+    dialog.dataset.dialogBound = 'true';
     dialog.addEventListener('click', (event) => {
       if (event.target.closest('[data-close-dialog]')) return dialog.close();
       if (event.target !== dialog) return;

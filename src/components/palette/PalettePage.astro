@@ -47,7 +47,7 @@ const guides = await publishedGuides(guideLang);
 const linkedGuides = new Set(Object.values(consortiumGuides).flat());
 const food = guides.find((entry) => slugOf(entry) === explainGuide);
 const guide = food ? { url: localizedUrl(`/guides/${explainGuide}/`, guideLang), lang: guideLang } : null;
-const contact = localizedUrl('/', lang) + '#contact';
+const contact = localizedUrl('/contact/', lang);
 const db = index.files[0];
 // The names file (src/data/palette-index.json search_names, always named since PP-C 0b): its
 // reference only, fetched by Find after first paint, never preloaded.

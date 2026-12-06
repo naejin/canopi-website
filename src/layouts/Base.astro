@@ -2,6 +2,7 @@
 import { locales, defaultLocale, pageUrl, type Locale, type PagePath } from '../i18n/utils';
 import { CANOPI_DOWNLOADS, CANOPI_RELEASE_DATE, CANOPI_RELEASE_URL, CANOPI_VERSION } from '../data/release';
 import { climates } from '../data/climates';
+import DownloadDialog from '../components/DownloadDialog.astro';
 
 interface Props {
   title: string;
@@ -132,6 +133,7 @@ const ogLocales: Record<Locale, string> = {
 
     <!-- Theme before first paint: a saved choice wins; otherwise CSS follows the system. -->
     <script is:inline>
+      document.documentElement.classList.add('js');
       try {
         var saved = localStorage.getItem('canopi-theme');
         if (saved === 'dark' || saved === 'light') document.documentElement.dataset.theme = saved;
@@ -142,8 +144,8 @@ const ogLocales: Record<Locale, string> = {
         var climate = localStorage.getItem('canopi-climate');
         if (${JSON.stringify(climates)}.indexOf(climate) !== -1) document.documentElement.dataset.climate = climate;
       } catch {}`} />
-    <meta name="theme-color" content="#EFE9DD" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#161510" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#F3EFE6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#171511" media="(prefers-color-scheme: dark)" />
     <link rel="preload" href="/fonts/literata-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/source-sans-3-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
 
@@ -151,11 +153,12 @@ const ogLocales: Record<Locale, string> = {
       @import '../styles/fonts.css';
       @import '../styles/tokens.css';
       @import '../styles/global.css';
-      @import '../styles/home.css';
+      @import '../styles/dialogs.css';
     </style>
     <slot name="head" />
   </head>
   <body class="grain">
     <slot />
+    <DownloadDialog lang={lang} />
   </body>
 </html>

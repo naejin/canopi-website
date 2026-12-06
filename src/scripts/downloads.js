@@ -1,85 +1,166 @@
-// Hero actions and the installer dialog. The primary button names the visitor's system and
-// links straight to its installer; unknown devices get Canopi Web as the primary action.
+// Get Canopi download dialog + Post-Download HelloAsso Gratitude transition.
+// Works without JS (all 6 direct installer links are accessible); JS adds OS detection,
+// macOS chip row highlight when architecture is hidden (Safari/Firefox), and post-download
+// transition to the gratitude view without preventing native download navigation.
 import { detectInstaller, isMacDesktop } from '../lib/installer.mjs';
-import { openDialog } from './dialogs.js';
-import { installers, text } from './page-data.js';
+import { getDialogOpener, openDialog } from './dialogs.js';
+import { openDonate } from './donate.js';
+import { installers, textOr, version } from './page-data.js';
 
-const WEB_URL = document.querySelector('[data-primary-action]').href;
-
-const primary = document.querySelector('[data-primary-action]');
-const secondary = document.querySelector('[data-secondary-action]');
-const macChooser = document.querySelector('[data-mac-chooser]');
-const installNote = document.querySelector('[data-install-note]');
-const supportNote = document.querySelector('[data-support-note]');
-const dialog = document.querySelector('[data-downloads-dialog]');
-
-function setAction(link, { href, label, arrow, installer }) {
-  link.href = href;
-  link.textContent = `${label} `;
-  const mark = document.createElement('span');
-  mark.setAttribute('aria-hidden', 'true');
-  mark.textContent = arrow;
-  link.append(mark);
-  delete link.dataset.openDownloads;
-  delete link.dataset.macChoice;
-  if (installer) link.dataset.installer = installer;
-  else delete link.dataset.installer;
+function filenameFromUrl(url) {
+  if (!url) return '';
+  try {
+    return url.split('/').pop() || '';
+  } catch {
+    return '';
+  }
 }
 
-function render(platform = '', architecture = '', bitness = '') {
-  const ua = navigator.userAgent;
-  const key = detectInstaller(ua, platform, architecture, navigator.maxTouchPoints, bitness);
-  const unsureMac = !key && isMacDesktop(ua, platform, navigator.maxTouchPoints);
-  macChooser.hidden = !unsureMac;
-  for (const chip of macChooser.querySelectorAll('[data-installer]')) chip.href = installers[chip.dataset.installer].url;
-
-  const web = { href: WEB_URL, label: text('edition.web.cta'), arrow: '↗' };
-  if (key) {
-    setAction(primary, { href: installers[key].url, label: installers[key].label, arrow: '↓', installer: key });
-    setAction(secondary, web);
-  } else if (unsureMac) {
-    // Safari and Firefox do not reveal the Mac's chip: the two chips under the buttons decide.
-    setAction(primary, { href: '#', label: text('download.forPlatform', { platform: 'Mac' }), arrow: '↓' });
-    primary.dataset.macChoice = '';
-    setAction(secondary, web);
-  } else {
-    setAction(primary, web);
-    setAction(secondary, { href: '#', label: text('edition.desktop.cta'), arrow: '↓' });
-    secondary.dataset.openDownloads = '';
+function updateGratitudeTax(el, amount) {
+  if (!el) return;
+  if (amount === null) {
+    el.textContent = textOr('support.taxNoAmount', '66% tax deductible in France · HelloAsso emails your receipt');
+    return;
   }
-
-  // The dialog's list is rendered by the page; mark this computer's installer in it.
-  for (const link of dialog.querySelectorAll('.installer[data-installer]')) {
-    const item = installers[link.dataset.installer];
-    const mine = link.dataset.installer === key;
-    if (mine) link.dataset.recommended = 'true';
-    else delete link.dataset.recommended;
-    link.querySelector('[data-installer-name]').textContent = mine ? text('download.thisComputer', { name: item.name }) : item.name;
-  }
+  const net = (amount * 0.34).toFixed(2);
+  const strong = document.createElement('strong');
+  strong.textContent = `€${net}`;
+  const tail = textOr('support.taxAfter', 'after 66% French tax deduction · HelloAsso emails your receipt');
+  el.replaceChildren(strong, ` ${tail}`);
 }
 
 export function initDownloads() {
-  render();
-  navigator.userAgentData?.getHighEntropyValues?.(['platform', 'architecture', 'bitness'])
-    .then((data) => render(data.platform, data.architecture, data.bitness))
-    .catch(() => {});
+  const dialog = document.querySelector('[data-downloads-dialog]');
+  if (!dialog) return;
+  if (dialog.dataset.downloadsBound === 'true') return;
+  dialog.dataset.downloadsBound = 'true';
+
+  const downloadPanel = dialog.querySelector('[data-view-panel="download"]');
+  const gratitudePanel = dialog.querySelector('[data-view-panel="gratitude"]');
+  const recommended = dialog.querySelector('[data-recommended-dl]');
+  const macRow = dialog.querySelector('[data-os-row="macos"]');
+  const gratFile = dialog.querySelector('#grat-file');
+  const gratDirectLink = dialog.querySelector('#grat-direct-link');
+
+  const gratForm = dialog.querySelector('[data-grat-form]');
+  const gBtns = gratForm ? [...gratForm.querySelectorAll('[data-gamt]')] : [];
+  const gWrap = gratForm?.querySelector('[data-grat-custom-wrap]') ?? null;
+  const gInput = gratForm?.querySelector('[data-grat-custom]') ?? null;
+  const gCta = gratForm?.querySelector('[data-grat-cta]') ?? null;
+  const gTax = gratForm?.querySelector('[data-grat-tax]') ?? null;
+
+  let gAmt = gBtns.find((b) => b.getAttribute('aria-pressed') === 'true')?.dataset.gamt || '15';
+
+  function setView(view) {
+    const next = view === 'gratitude' ? 'gratitude' : 'download';
+    dialog.dataset.view = next;
+    if (downloadPanel) downloadPanel.hidden = next !== 'download';
+    if (gratitudePanel) gratitudePanel.hidden = next !== 'gratitude';
+    dialog.setAttribute('aria-labelledby', next === 'gratitude' ? 'grat-title' : 'downloads-title');
+  }
+
+  function renderRecommendation(platform = '', architecture = '', bitness = '') {
+    const ua = navigator.userAgent;
+    const key = detectInstaller(ua, platform, architecture, navigator.maxTouchPoints, bitness);
+    const unsureMac = !key && isMacDesktop(ua, platform, navigator.maxTouchPoints);
+
+    for (const row of dialog.querySelectorAll('[data-os-row]')) delete row.dataset.recommended;
+    for (const link of dialog.querySelectorAll('.os-dl[data-installer]')) delete link.dataset.recommended;
+
+    if (key && installers?.[key] && recommended) {
+      const item = installers[key];
+      recommended.hidden = false;
+      recommended.href = item.url;
+      recommended.dataset.installer = key;
+      recommended.dataset.triggerDl = filenameFromUrl(item.url);
+      recommended.textContent = textOr('download.recommendedBtn', '{label} · {name} ↓', {
+        label: item.label || 'Download',
+        name: item.name || '',
+      });
+      const matchingLink = dialog.querySelector(`.os-dl[data-installer="${key}"]`);
+      if (matchingLink) matchingLink.dataset.recommended = 'true';
+    } else if (unsureMac) {
+      if (recommended) recommended.hidden = true;
+      if (macRow) macRow.dataset.recommended = 'true';
+      for (const macKey of ['mac-arm', 'mac-intel']) {
+        const link = dialog.querySelector(`.os-dl[data-installer="${macKey}"]`);
+        if (link) link.dataset.recommended = 'true';
+      }
+    } else {
+      if (recommended) recommended.hidden = true;
+    }
+  }
+
+  function activeGratitudeAmount() {
+    if (gAmt !== 'other') {
+      const n = Number(gAmt);
+      return Number.isFinite(n) && n >= 1 ? Math.round(n * 100) / 100 : null;
+    }
+    const raw = gInput?.value?.trim() ?? '';
+    if (!raw) return null;
+    const typed = Number(raw);
+    return Number.isFinite(typed) && typed >= 1 ? Math.round(typed * 100) / 100 : null;
+  }
+
+  function syncGratitude() {
+    if (gWrap) gWrap.hidden = gAmt !== 'other';
+    const n = activeGratitudeAmount();
+    if (gCta) {
+      gCta.textContent = n !== null
+        ? textOr('support.ctaAmount', 'Give €{amount}{suffix} with HelloAsso →', { amount: n, suffix: '' })
+        : textOr('support.ctaChoose', 'Choose amount on HelloAsso →');
+    }
+    updateGratitudeTax(gTax, n);
+  }
+
+  for (const btn of gBtns) {
+    btn.addEventListener('click', () => {
+      gAmt = btn.dataset.gamt || '15';
+      for (const x of gBtns) x.setAttribute('aria-pressed', String(x === btn));
+      syncGratitude();
+      if (gAmt === 'other') gInput?.focus();
+    });
+  }
+  gInput?.addEventListener('input', syncGratitude);
+
+  gCta?.addEventListener('click', () => {
+    const n = activeGratitudeAmount();
+    const opener = getDialogOpener(dialog);
+    if (dialog.open) dialog.close();
+    openDonate({ frequency: 'once', amount: n ?? undefined, autoPay: n !== null }, opener);
+  });
+
+  dialog.addEventListener('close', () => setView('download'));
 
   document.addEventListener('click', (event) => {
     const target = event.target.closest('a, button');
     if (!target || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
     if (target.matches('[data-open-downloads]')) {
       event.preventDefault();
+      setView('download');
       openDialog(dialog, target);
-    } else if (target.matches('[data-mac-choice]')) {
-      event.preventDefault();
-      macChooser.querySelector('a')?.focus();
-    } else if (target.dataset.installer) {
-      // The download starts; say what to do next, where the visitor is looking.
-      installNote.textContent = text('download.after', { instruction: installers[target.dataset.installer].after });
-      installNote.hidden = false;
-      // A download is when Canopi is most welcome, so a quiet word about donations follows.
-      supportNote.hidden = false;
-      if (dialog.open) dialog.close();
+      return;
+    }
+
+    if (target.matches('[data-installer], [data-trigger-dl]')) {
+      // Do NOT preventDefault() — allow the native installer download to start immediately.
+      const key = target.dataset.installer;
+      const href = target.getAttribute('href') || installers?.[key]?.url || '#';
+      const filename = target.dataset.triggerDl || filenameFromUrl(href) || installers?.[key]?.name || `Canopi Desktop v${version}`;
+      if (gratFile) {
+        gratFile.textContent = textOr('download.gratFile', '{filename} is downloading…', { filename });
+      }
+      if (gratDirectLink) gratDirectLink.href = href;
+      setView('gratitude');
+      if (!dialog.open) openDialog(dialog, target);
     }
   });
+
+  setView('download');
+  syncGratitude();
+  renderRecommendation();
+  navigator.userAgentData?.getHighEntropyValues?.(['platform', 'architecture', 'bitness'])
+    .then((data) => renderRecommendation(data.platform, data.architecture, data.bitness))
+    .catch(() => {});
 }

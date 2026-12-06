@@ -1,28 +1,56 @@
 ---
-import { t, localizedUrl, consortiumPath, type Locale } from '../i18n/utils';
-import { DOCS_URL, SOURCE_URL, discordUrl } from '../data/site';
+import { t, tOr, localizedUrl, consortiumPath, type Locale } from '../i18n/utils';
+import { DOCS_URL, SOURCE_URL, WEB_URL, discordUrl } from '../data/site';
+import { CANOPI_RELEASES_URL, CANOPI_VERSION } from '../data/release';
 import { guidesPath } from '../i18n/guides';
+
 interface Props { lang: Locale; }
 const { lang } = Astro.props;
 ---
 <footer class="site-footer">
-  <div class="wrap footer-inner">
-    <a class="brand brand-small" href={`${localizedUrl('/', lang)}#top`} aria-label={t('footer.top', lang)}>
-      <img src="/canopi-logo.svg" width="28" height="28" alt="" />
-      <span>Canopi</span>
-    </a>
-    <ul class="footer-links" role="list">
-      {DOCS_URL && <li><a href={DOCS_URL}>{t('header.docs', lang)}</a></li>}
-      <li><a href={SOURCE_URL}>{t('footer.source', lang)}</a></li>
-      <li><a href={discordUrl(lang)}>Discord</a></li>
-      <li><a href={guidesPath(lang)}>{t('header.guides', lang)}</a></li>
-      <li><a href={localizedUrl('/bibliography/', lang)}>{t('bibliography.title', lang)}</a></li>
-      <li><a href={localizedUrl('/data-sources/', lang)}>{t('dataSources.title', lang)}</a></li>
-      <li><a href={consortiumPath(lang)}>{t('nav.consortium.full', lang)}</a></li>
-      <li><button class="link-button" type="button" data-open-donate>{t('header.donate', lang)}</button></li>
-      <li><a href={`${localizedUrl('/', lang)}#contact`}>{t('footer.contact', lang)}</a></li>
-      <li><a href={localizedUrl('/privacy/', lang)}>{t('privacy.title', lang)}</a></li>
-    </ul>
-    <p class="footer-legal">{t('footer.association', lang)} {t('footer.license', lang)}</p>
+  <div class="wrap">
+    <div class="footer-top">
+      <p class="muted">{tOr('footer.questions', 'Questions, a design to feature, or a plant suggestion?', lang)}</p>
+      <a class="inline-link" href={localizedUrl('/contact/', lang)}>{tOr('footer.writeToUs', 'Write to us', lang)} <span class="arr" aria-hidden="true">→</span></a>
+    </div>
+    <div class="footer-cols">
+      <div class="footer-col">
+        <a class="brand footer-brand" href={`${localizedUrl('/', lang)}#top`} aria-label={t('footer.top', lang)}>
+          <img src="/canopi-logo.svg" width="30" height="30" alt="" />
+          <span>Canopi</span>
+        </a>
+        <p class="small muted footer-legal-copy">{t('footer.license', lang)} {t('footer.association', lang)}</p>
+      </div>
+      <div class="footer-col">
+        <h4>{tOr('footer.tools', 'Tools', lang)}</h4>
+        <ul role="list">
+          <li><a href={consortiumPath(lang)}>{t('nav.consortium.full', lang)}</a></li>
+          <li><a href={WEB_URL}>Canopi Web</a></li>
+          <li><a href={CANOPI_RELEASES_URL} data-open-downloads>{tOr('footer.desktopVersion', 'Canopi Desktop (v{version})', lang, { version: CANOPI_VERSION })}</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>{tOr('footer.library', 'Library', lang)}</h4>
+        <ul role="list">
+          <li><a href={guidesPath(lang)}>{tOr('footer.guidesAndTutorials', 'Tutorials & Field Guides', lang)}</a></li>
+          <li><a href={localizedUrl('/bibliography/', lang)}>{t('bibliography.title', lang)}</a></li>
+          <li><a href={localizedUrl('/data-sources/', lang)}>{t('dataSources.title', lang)}</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>{tOr('footer.project', 'Project', lang)}</h4>
+        <ul role="list">
+          <li><button type="button" data-open-donate>{tOr('footer.donateVia', 'Donate via HelloAsso', lang)}</button></li>
+          <li><a href={localizedUrl('/privacy/', lang)}>{t('privacy.title', lang)}</a></li>
+          <li><a href={SOURCE_URL}>{tOr('footer.sourceGithub', 'Source code · GitHub', lang)}</a></li>
+          <li><a href={discordUrl(lang)}>Discord</a></li>
+          {DOCS_URL && <li><a href={DOCS_URL}>{t('header.docs', lang)}</a></li>}
+        </ul>
+      </div>
+    </div>
+    <div class="footer-colophon">
+      <span>{tOr('footer.colophonLeft', 'Canopi · Association loi 1901 · Set in Literata & Source Sans 3', lang)}</span>
+      <span>{tOr('footer.colophonRight', 'No cookies · No trackers · AGPL-3.0', lang)}</span>
+    </div>
   </div>
 </footer>

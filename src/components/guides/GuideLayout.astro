@@ -16,7 +16,7 @@ import { guideComponents } from './index';
 import { publishedGuides, slugOf, type GuideEntry } from '../../lib/guides';
 import { editionFor, themes } from '../../data/bibliography';
 import { languageNames } from '../../i18n/utils';
-import { formatDate, gt, guideLocales, guidePath, guidesPath, type GuideLang } from '../../i18n/guides';
+import { formatDate, gt, gtOr, guideLocales, guidePath, guidesPath, topicForDomain, type GuideLang } from '../../i18n/guides';
 interface Props { entry: GuideEntry; lang: GuideLang; }
 const { entry, lang } = Astro.props;
 const { Content, headings } = await render(entry);
@@ -53,7 +53,7 @@ const tocList = toc.map((h) => ({ href: `#${h.slug}`, text: h.text }));
     <div class="wrap">
       <div class="guide-grid">
         <header class="guide-hero">
-          <p class="guide-crumbs"><a href={guidesPath(lang)}>{gt('section.title', lang)}</a> <span aria-hidden="true">›</span> <a href={`${guidesPath(lang)}#${domain}`}>{gt(`domain.${domain}`, lang)}</a></p>
+          <p class="guide-crumbs"><a href={guidesPath(lang)}>{gt('section.title', lang)}</a> <span aria-hidden="true">›</span> <a href={`${guidesPath(lang)}?topic=${topicForDomain(domain)}`}>{gt(`domain.${domain}`, lang)}</a></p>
           <h1>{title}</h1>
           <p class="guide-lede">{description}</p>
           <GuideHeroRow domain={domain} slug={slug} />
@@ -101,6 +101,12 @@ const tocList = toc.map((h) => ({ href: `#${h.slug}`, text: h.text }));
               {next && <a class="guide-pager-next" href={guidePath(slugOf(next), lang)} rel="next"><span>{gt('guide.next', lang)} →</span><strong>{next.data.title}</strong></a>}
             </nav>
           )}
+          <aside class="guide-support" aria-label={gtOr('guide.support.label', 'Support Canopi', lang)}>
+            <p class="guide-support-copy">{gtOr('guide.support.text', 'Canopi is free, ad-free, and funded by readers like you.', lang)}</p>
+            <button type="button" class="guide-support-cta" data-open-donate data-donate-amount="10" data-donate-freq="once">
+              {gtOr('guide.support.cta', 'Chip in €10 via HelloAsso →', lang)}
+            </button>
+          </aside>
         </footer>
       </div>
     </div>

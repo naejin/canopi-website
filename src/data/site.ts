@@ -7,11 +7,12 @@ export const DOCS_URL: string | null = null;
 // The donation form's own page, and `view=form`, the bare form without the campaign header.
 export const HELLOASSO_FORM_URL = 'https://www.helloasso.com/associations/canopi/formulaires/1';
 export const HELLOASSO_WIDGET_URL = 'https://www.helloasso.com/associations/canopi/formulaires/1/widget?view=form';
-// The donation dialog's preset amounts in euros, the same as the HelloAsso form's tiers, with
-// the default each starts on (HelloAsso's "popular" tier).
+// The donation dialog's preset amounts in euros, matching the HelloAsso tiers and North Star
+// support surfaces, with the default each starts on.
 export const DONATION_AMOUNTS = {
-  oneTime: { amounts: [10, 25, 50, 100, 250], default: 50 },
-  monthly: { amounts: [5, 10, 20, 40], default: 10 },
+  oneTime: { amounts: [5, 15, 30, 50, 100], default: 15 },
+  monthly: { amounts: [5, 15, 30, 50, 100], default: 15 },
+  gratitude: { amounts: [5, 15, 30], default: 15 },
 } as const;
 
 export function discordUrl(lang: Locale): string {

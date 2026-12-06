@@ -1,0 +1,227 @@
+---
+import '../../styles/tutorials.css';
+import Base from '../../layouts/Base.astro';
+import Header from '../Header.astro';
+import Footer from '../Footer.astro';
+import DonateDialog from '../DonateDialog.astro';
+import PageData from '../PageData.astro';
+import SupportInset from './SupportInset.astro';
+import { CANOPI_RELEASES_URL, CANOPI_VERSION } from '../../data/release';
+import { WEB_URL } from '../../data/site';
+import { guideLocales, guidePath, guidesPath, gt, gtOr, type GuideLang } from '../../i18n/guides';
+
+interface Props {
+  lang: GuideLang;
+}
+
+const { lang } = Astro.props;
+const version = `v${CANOPI_VERSION}`;
+const title = gtOr('tut2.pageTitle', 'Plan your first site in Canopi Web or Desktop · Canopi Tutorial 02', lang);
+const description = gtOr(
+  'tut2.description',
+  'Turn your plant list into a scaled planting plan on the real map of your land in Canopi Web or Canopi Desktop.',
+  lang,
+);
+const url = new URL(guidePath('canopi-app', lang), Astro.site).href;
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: gtOr('tut2.title', 'Plan your first site in Canopi Web or Desktop', lang),
+  description,
+  inLanguage: lang,
+  url,
+  isPartOf: { '@type': 'CollectionPage', name: gt('section.title', lang), url: new URL(guidesPath(lang), Astro.site).href },
+  publisher: { '@type': 'NGO', name: 'Canopi', url: 'https://projectcanopi.com' },
+};
+---
+
+<Base title={title} description={description} lang={lang} path="/guides/canopi-app/" alternates={guideLocales} ogType="article" structuredData={structuredData}>
+  <Header lang={lang} path="/guides/canopi-app/" alternates={guideLocales} current="guides" />
+  <main id="main" class="tut-page">
+    <section class="tut-hero">
+      <div class="wrap">
+        <div class="eyebrow-row">
+          <span>{gtOr('tut2.eyebrow', 'Tutorial 02 · Canopi Web & Desktop', lang)}</span>
+          <span class="eyebrow-sep" aria-hidden="true">·</span>
+          <span class="eyebrow-meta">{gtOr('tut2.meta', '10 min · {version} · Free & open source', lang, { version })}</span>
+        </div>
+        <div class="tut-hero-head">
+          <h1>{gtOr('tut2.title', 'Plan your first site in Canopi Web or Desktop', lang)}</h1>
+          <svg class="botanical-sprig" viewBox="0 0 64 38" fill="none" aria-hidden="true">
+            <path d="M4 32 C18 24 36 16 58 10" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+            <path d="M22 23 C18 14 24 7 32 8 C31 15 27 20 22 23 Z" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round" />
+            <path d="M36 17 C41 25 49 27 54 22 C48 18 42 16 36 17 Z" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round" />
+            <path d="M44 13 C42 6 48 2 55 4 C53 9 49 12 44 13 Z" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <p class="tut-lede" set:html={gtOr('tut2.lede', 'Turn your plant list into a scaled planting plan on the real map of your land. You can follow every step below in <strong>Canopi Web</strong> (no install) or in <strong>Canopi Desktop</strong> (full plant details and filters, offline on Linux, macOS, and Windows).', lang)} />
+
+        <div class="payoff-strip">
+          <span class="payoff-label">{gtOr('tut2.payoff.label', "What you'll make in 10 minutes", lang)}</span>
+          <p class="payoff-text" set:html={gtOr('tut2.payoff.text', 'A scaled map of your parcel with traced zones, species placed at mature crown size, contour &amp; satellite layers, and a saved <code>.canopi</code> file you own.', lang)} />
+          <a class="btn btn-primary" href={WEB_URL}>{gtOr('tut2.payoff.cta', 'Open Canopi Web →', lang)}</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 01 -->
+    <section class="step-section">
+      <div class="wrap">
+        <div class="step-head">
+          <span class="step-num tnum">01</span>
+          <div>
+            <h2 class="step-title">{gtOr('tut2.s1.title', 'Find your land & trace your plot to scale', lang)}</h2>
+            <p class="step-body" set:html={gtOr('tut2.s1.body', 'Start a <strong>New Design</strong>, search your village or paste GPS coordinates, and zoom in to your parcel. Select <strong>Polygon zone</strong> (<code>Z</code>) from the <strong>Canvas tools</strong> on the left and click each corner of your field or orchard bed — Canopi measures every edge and total area live on the map.', lang)} />
+            <p class="step-why" set:html={gtOr('tut2.s1.why', '<strong>Why this matters for your land:</strong> Tracing your real boundary on a scaled map means every tree crown, alley width, and hedgerow row is drawn at true size against your fences and paths.', lang)} />
+          </div>
+        </div>
+
+        <figure class="plate">
+          <div class="plate-frame">
+            <img
+              src="/guides/tutorials/app-step1-crowns.webp"
+              width="2240"
+              height="1440"
+              loading="eager"
+              alt={gtOr('tut2.s1.alt', 'Canopi Web showing a Polygon zone being traced on a parcel with live edge distances and area measurements', lang)}
+            />
+            <span class="pin" style="left: 22%; top: 31.5%;" aria-hidden="true">1</span>
+            <span class="pin" style="left: 61%; top: 50%;" aria-hidden="true">2</span>
+            <span class="pin" style="left: 19%; top: 91%;" aria-hidden="true">3</span>
+          </div>
+          <figcaption class="pin-legend">
+            <span class="pin-item"><span class="pin-dot">1</span><span set:html={gtOr('tut2.s1.p1', 'Pick <strong>Polygon zone</strong> (<code>Z</code>) or <strong>Measure</strong> (<code>M</code>) from Canvas tools', lang)} /></span>
+            <span class="pin-item"><span class="pin-dot">2</span><span set:html={gtOr('tut2.s1.p2', 'Click corners to trace your plot with live distance &amp; area readouts', lang)} /></span>
+            <span class="pin-item"><span class="pin-dot">3</span><span set:html={gtOr('tut2.s1.p3', 'Toggle <strong>Grid</strong> &amp; <strong>Snap to grid</strong> for clean row spacing', lang)} /></span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- STEP 02 -->
+    <section class="step-section">
+      <div class="wrap">
+        <div class="step-head">
+          <span class="step-num tnum">02</span>
+          <div>
+            <h2 class="step-title">{gtOr('tut2.s2.title', 'Place real species at mature crown scale', lang)}</h2>
+            <p class="step-body" set:html={gtOr('tut2.s2.body', 'Press <code>P</code> (<strong>Place plants</strong>) to search by common or scientific name — or open the full catalog — then click directly inside your traced plot to place each tree, shrub, or herbaceous cluster. Use <strong>Plant a row</strong> (<code>W</code>) for hedgerows and orchard alleys.', lang)} />
+            <p class="step-why" set:html={gtOr('tut2.s2.why', '<strong>Why this matters for your land:</strong> Seeing mature crowns to scale on your actual parcel is the fastest way to catch overcrowding and shade conflicts before you buy or dig a single hole.', lang)} />
+          </div>
+        </div>
+
+        <figure class="plate">
+          <div class="plate-frame">
+            <img
+              src="/guides/tutorials/app-step2-placed.webp"
+              width="2240"
+              height="1440"
+              loading="eager"
+              alt={gtOr('tut2.s2.alt', 'Canopi Web with Place plants active on the left toolbar and the species search picker open beside the parcel map', lang)}
+            />
+            <span class="pin" style="left: 22%; top: 18%;" aria-hidden="true">1</span>
+            <span class="pin" style="left: 48.5%; top: 25.5%;" aria-hidden="true">2</span>
+            <span class="pin" style="left: 36%; top: 46.5%;" aria-hidden="true">3</span>
+          </div>
+          <figcaption class="pin-legend">
+            <span class="pin-item"><span class="pin-dot">1</span><span set:html={gtOr('tut2.s2.p1', 'Select <strong>Place plants</strong> (<code>P</code>) or <strong>Plant a row</strong> (<code>W</code>)', lang)} /></span>
+            <span class="pin-item"><span class="pin-dot">2</span><span set:html={gtOr('tut2.s2.p2', 'Search any species by common or scientific name', lang)} /></span>
+            <span class="pin-item"><span class="pin-dot">3</span><span set:html={gtOr('tut2.s2.p3', 'Click <strong>Open the full catalog</strong> to browse traits, then click the map to place', lang)} /></span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- STEP 03 -->
+    <section class="step-section">
+      <div class="wrap">
+        <div class="step-head">
+          <span class="step-num tnum">03</span>
+          <div>
+            <h2 class="step-title">{gtOr('tut2.s3.title', 'Toggle contours, satellite imagery & Layers', lang)}</h2>
+            <p class="step-body" set:html={gtOr('tut2.s3.body', 'Open <strong>Layers</strong> on the right rail to keep complex multi-strata designs calm and readable. Show or lock <strong>Plants</strong>, <strong>Zones</strong>, and <strong>Measurement guides</strong> independently, and switch on online <strong>Contour lines</strong>, <strong>Hillshading</strong>, or free <strong>Satellite</strong> imagery underneath your plan.', lang)} />
+            <p class="step-why" set:html={gtOr('tut2.s3.why', '<strong>Why this matters for your land:</strong> Seeing contour lines and satellite canopy cover right beneath your planting plan helps you align swales, windbreaks, and sun-loving trees with your real slope.', lang)} />
+          </div>
+        </div>
+
+        <figure class="plate">
+          <div class="plate-frame">
+            <img
+              src="/guides/tutorials/app-step3-layers.webp"
+              width="2240"
+              height="1440"
+              loading="eager"
+              alt={gtOr('tut2.s3.alt', 'Canopi Web showing the Layers panel with Annotations, Plants, Zones, Contour lines, Hillshading, and Satellite imagery', lang)}
+            />
+            <span class="pin" style="left: 91%; top: 30%;" aria-hidden="true">1</span>
+            <span class="pin" style="left: 88%; top: 61%;" aria-hidden="true">2</span>
+            <span class="pin" style="left: 74%; top: 79%;" aria-hidden="true">3</span>
+          </div>
+          <figcaption class="pin-legend">
+            <span class="pin-item"><span class="pin-dot">1</span><span set:html={gtOr('tut2.s3.p1', 'Show, hide, or lock <strong>Plants</strong>, <strong>Zones</strong>, and <strong>Annotations</strong>', lang)} /></span>
+            <span class="pin-item"><span class="pin-dot">2</span><span set:html={gtOr('tut2.s3.p2', 'Turn on <strong>Contour lines</strong> &amp; <strong>Hillshading</strong> for slope awareness', lang)} /></span>
+            <span class="pin-item"><span class="pin-dot">3</span><span set:html={gtOr('tut2.s3.p3', 'Switch between <strong>Street map</strong> and free <strong>Satellite</strong> imagery', lang)} /></span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- STEP 04 -->
+    <section class="step-section">
+      <div class="wrap">
+        <div class="step-head">
+          <span class="step-num tnum">04</span>
+          <div>
+            <h2 class="step-title" set:html={gtOr('tut2.s4.title', 'Bring in your Plant Palette &amp; own your <code>.canopi</code> file', lang)} />
+            <p class="step-body" set:html={gtOr('tut2.s4.body', 'Already built a climate-checked guild in Tutorial 01? Click <strong>Open a .canopi file…</strong> from the welcome screen (or <code>File → Open</code>) to bring it straight onto your map. Whenever you finish a session in Canopi Web, click <strong>Download a copy</strong> in the top bar to save your portable <code>.canopi</code> file — zero accounts, zero lock-in.', lang)} />
+            <p class="step-why" set:html={gtOr('tut2.s4.why', '<strong>Why this matters for your land:</strong> Your design lives in a plain file you own forever. Open that exact same <code>.canopi</code> file in <strong>Canopi Desktop {version}</strong> whenever you want full plant details, extra filters, and 100% offline use in the field.', lang, { version })} />
+          </div>
+        </div>
+
+        <figure class="plate">
+          <div class="plate-frame">
+            <img
+              src="/guides/tutorials/app-step4-welcome.webp"
+              width="2240"
+              height="1440"
+              loading="eager"
+              alt={gtOr('tut2.s4.alt', 'Canopi Web welcome screen showing New Design, Open a .canopi file, and Drafts', lang)}
+            />
+            <span class="pin" style="left: 34.5%; top: 38.5%;" aria-hidden="true">1</span>
+            <span class="pin" style="left: 34.5%; top: 28.5%;" aria-hidden="true">2</span>
+            <span class="pin" style="left: 18%; top: 84.5%;" aria-hidden="true">3</span>
+          </div>
+          <figcaption class="pin-legend">
+            <span class="pin-item"><span class="pin-dot">1</span><span set:html={gtOr('tut2.s4.p1', 'Click <strong>Open a .canopi file…</strong> to load a guild from Plant Palette', lang)} /></span>
+            <span class="pin-item"><span class="pin-dot">2</span><span set:html={gtOr('tut2.s4.p2', 'Or start a fresh map with <strong>New Design</strong>', lang)} /></span>
+            <span class="pin-item"><span class="pin-dot">3</span><span set:html={gtOr('tut2.s4.p3', 'Check <strong>Moving around</strong> for trackpad &amp; mouse navigation tips', lang)} /></span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- NEXT / DESKTOP BRIDGE -->
+    <section class="next-band">
+      <div class="wrap next-row">
+        <div>
+          <p class="next-kicker">{gtOr('tut2.next.kicker', 'Want offline access and the full plant catalog?', lang)}</p>
+          <h2>{gtOr('tut2.next.title', 'Try Canopi Desktop {version}', lang, { version })}</h2>
+          <p set:html={gtOr('tut2.next.body', 'Canopi Desktop includes full plant details and filters, works completely offline, and opens the exact same <code>.canopi</code> files on Linux, macOS, and Windows.', lang)} />
+        </div>
+        <div class="next-actions">
+          <a class="btn btn-quiet" href={guidePath('plant-palette', lang)}>{gtOr('tut2.next.prev', '← Tutorial 01: Plant Palette', lang)}</a>
+          <a class="btn btn-primary" href={CANOPI_RELEASES_URL} data-open-downloads>{gtOr('tut2.next.cta', 'Get Canopi Desktop →', lang)}</a>
+        </div>
+      </div>
+    </section>
+
+    <SupportInset lang={lang} />
+  </main>
+  <Footer lang={lang} />
+  <DonateDialog lang={lang} />
+  <PageData lang={lang} keys={[]} />
+  <script>
+    import { initChrome } from '../../scripts/chrome.js';
+    initChrome();
+  </script>
+</Base>

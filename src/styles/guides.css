@@ -503,6 +503,34 @@
 .guide-pager { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; margin-top: 1.5rem; }
 .guide-pager-next { grid-column: 2; text-align: right; }
 
+.guide-support {
+  margin-top: 1.2rem;
+  padding: 1rem 1.2rem;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+.guide-support-copy { font-size: 0.94rem; color: var(--text-secondary); margin: 0; }
+.guide-support-cta {
+  font: inherit;
+  font-weight: 600;
+  color: var(--accent-ink);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: 0.24em;
+}
+.guide-support-cta:hover { color: var(--accent-hover); }
+.guide-support-cta:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+
 /* ---------- Index ---------- */
 
 .guide-page .guide-index { max-width: calc(var(--guide-measure) + var(--guide-margin) + var(--guide-gap) + 2 * var(--gutter)); }

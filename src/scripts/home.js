@@ -1,137 +1,189 @@
-// Home page entry: the shared chrome (./chrome.js), hero, downloads, the featured design and its list,
-// contact and donations. Strings come from the page (./page-data.js), never from this code.
+// Home page entry: shared chrome, hero watercolor reveal, scroll-cue & reveal choreography,
+// and interactive Plate 1 (6-strata elevation) & Plate 2 (top-down planting plan).
 import { initChrome } from './chrome.js';
-import { initDownloads } from './downloads.js';
 import { initHeroReveal } from './hero-reveal.js';
-import { createDesignCanvas } from './design-canvas.js';
-import { createDesignList } from './design-list.js';
-import { initContact } from './contact.js';
-import { lang, text } from './page-data.js';
-import { GLYPH_PRIMITIVES, GLYPH_STROKE_WIDTH, GLYPH_VIEWBOX } from '../lib/glyphs.ts';
 
 const params = new URLSearchParams(location.search);
-
-// "Sarthe, France" in the page language: the country comes from Intl, the region stays as named.
-const placeName = (d) => `${d.region}, ${new Intl.DisplayNames([lang], { type: 'region' }).of(d.country)}`;
-
-let design = null;
-initDownloads();
 const hero = initHeroReveal();
-initChrome({ onThemeChange: () => { hero.refresh(); design?.refreshTheme(); } });
+initChrome({ onThemeChange: () => hero.refresh() });
 
-// ---------- featured design ----------
+// Fade botanical scroll cue gently on scroll
+const scrollCue = document.getElementById('scroll-cue');
+if (scrollCue) {
+  const updateScrollCue = () => scrollCue.classList.toggle('is-hidden', window.scrollY > 40);
+  window.addEventListener('scroll', updateScrollCue, { passive: true });
+  updateScrollCue();
+}
 
-const caption = document.querySelector('.design-caption');
-const field = (name) => caption.querySelector(`[data-design-${name}]`);
-const canvas = document.querySelector('[data-design-canvas]');
-const legend = document.querySelector('[data-design-legend]');
-// Each plant shows its role (what it gives or does) by the app's 2.0 symbol and colour for that
-// role; the legend lists the roles the design uses, in this order.
-const ROLES = ['apple', 'berry', 'nut', 'pod', 'carrot', 'chili', 'medicinal', 'bee', 'timber', 'biomass'];
-const number = new Intl.NumberFormat(lang);
-let symbolArt = {};
+// Scroll reveal for hairlines & ink SVGs
+const reveals = [...document.querySelectorAll('[data-reveal]')];
+function revealEl(el) {
+  el.classList.add('is-in');
+}
+if (params.get('static') === '1' || !('IntersectionObserver' in window)) {
+  reveals.forEach(revealEl);
+} else {
+  const pending = new Set(reveals);
+  const io = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) {
+        revealEl(entry.target);
+        pending.delete(entry.target);
+        io.unobserve(entry.target);
+      }
+    }
+  }, { rootMargin: '250px 0px 250px 0px', threshold: 0.01 });
 
-design = createDesignCanvas({
-  stage: document.querySelector('[data-design-stage]'),
-  canvas,
-  tooltip: document.querySelector('[data-plant-tooltip]'),
-  hint: document.querySelector('[data-design-hint]'),
-  lang,
-});
-document.querySelector('[data-design-hint]').textContent = text(matchMedia('(hover: hover)').matches ? 'design.hintPointer' : 'design.hintTouch');
+  for (const el of reveals) {
+    if (el.getBoundingClientRect().top <= window.innerHeight + 250) {
+      revealEl(el);
+      pending.delete(el);
+    } else {
+      io.observe(el);
+    }
+  }
 
-const designList = createDesignList({
-  placeName,
-  text,
-  list: document.querySelector('[data-design-list]'),
-  more: document.querySelector('[data-design-more]'),
-  onSelect: (id, { from }) => select(id, { from }),
-});
+  const checkPending = () => {
+    if (!pending.size) return;
+    for (const el of pending) {
+      if (el.getBoundingClientRect().top <= window.innerHeight + 250) {
+        revealEl(el);
+        pending.delete(el);
+        io.unobserve(el);
+      }
+    }
+  };
+  window.addEventListener('scroll', checkPending, { passive: true });
+}
 
-const ROLE_GLYPH = {
-  apple: 'fruit',
-  berry: 'fruit',
-  nut: 'job-food',
-  pod: 'job-soil',
-  carrot: 'job-food',
-  chili: 'bloom',
-  medicinal: 'bloom',
-  bee: 'job-helpers',
-  timber: 'job-shelter',
-  biomass: 'job-mulch',
+function setCaption(el, { color, title, latin, note }) {
+  const parts = [];
+  if (color) {
+    const dot = document.createElement('span');
+    dot.className = 'dot';
+    dot.style.background = color;
+    parts.push(dot);
+  }
+  const strong = document.createElement('strong');
+  strong.textContent = title;
+  parts.push(strong);
+  if (latin) {
+    parts.push(document.createTextNode(' · '));
+    const em = document.createElement('span');
+    em.className = 'latin';
+    em.textContent = latin;
+    parts.push(em);
+  }
+  if (note) {
+    parts.push(document.createTextNode(` · ${note}`));
+  }
+  el.replaceChildren(...parts);
+}
+
+// Plate 1: 6-Strata Botanical Engraving
+const STRATA_INFO = {
+  all: { title: 'All strata', note: '6 layers · select a layer to inspect' },
+  canopy: { color: 'var(--plant-canopy)', title: 'Canopy', latin: 'Castanea sativa', note: 'Nut crop · 2050 resilient' },
+  sub: { color: 'var(--plant-sub)', title: 'Sub-canopy', latin: 'Ficus carica', note: 'Fruit bearer · dry summers' },
+  shrub: { color: 'var(--plant-shrub)', title: 'Nitrogen fixer', latin: 'Elaeagnus umbellata', note: 'Feeds neighbouring trees' },
+  herb: { color: 'var(--plant-herb)', title: 'Pollinator', latin: 'Lavandula angustifolia', note: 'Draws bees & hoverflies' },
+  ground: { color: 'var(--plant-ground)', title: 'Groundcover', latin: 'Fragaria vesca', note: 'Living mulch · shields topsoil' },
+  root: { color: 'var(--plant-root)', title: 'Roots & fungi', latin: 'Mycorrhizae', note: 'Shares water across strata' },
 };
 
-function roleIcon(symbol, colour) {
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('viewBox', GLYPH_VIEWBOX);
-  svg.setAttribute('width', '16');
-  svg.setAttribute('height', '16');
-  svg.setAttribute('fill', 'none');
-  svg.setAttribute('stroke', 'currentColor');
-  svg.setAttribute('stroke-width', String(GLYPH_STROKE_WIDTH));
-  svg.setAttribute('stroke-linecap', 'round');
-  svg.setAttribute('stroke-linejoin', 'round');
-  svg.setAttribute('class', 'glyph legend-symbol');
-  svg.setAttribute('aria-hidden', 'true');
-  svg.style.color = colour;
-  const prims = GLYPH_PRIMITIVES[ROLE_GLYPH[symbol] ?? 'fruit'];
-  for (const p of prims) {
-    const el = document.createElementNS('http://www.w3.org/2000/svg', p.tag);
-    for (const [k, v] of Object.entries(p.attrs)) el.setAttribute(k, String(v));
-    svg.append(el);
+const strataSvg = document.getElementById('strata-svg');
+const strataCaption = document.getElementById('strata-caption');
+const strataGroups = [...document.querySelectorAll('.stratum-group')];
+const strataPills = [...document.querySelectorAll('[data-pick-stratum]')];
+
+function setStratum(key) {
+  const info = STRATA_INFO[key];
+  if (!info || !strataSvg || !strataCaption) return;
+  const isAll = key === 'all';
+  strataSvg.classList.toggle('has-active', !isAll);
+  for (const g of strataGroups) g.classList.toggle('is-active', !isAll && g.dataset.stratum === key);
+  for (const p of strataPills) p.classList.toggle('is-active', p.dataset.pickStratum === key);
+  setCaption(strataCaption, info);
+}
+
+for (const g of strataGroups) {
+  const activate = () => setStratum(g.dataset.stratum);
+  g.addEventListener('mouseenter', activate);
+  g.addEventListener('focus', activate);
+  g.addEventListener('click', activate);
+  g.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(); }
+  });
+}
+for (const p of strataPills) {
+  p.addEventListener('click', () => setStratum(p.dataset.pickStratum));
+}
+setStratum('all');
+
+// Plate 2: Top-Down Planting Plan + Layer / Role Filter + Crown Inspection
+const TREE_INFO = {
+  chestnut: { color: 'var(--plant-canopy)', title: 'Sweet chestnut', latin: 'Castanea sativa', note: 'Nut · 12 m spread' },
+  fig: { color: 'var(--plant-sub)', title: 'Common fig', latin: 'Ficus carica', note: 'Fruit · 6 m spread' },
+  olive: { color: 'var(--plant-shrub)', title: 'Autumn olive', latin: 'Elaeagnus umbellata', note: 'N-fixer · 4.5 m spread' },
+  hazel: { color: 'var(--plant-sub)', title: 'Hazelnut', latin: 'Corylus avellana', note: 'Nut · 4 m spread' },
+  pollinator: { color: 'var(--plant-herb)', title: 'Lavender', latin: 'Lavandula angustifolia', note: 'Pollinator border' },
+  ground: { color: 'var(--plant-ground)', title: 'Wild strawberry', latin: 'Fragaria vesca', note: 'Living mulch & berry' },
+};
+
+const FILTER_INFO = {
+  all: { title: 'All layers', note: '6 species · select a crown to inspect' },
+  canopy: { color: 'var(--plant-canopy)', title: 'Canopy', latin: 'Castanea sativa', note: '12 m mature spread' },
+  'fruit-nut': { color: 'var(--plant-sub)', title: 'Fruit & Nut', note: '4 food-bearing species across 3 strata' },
+  'n-fixer': { color: 'var(--plant-shrub)', title: 'Nitrogen fixer', latin: 'Elaeagnus umbellata', note: '4.5 m spread' },
+  pollinator: { color: 'var(--plant-herb)', title: 'Pollinator', note: '2 nectar & blossom ground clusters' },
+};
+
+const canopySvg = document.getElementById('canopy-svg');
+const mapCaption = document.getElementById('map-caption');
+const spacingGuide = document.getElementById('spacing-guide');
+const crownGroups = [...document.querySelectorAll('.crown-group')];
+const mapFilterBtns = [...document.querySelectorAll('[data-map-filter]')];
+let currentFilter = 'all';
+
+function setMapFilter(role) {
+  currentFilter = FILTER_INFO[role] ? role : 'all';
+  if (!canopySvg || !mapCaption) return;
+  canopySvg.classList.toggle('has-filter', currentFilter !== 'all');
+  for (const g of crownGroups) {
+    const roles = (g.dataset.roles || '').split(/\s+/);
+    g.classList.toggle('is-match', currentFilter === 'all' || roles.includes(currentFilter));
+    g.classList.remove('is-inspected');
   }
-  return svg;
-}
-
-let designs = [];
-function describe(d) {
-  const counts = { plants: number.format(d.plantCount), species: number.format(d.speciesCount) };
-  field('name').textContent = d.name;
-  field('meta').textContent = [placeName(d), text('design.by', { designer: d.designer }), text('design.stats', counts)].join(' · ');
-  field('project').href = d.projectUrl;
-  const org = field('org');
-  org.href = d.organisation.url;
-  org.replaceChildren(`${text('design.org', { org: d.organisation.name })} `);
-  const arrow = document.createElement('span');
-  arrow.setAttribute('aria-hidden', 'true');
-  arrow.textContent = '↗';
-  org.append(arrow);
-  canvas.setAttribute('aria-label', text('design.canvasLabel', { name: d.name, ...counts }));
-
-  const colours = new Map(d.species.map((s) => [s.symbol, s.color]));
-  legend.replaceChildren(...ROLES.filter((role) => colours.has(role) && symbolArt[role]).map((role) => {
-    const item = document.createElement('span');
-    item.className = 'legend-item';
-    item.append(roleIcon(role, colours.get(role)), text(`design.role.${role}`));
-    return item;
-  }));
-  for (const element of [caption, legend]) element.classList.remove('is-swapping');
-  void caption.offsetWidth;
-  for (const element of [caption, legend]) element.classList.add('is-swapping');
-}
-
-function select(id, { from } = {}) {
-  const next = designs.find((d) => d.id === id);
-  if (!next) return;
-  describe(next);
-  design.show(next);
-  designList.setActive(id);
-  if (from) {
-    const stage = document.querySelector('.design-stage');
-    const box = stage.getBoundingClientRect();
-    if (box.bottom < 120 || box.top > innerHeight - 120) stage.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  if (spacingGuide) {
+    const bothMatch = currentFilter === 'all' || currentFilter === 'fruit-nut';
+    spacingGuide.classList.toggle('is-dimmed', !bothMatch);
   }
+  for (const b of mapFilterBtns) b.classList.toggle('is-active', b.dataset.mapFilter === currentFilter);
+  setCaption(mapCaption, FILTER_INFO[currentFilter]);
 }
 
-design.load().then((data) => {
-  designs = data.designs;
-  symbolArt = data.symbolArt;
-  designList.setDesigns(designs);
-  // ?design=<id> shows one design, for links and reviews; otherwise one at random.
-  const first = designs.find((d) => d.id === params.get('design')) ?? designs[Math.floor(Math.random() * designs.length)];
-  select(first.id);
-});
-
-// ---------- contact ----------
-
-initContact(document.querySelector('[data-contact-form]'));
+for (const b of mapFilterBtns) {
+  b.addEventListener('click', () => setMapFilter(b.dataset.mapFilter));
+}
+for (const g of crownGroups) {
+  const inspect = () => {
+    const info = TREE_INFO[g.dataset.tree];
+    if (!info || !mapCaption) return;
+    for (const x of crownGroups) x.classList.toggle('is-inspected', x === g);
+    setCaption(mapCaption, info);
+  };
+  const restore = () => {
+    g.classList.remove('is-inspected');
+    if (mapCaption) setCaption(mapCaption, FILTER_INFO[currentFilter] || FILTER_INFO.all);
+  };
+  g.addEventListener('mouseenter', inspect);
+  g.addEventListener('focus', inspect);
+  g.addEventListener('click', inspect);
+  g.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); inspect(); }
+  });
+  g.addEventListener('mouseleave', restore);
+  g.addEventListener('blur', restore);
+}
+const initFilter = params.get('filter');
+setMapFilter(initFilter && FILTER_INFO[initFilter] ? initFilter : 'all');

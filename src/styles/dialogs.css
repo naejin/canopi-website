@@ -1,0 +1,377 @@
+/* Mechanically extracted from canopi-dialogs-v6.html (lines 43–478), scoped to dialog.canopi-dialog
+   so /palette/ Studio buttons and global tokens stay untouched. */
+
+dialog.canopi-dialog {
+  --surface-alt: #EAE3D6;
+  --backdrop: rgba(39, 35, 29, 0.34);
+  --border: rgba(39, 35, 29, 0.14);
+  --border-strong: rgba(39, 35, 29, 0.30);
+  --ochre-tint: rgba(156, 90, 22, 0.08);
+  --accent-hover: #7D460F;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  width: min(560px, calc(100vw - 24px));
+  max-width: 100%;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  overflow: hidden;
+  animation: dialogIn 280ms var(--ease-out) both;
+}
+dialog.canopi-dialog::backdrop {
+  --backdrop: rgba(39, 35, 29, 0.34);
+  background: var(--backdrop);
+}
+:root[data-theme="dark"] dialog.canopi-dialog {
+  --surface-alt: #24201A;
+  --backdrop: rgba(8, 7, 5, 0.64);
+  --border: rgba(255, 248, 235, 0.13);
+  --border-strong: rgba(255, 248, 235, 0.28);
+  --ochre-tint: rgba(227, 160, 76, 0.13);
+  --accent-hover: #EEB162;
+}
+:root[data-theme="dark"] dialog.canopi-dialog::backdrop {
+  --backdrop: rgba(8, 7, 5, 0.64);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) dialog.canopi-dialog {
+    --surface-alt: #24201A;
+    --backdrop: rgba(8, 7, 5, 0.64);
+    --border: rgba(255, 248, 235, 0.13);
+    --border-strong: rgba(255, 248, 235, 0.28);
+    --ochre-tint: rgba(227, 160, 76, 0.13);
+    --accent-hover: #EEB162;
+  }
+  :root:not([data-theme="light"]) dialog.canopi-dialog::backdrop {
+    --backdrop: rgba(8, 7, 5, 0.64);
+  }
+}
+
+dialog.canopi-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 32px);
+}
+@keyframes dialogIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+dialog.canopi-dialog h2,
+dialog.canopi-dialog h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+dialog.canopi-dialog p { margin: 0; }
+dialog.canopi-dialog a { color: inherit; text-decoration: none; }
+dialog.canopi-dialog button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; padding: 0; }
+dialog.canopi-dialog :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+
+dialog.canopi-dialog .dlg-view {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+dialog.canopi-dialog[data-view="download"] [data-view-panel="gratitude"] { display: none; }
+dialog.canopi-dialog[data-view="gratitude"] [data-view-panel="download"] { display: none; }
+
+dialog.canopi-dialog[data-donate-dialog]:not([data-step="amount"]) [data-donate-amount] { display: none; }
+dialog.canopi-dialog[data-donate-dialog]:not([data-step="pay"]) [data-donate-pay] { display: none; }
+dialog.canopi-dialog[data-donate-dialog]:not([data-step="thanks"]) [data-donate-thanks] { display: none; }
+dialog.canopi-dialog[data-donate-dialog]:not([data-frequency="monthly"]) .donate-monthly { display: none; }
+
+dialog.canopi-dialog .dlg-head {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px 28px 18px;
+  border-bottom: 1px solid var(--border);
+}
+dialog.canopi-dialog .dlg-eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+  margin-bottom: 4px;
+}
+dialog.canopi-dialog .dlg-head h2 { font-size: clamp(24px, 3vw, 29px); }
+dialog.canopi-dialog .dlg-close {
+  min-width: 44px;
+  min-height: 44px;
+  margin: -6px -10px 0 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  border-radius: 4px;
+  transition: color 160ms ease;
+}
+dialog.canopi-dialog .dlg-close:hover { color: var(--text); }
+dialog.canopi-dialog .dlg-body {
+  padding: 22px 28px 26px;
+  display: grid;
+  gap: 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+}
+
+/* ---------- Buttons & Links (scoped to dialog.canopi-dialog) ---------- */
+dialog.canopi-dialog .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), color 180ms ease, transform 140ms var(--ease-out);
+}
+dialog.canopi-dialog .btn:active { transform: scale(0.982); }
+dialog.canopi-dialog .btn-primary { background: var(--accent); color: var(--on-accent); width: 100%; }
+dialog.canopi-dialog .btn-primary:hover { background: var(--accent-hover); color: var(--on-accent); }
+
+dialog.canopi-dialog .inline-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--accent-ink);
+  padding-bottom: 2px;
+}
+dialog.canopi-dialog .inline-link::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: currentColor; }
+dialog.canopi-dialog .quiet-link {
+  font-size: 14px;
+  color: var(--text-secondary);
+  text-decoration: underline;
+  text-underline-offset: 0.24em;
+  text-decoration-color: var(--border-strong);
+  transition: color 160ms ease, text-decoration-color 160ms ease;
+}
+dialog.canopi-dialog .quiet-link:hover { color: var(--text); text-decoration-color: var(--text); }
+
+/* ---------- Dialog 1: Get Canopi (Download) ---------- */
+dialog.canopi-dialog .web-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  padding: 16px 18px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+dialog.canopi-dialog .web-strip-copy { display: grid; gap: 2px; max-width: 34ch; }
+dialog.canopi-dialog .web-strip-copy strong { font-family: var(--font-display); font-weight: 400; font-size: 18px; }
+dialog.canopi-dialog .web-strip-copy span { font-size: 13.5px; color: var(--text-secondary); }
+
+dialog.canopi-dialog .desktop-section { display: grid; gap: 14px; }
+dialog.canopi-dialog .desktop-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 16px;
+}
+dialog.canopi-dialog .desktop-head h3 { font-size: 20px; }
+dialog.canopi-dialog .desktop-head span { font-size: 13px; color: var(--text-muted); }
+
+dialog.canopi-dialog .os-list { border-top: 1px solid var(--border); }
+dialog.canopi-dialog .os-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding-block: 11px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+dialog.canopi-dialog .os-row[data-recommended="true"] {
+  background: var(--ochre-tint);
+  margin-inline: -10px;
+  padding-inline: 10px;
+  border-radius: 4px;
+}
+dialog.canopi-dialog .os-name { font-weight: 600; color: var(--text); min-width: 78px; }
+dialog.canopi-dialog .os-links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
+dialog.canopi-dialog .os-dl {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent-ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.24em;
+  text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+dialog.canopi-dialog .os-dl:hover,
+dialog.canopi-dialog .os-dl[data-recommended="true"] { text-decoration-color: var(--accent); }
+
+dialog.canopi-dialog .dlg-foot-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* ---------- Dialog 2: Post-Download HelloAsso Gratitude ---------- */
+dialog.canopi-dialog .seed-row { display: flex; align-items: center; gap: 14px; }
+dialog.canopi-dialog .seed-svg { width: 32px; height: 38px; color: var(--accent-ink); flex-shrink: 0; }
+dialog.canopi-dialog .dl-status { display: grid; gap: 4px; }
+dialog.canopi-dialog .dl-status h3 { font-size: 22px; overflow-wrap: anywhere; }
+dialog.canopi-dialog .dl-status p { font-size: 14px; color: var(--text-secondary); }
+dialog.canopi-dialog .hairline { height: 1px; background: var(--border); }
+dialog.canopi-dialog .dlg-intro { color: var(--text-secondary); }
+
+/* ---------- Shared Donation Controls (Gratitude & Donate Dialog) ---------- */
+dialog.canopi-dialog .freq-tabs {
+  position: relative;
+  display: inline-flex;
+  gap: 28px;
+  border-bottom: 1px solid var(--border);
+  width: 100%;
+}
+dialog.canopi-dialog .freq-tab {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-muted);
+  transition: color 180ms ease;
+}
+dialog.canopi-dialog .freq-tab[aria-pressed="true"] { color: var(--text); }
+dialog.canopi-dialog .freq-indicator {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--accent);
+  transition: transform 280ms var(--ease-out), width 280ms var(--ease-out);
+}
+
+dialog.canopi-dialog .amt-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+dialog.canopi-dialog .amt-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+dialog.canopi-dialog .amt-btn {
+  min-height: 46px;
+  border-radius: 4px;
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
+}
+dialog.canopi-dialog .amt-btn:hover { border-color: var(--text); }
+dialog.canopi-dialog .amt-btn[aria-pressed="true"] {
+  background: var(--ochre-tint);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+dialog.canopi-dialog .custom-amt-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--border-strong);
+  padding-bottom: 4px;
+}
+dialog.canopi-dialog .custom-amt-wrap:focus-within { border-bottom-color: var(--accent); }
+dialog.canopi-dialog .custom-amt-prefix { font-weight: 600; }
+dialog.canopi-dialog .custom-amt-input {
+  width: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font: 600 17px/1.3 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  min-height: 36px;
+}
+dialog.canopi-dialog .donate-amount-stack { display: grid; gap: 18px; }
+dialog.canopi-dialog .donate-cta-stack { display: grid; gap: 10px; }
+dialog.canopi-dialog .donate-pay-stack { display: grid; gap: 16px; }
+dialog.canopi-dialog .tax-readout { font-size: 14px; color: var(--text-secondary); line-height: 1.45; }
+dialog.canopi-dialog .tax-readout strong { color: var(--text); font-weight: 600; }
+dialog.canopi-dialog .support-note { font-size: 13px; color: var(--text-muted); line-height: 1.45; }
+dialog.canopi-dialog .dismiss-row { display: flex; justify-content: center; padding-top: 2px; }
+
+/* HelloAsso embedded frame & step states */
+dialog.canopi-dialog .ha-frame-box {
+  padding: 20px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  display: grid;
+  gap: 14px;
+}
+dialog.canopi-dialog .ha-frame-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--text-muted);
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+dialog.canopi-dialog .ha-frame-summary { font-family: var(--font-display); font-size: 20px; }
+dialog.canopi-dialog .ha-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+dialog.canopi-dialog .donate-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 360px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+dialog.canopi-dialog .donate-frame iframe {
+  display: block;
+  width: 100%;
+  height: 520px;
+  min-height: 360px;
+  border: 0;
+  background: #fff;
+}
+dialog.canopi-dialog .donate-status { padding: 24px 16px; text-align: center; }
+dialog.canopi-dialog .donate-thanks { display: grid; gap: 14px; text-align: center; padding-block: 12px; outline: none; }
+dialog.canopi-dialog .donate-thanks h3 { font-size: 26px; }
+dialog.canopi-dialog .donate-thanks p { max-width: 38ch; margin-inline: auto; color: var(--text-secondary); }
+
+@media (max-width: 639px) {
+  dialog.canopi-dialog .dlg-head { padding: 20px 20px 16px; }
+  dialog.canopi-dialog .dlg-body { padding: 18px 20px 22px; gap: 16px; }
+  dialog.canopi-dialog .os-dl { min-height: 44px; }
+  dialog.canopi-dialog .amt-grid-4 { grid-template-columns: repeat(2, 1fr); }
+  dialog.canopi-dialog .ha-frame-box { padding: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog.canopi-dialog { animation: none; }
+  dialog.canopi-dialog * { transition: none !important; }
+}
