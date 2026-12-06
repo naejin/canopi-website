@@ -875,27 +875,27 @@ function PickerDrawer({ rep, initialJob }: { rep: PaletteReport; initialJob: Job
     const out = searchMatches.filter((t) => matchesFilters(t, f));
     const rank = { fits: 0, check: 1, unknown: 2, at_risk: 3 };
     const effectiveSort = sortBy === 'recommended' && rep.taxa.length === 0 ? 'gaps' : sortBy;
+    const compareByFitAndRec = (a: Taxon, b: Taxon): number => {
+      const va = verdictsActive.get(a.id)?.level ?? 'unknown';
+      const vb = verdictsActive.get(b.id)?.level ?? 'unknown';
+      if (rank[va] !== rank[vb]) return rank[va] - rank[vb];
+      const sa = recommendations.get(a.id)?.score ?? 0;
+      const sb = recommendations.get(b.id)?.score ?? 0;
+      return sb - sa;
+    };
     return out.sort((a, b) => {
       if (q && hitRankById.size > 0) {
         const ra = hitRankById.get(a.id) ?? Number.MAX_SAFE_INTEGER;
         const rb = hitRankById.get(b.id) ?? Number.MAX_SAFE_INTEGER;
         if (ra !== rb) return ra - rb;
-        const va = verdictsActive.get(a.id)?.level ?? 'unknown';
-        const vb = verdictsActive.get(b.id)?.level ?? 'unknown';
-        if (rank[va] !== rank[vb]) return rank[va] - rank[vb];
-        const sa = recommendations.get(a.id)?.score ?? 0;
-        const sb = recommendations.get(b.id)?.score ?? 0;
-        if (sa !== sb) return sb - sa;
+        const tie = compareByFitAndRec(a, b);
+        if (tie !== 0) return tie;
       }
       const ia = inPalette.has(a.id) ? 1 : 0, ib = inPalette.has(b.id) ? 1 : 0;
       if (ia !== ib) return ia - ib;
       if (effectiveSort === 'recommended') {
-        const va = verdictsActive.get(a.id)?.level ?? 'unknown';
-        const vb = verdictsActive.get(b.id)?.level ?? 'unknown';
-        if (rank[va] !== rank[vb]) return rank[va] - rank[vb];
-        const sa = recommendations.get(a.id)?.score ?? 0;
-        const sb = recommendations.get(b.id)?.score ?? 0;
-        if (sa !== sb) return sb - sa;
+        const cmp = compareByFitAndRec(a, b);
+        if (cmp !== 0) return cmp;
       } else if (effectiveSort === 'gaps') {
         const ga = jobsOf(a).filter((j) => neededJobs.has(j)).length;
         const gb = jobsOf(b).filter((j) => neededJobs.has(j)).length;

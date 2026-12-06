@@ -17,30 +17,19 @@
 // the folded names (about 30,000, a few milliseconds per query at 4x CPU throttle; probe 2026-11-17),
 // with no sorted index. The names file is folded in slices that yield (indexSliced), so no task runs
 // long while it is read.
-import { fold, type Line, type PlantId } from '../../../lib/palette/index.ts';
+import { fold, queryTokens, type Line, type PlantId } from '../../../lib/palette/index.ts';
 
 // Thin multilingual search normalizer on top of canopi-types v1 fold():
 // - French/Latin ligatures œ/æ → oe/ae (NFKD does not decompose them)
 // - Japanese Katakana (ァ–ヶ) → Hiragana (ぁ–け) so りんご matches リンゴ
 const KATAKANA = /[\u30A1-\u30F6]/g;
-export function foldSearch(text: string): string {
-  return fold(
-    text
-      .replace(/[œŒ]/g, 'oe')
-      .replace(/[æÆ]/g, 'ae')
-      .replace(KATAKANA, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60)),
-  );
-}
-
-function searchTokens(text: string): { admission: 'browse' | 'too-short' | 'active-text'; tokens: string[] } {
-  const f = foldSearch(text);
-  const scalars = [...f.replace(/ /g, '')].length;
-  if (!scalars) return { admission: 'browse', tokens: [] };
-  if (scalars < 2) return { admission: 'too-short', tokens: [] };
-  const all = [...new Set(f.split(' '))];
-  const long = all.filter((t) => [...t].length >= 2);
-  return { admission: 'active-text', tokens: long.length ? long : all };
-}
+const preprocessSearch = (text: string): string =>
+  text
+    .replace(/[œŒ]/g, 'oe')
+    .replace(/[æÆ]/g, 'ae')
+    .replace(KATAKANA, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
+export const foldSearch = (text: string): string => fold(preprocessSearch(text));
+const searchTokens = (text: string) => queryTokens(preprocessSearch(text));
 
 // One plant as the index reads it. names: the core's names by locale (plant_names: English and the
 // page's language); other: names-file vernacular names (lang: its code; one in the page's language is an
