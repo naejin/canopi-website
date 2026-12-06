@@ -8,21 +8,20 @@ verified:
   - { by: okf-cli/0.1.0, at: 2026-11-10T18:09:34Z }
   - { by: claude-code/claude-opus-5-5, at: 2026-11-19T12:29:15Z }
   - { by: antigravity/gemini, at: 2026-11-23T17:14:40Z }
-  - { by: antigravity/gemini-3-pro, at: 2026-11-23T22:35:54Z }
   - { by: antigravity/deepcoder, at: 2026-12-03T13:09:34Z }
   - { by: antigravity/gemini-2.5-pro, at: 2026-12-05T13:15:32Z }
-  - { by: antigravity/gemini-3-pro, at: 2026-12-06T15:35:00Z }
+  - { by: antigravity/gemini-3-pro, at: 2026-12-06T19:51:52Z }
 sources:
   - id: consortium-index-json
     resource: ../../src/data/palette-index.json
     title: src/data/palette-index.json
-    digest: sha256:1d1032d190e5ff5a
-    last_modified: 2026-12-05T17:43:41Z
+    digest: sha256:ca92c904844e48c7
+    last_modified: 2026-12-06T19:48:38Z
   - id: header-astro
     resource: ../../src/components/Header.astro
     title: src/components/Header.astro
     digest: sha256:1d759c9693847e6c
-    last_modified: 2026-12-06T15:18:07Z
+    last_modified: 2026-12-06T15:44:54Z
   - id: chrome-js
     resource: ../../src/scripts/chrome.js
     title: src/scripts/chrome.js
@@ -32,7 +31,7 @@ sources:
     resource: ../../src/components/Home.astro
     title: src/components/Home.astro
     digest: sha256:f11a6cada78df330
-    last_modified: 2026-12-06T15:19:31Z
+    last_modified: 2026-12-06T15:44:54Z
   - id: global-css
     resource: ../../src/styles/global.css
     title: src/styles/global.css
@@ -42,7 +41,7 @@ sources:
     resource: ../../src/components/Footer.astro
     title: src/components/Footer.astro
     digest: sha256:e0effb360554f988
-    last_modified: 2026-12-06T15:18:07Z
+    last_modified: 2026-12-06T15:44:54Z
   - id: bibliography-astro
     resource: ../../src/components/Bibliography.astro
     title: src/components/Bibliography.astro
@@ -52,12 +51,12 @@ sources:
     resource: ../../src/components/guides/GuidesIndex.astro
     title: src/components/guides/GuidesIndex.astro
     digest: sha256:19016c0312703045
-    last_modified: 2026-12-06T15:20:46Z
+    last_modified: 2026-12-06T15:44:54Z
   - id: en-json
     resource: ../../src/i18n/translations/en.json
     title: src/i18n/translations/en.json
     digest: sha256:0e2f87b2443493a7
-    last_modified: 2026-12-06T15:17:41Z
+    last_modified: 2026-12-06T15:44:54Z
   - id: tokens-css
     resource: ../../src/styles/tokens.css
     title: src/styles/tokens.css

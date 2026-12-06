@@ -7,6 +7,7 @@ verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-19T12:21:16Z }
   - { by: antigravity/gemini, at: 2026-11-23T12:36:37Z }
   - { by: antigravity/gemini-2.5-pro, at: 2026-12-05T13:15:34Z }
+  - { by: antigravity/gemini-3-pro, at: 2026-12-06T19:51:51Z }
 sources:
   - id: site-inputs-ts
     resource: ../../src/lib/palette/site-inputs.ts
@@ -41,8 +42,8 @@ sources:
   - id: consortium-scenarios-json
     resource: ../../scripts/fixtures/consortium-scenarios.json
     title: scripts/fixtures/consortium-scenarios.json
-    digest: sha256:94e45c9aa2cf75e7
-    last_modified: 2026-12-05T12:48:12Z
+    digest: sha256:72f9a88e3483b6e7
+    last_modified: 2026-12-06T19:50:57Z
   - id: state-ts
     resource: ../../src/lib/palette/state.ts
     title: src/lib/palette/state.ts

@@ -10,9 +10,9 @@ verified:
   - { by: claude/opus-5.5, at: 2026-11-06T00:26:58Z }
   - { by: claude-code/claude-opus-5-5, at: 2026-11-19T18:52:54Z }
   - { by: antigravity/gemini, at: 2026-11-23T14:27:44Z }
-  - { by: antigravity/gemini-3-pro, at: 2026-11-23T22:36:04Z }
   - { by: antigravity/deepcoder, at: 2026-12-03T19:30:29Z }
   - { by: antigravity/gemini-2.5-pro, at: 2026-12-05T13:15:35Z }
+  - { by: antigravity/gemini-3-pro, at: 2026-12-06T19:51:55Z }
 sources:
   - id: consortium-boundary-test-mjs
     resource: ../../scripts/palette-boundary.test.mjs
@@ -27,8 +27,8 @@ sources:
   - id: scripts
     resource: ../../scripts
     title: scripts/
-    digest: sha256:a1b13476075b1493
-    last_modified: 2026-12-06T15:32:07Z
+    digest: sha256:199a496818bd92f9
+    last_modified: 2026-12-06T19:50:57Z
   - id: package-json
     resource: ../../package.json
     title: package.json
@@ -78,7 +78,7 @@ sources:
     resource: ../../scripts/check-built-site.mjs
     title: scripts/check-built-site.mjs
     digest: sha256:e0f8382737ad2dbe
-    last_modified: 2026-12-06T15:32:07Z
+    last_modified: 2026-12-06T15:44:54Z
   - id: rules-test-mjs
     resource: ../../scripts/quality/ast-grep/rules.test.mjs
     title: scripts/quality/ast-grep/rules.test.mjs

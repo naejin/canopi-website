@@ -10,12 +10,13 @@ verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-18T06:33:42Z }
   - { by: antigravity/deepcoder, at: 2026-12-03T12:53:16Z }
   - { by: antigravity/gemini-2.5-pro, at: 2026-12-05T13:15:36Z }
+  - { by: antigravity/gemini-3-pro, at: 2026-12-06T19:51:54Z }
 sources:
   - id: data
     resource: ../../src/data
     title: src/data/
-    digest: sha256:af1967c89c945e39
-    last_modified: 2026-12-06T15:27:35Z
+    digest: sha256:eb26f621aa6de8f0
+    last_modified: 2026-12-06T19:48:38Z
   - id: climate-release-json
     resource: ../../src/data/climate-release.json
     title: src/data/climate-release.json

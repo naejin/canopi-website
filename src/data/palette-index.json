@@ -1,13 +1,13 @@
 {
   "format_version": 4,
   "schema_version": 4,
-  "release_id": "r-ee9d075d247a8cff",
-  "generated_at": "2026-12-05T17:01:40Z",
-  "canopi_db_sha256": "e7c83dddf3088c694ccc1f30608845e2e87fbe2cff28105b1bafc27a8f2eb9cd",
+  "release_id": "r-f13097dff66c151d",
+  "generated_at": "2026-12-06T08:30:33Z",
+  "canopi_db_sha256": "cfc69aa0b3f25bdb7bb59b8ee777a8a8efaa2124297d1b6588722e7e91d52433",
   "files": [
     {
-      "file": "consortium-v4.r-ee9d075d247a8cff.c726fb86d6d1.sqlite.gz",
-      "url": "/data/consortium/consortium-v4.r-ee9d075d247a8cff.c726fb86d6d1.sqlite.gz",
+      "file": "consortium-v4.r-f13097dff66c151d.2c97a63397dc.sqlite.gz",
+      "url": "/data/consortium/consortium-v4.r-f13097dff66c151d.2c97a63397dc.sqlite.gz",
       "climate_zones": [
         "Tropical",
         "Subtropical",
@@ -17,10 +17,10 @@
         "Continental",
         "Boreal"
       ],
-      "sha256": "61372a4fd184eb32c9379cf2a87929fc28234d32e735059527aa27e0d835988f",
-      "bytes": 2026918,
-      "raw_sha256": "c726fb86d6d13f541a4c8a7a8b69f9261da5b2674d3f6d886aa14dafc1fc17a3",
-      "raw_bytes": 8495104
+      "sha256": "ea25930172b1a3e6d5028bff29a5e1e92ec18a1f38aebab7e9944c5c756bc007",
+      "bytes": 2086417,
+      "raw_sha256": "2c97a63397dc7d0bf573ca62322d18a1bb362a08ae1f5f91741bbe4013415e34",
+      "raw_bytes": 8634368
     }
   ],
   "climates": [
@@ -5147,8 +5147,8 @@
     "fff25fa5-d8dd-48e7-81a0-3f6ae0109cdb": "/data/consortium/images/fff25fa5-d8dd-48e7-81a0-3f6ae0109cdb.f90ebad5df45.webp"
   },
   "gallery_file": {
-    "file": "gallery.r-ee9d075d247a8cff.a1bbd3832489.json",
-    "url": "/data/consortium/gallery.r-ee9d075d247a8cff.a1bbd3832489.json",
+    "file": "gallery.r-f13097dff66c151d.a1bbd3832489.json",
+    "url": "/data/consortium/gallery.r-f13097dff66c151d.a1bbd3832489.json",
     "sha256": "a1bbd3832489f04e378548bde38d7e001169d06164a34c5352ddeec1732d2d54",
     "bytes": 491634,
     "entries": 4606
@@ -5601,11 +5601,11 @@
     }
   ],
   "search_names": {
-    "file": "names.r-ee9d075d247a8cff.44d74180548e.tsv.gz",
-    "url": "/data/consortium/names.r-ee9d075d247a8cff.44d74180548e.tsv.gz",
-    "sha256": "5c2a2fdea6395c72bf244f2805bd979a5fe70872e11dc18aba88076a37daf9fd",
-    "bytes": 371903,
-    "raw_sha256": "44d74180548ebd92791aa9230a2f7dc2e2021d83476b640137343f5c43d5a0a4",
-    "raw_bytes": 1195110
+    "file": "names.r-f13097dff66c151d.267fe451efee.tsv.gz",
+    "url": "/data/consortium/names.r-f13097dff66c151d.267fe451efee.tsv.gz",
+    "sha256": "f52a8783228b264ef281d4d50f89e2f18b827b5ddce4c9d8201e69070188ae23",
+    "bytes": 371559,
+    "raw_sha256": "267fe451efeeb8ee2620fcd50b469a0b6e051ba50e1ee64d4ffebdfacde718ae",
+    "raw_bytes": 1193907
   }
 }
