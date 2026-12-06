@@ -3,7 +3,6 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import { guideDomains, guideLocales, type GuideLang } from '../i18n/guides';
 
 export type GuideEntry = CollectionEntry<'guides'>;
-export { guideDomains };
 
 // Entry ids are "<slug>/<lang>" (the glob loader names entries by path).
 export const slugOf = (entry: GuideEntry): string => entry.id.split('/')[0];

@@ -2,6 +2,7 @@
 // and interactive Plate 1 (6-strata elevation) & Plate 2 (top-down planting plan).
 import { initChrome } from './chrome.js';
 import { initHeroReveal } from './hero-reveal.js';
+import { text } from './page-data.js';
 
 const params = new URLSearchParams(location.search);
 const hero = initHeroReveal();
@@ -82,13 +83,13 @@ function setCaption(el, { color, title, latin, note }) {
 
 // Plate 1: 6-Strata Botanical Engraving
 const STRATA_INFO = {
-  all: { title: 'All strata', note: '6 layers · select a layer to inspect' },
-  canopy: { color: 'var(--plant-canopy)', title: 'Canopy', latin: 'Castanea sativa', note: 'Nut crop · 2050 resilient' },
-  sub: { color: 'var(--plant-sub)', title: 'Sub-canopy', latin: 'Ficus carica', note: 'Fruit bearer · dry summers' },
-  shrub: { color: 'var(--plant-shrub)', title: 'Nitrogen fixer', latin: 'Elaeagnus umbellata', note: 'Feeds neighbouring trees' },
-  herb: { color: 'var(--plant-herb)', title: 'Pollinator', latin: 'Lavandula angustifolia', note: 'Draws bees & hoverflies' },
-  ground: { color: 'var(--plant-ground)', title: 'Groundcover', latin: 'Fragaria vesca', note: 'Living mulch · shields topsoil' },
-  root: { color: 'var(--plant-root)', title: 'Roots & fungi', latin: 'Mycorrhizae', note: 'Shares water across strata' },
+  all: { title: text('spread.strata.allTitle'), note: text('spread.strata.allNote') },
+  canopy: { color: 'var(--plant-canopy)', title: text('spread.strata.canopy'), latin: 'Castanea sativa', note: text('spread.strata.canopyNote') },
+  sub: { color: 'var(--plant-sub)', title: text('spread.strata.sub'), latin: 'Ficus carica', note: text('spread.strata.subNote') },
+  shrub: { color: 'var(--plant-shrub)', title: text('spread.strata.nfixerFull'), latin: 'Elaeagnus umbellata', note: text('spread.strata.nfixerNote') },
+  herb: { color: 'var(--plant-herb)', title: text('spread.strata.pollinator'), latin: 'Lavandula angustifolia', note: text('spread.strata.pollinatorNote') },
+  ground: { color: 'var(--plant-ground)', title: text('spread.strata.groundFull'), latin: 'Fragaria vesca', note: text('spread.strata.groundNote') },
+  root: { color: 'var(--plant-root)', title: text('spread.strata.rootsFull'), latin: 'Mycorrhizae', note: text('spread.strata.rootsNote') },
 };
 
 const strataSvg = document.getElementById('strata-svg');
@@ -122,20 +123,20 @@ setStratum('all');
 
 // Plate 2: Top-Down Planting Plan + Layer / Role Filter + Crown Inspection
 const TREE_INFO = {
-  chestnut: { color: 'var(--plant-canopy)', title: 'Sweet chestnut', latin: 'Castanea sativa', note: 'Nut · 12 m spread' },
-  fig: { color: 'var(--plant-sub)', title: 'Common fig', latin: 'Ficus carica', note: 'Fruit · 6 m spread' },
-  olive: { color: 'var(--plant-shrub)', title: 'Autumn olive', latin: 'Elaeagnus umbellata', note: 'N-fixer · 4.5 m spread' },
-  hazel: { color: 'var(--plant-sub)', title: 'Hazelnut', latin: 'Corylus avellana', note: 'Nut · 4 m spread' },
-  pollinator: { color: 'var(--plant-herb)', title: 'Lavender', latin: 'Lavandula angustifolia', note: 'Pollinator border' },
-  ground: { color: 'var(--plant-ground)', title: 'Wild strawberry', latin: 'Fragaria vesca', note: 'Living mulch & berry' },
+  chestnut: { color: 'var(--plant-canopy)', title: text('spread.map.tree.chestnut'), latin: 'Castanea sativa', note: text('spread.map.tree.chestnutNote') },
+  fig: { color: 'var(--plant-sub)', title: text('spread.map.tree.fig'), latin: 'Ficus carica', note: text('spread.map.tree.figNote') },
+  olive: { color: 'var(--plant-shrub)', title: text('spread.map.tree.olive'), latin: 'Elaeagnus umbellata', note: text('spread.map.tree.oliveNote') },
+  hazel: { color: 'var(--plant-sub)', title: text('spread.map.tree.hazel'), latin: 'Corylus avellana', note: text('spread.map.tree.hazelNote') },
+  pollinator: { color: 'var(--plant-herb)', title: text('spread.map.tree.pollinator'), latin: 'Lavandula angustifolia', note: text('spread.map.tree.pollinatorNote') },
+  ground: { color: 'var(--plant-ground)', title: text('spread.map.tree.ground'), latin: 'Fragaria vesca', note: text('spread.map.tree.groundNote') },
 };
 
 const FILTER_INFO = {
-  all: { title: 'All layers', note: '6 species · select a crown to inspect' },
-  canopy: { color: 'var(--plant-canopy)', title: 'Canopy', latin: 'Castanea sativa', note: '12 m mature spread' },
-  'fruit-nut': { color: 'var(--plant-sub)', title: 'Fruit & Nut', note: '4 food-bearing species across 3 strata' },
-  'n-fixer': { color: 'var(--plant-shrub)', title: 'Nitrogen fixer', latin: 'Elaeagnus umbellata', note: '4.5 m spread' },
-  pollinator: { color: 'var(--plant-herb)', title: 'Pollinator', note: '2 nectar & blossom ground clusters' },
+  all: { title: text('spread.map.allTitle'), note: text('spread.map.allNote') },
+  canopy: { color: 'var(--plant-canopy)', title: text('spread.strata.canopy'), latin: 'Castanea sativa', note: text('spread.map.canopyNote') },
+  'fruit-nut': { color: 'var(--plant-sub)', title: text('spread.map.fruitNut'), note: text('spread.map.fruitNutNote') },
+  'n-fixer': { color: 'var(--plant-shrub)', title: text('spread.strata.nfixerFull'), latin: 'Elaeagnus umbellata', note: text('spread.map.nfixerNote') },
+  pollinator: { color: 'var(--plant-herb)', title: text('spread.strata.pollinator'), note: text('spread.map.pollinatorNote') },
 };
 
 const canopySvg = document.getElementById('canopy-svg');

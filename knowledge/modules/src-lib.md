@@ -5,18 +5,19 @@ description: Framework-free logic shared by the Worker endpoints, the page scrip
 resource: ../../src/lib
 tags: [module]
 status: stable
-generated: { by: antigravity/deepcoder, at: 2026-12-03T12:52:37Z }
+generated: { by: antigravity/gemini-3-pro, at: 2026-12-06T15:38:44Z }
 verified:
   - { by: claude/opus-5.5, at: 2026-11-06T00:33:36Z }
   - { by: claude-code/claude-opus-5-5, at: 2026-11-19T12:21:18Z }
   - { by: antigravity/gemini, at: 2026-11-23T15:46:12Z }
   - { by: antigravity/gemini-2.5-pro, at: 2026-12-04T10:17:22Z }
+  - { by: antigravity/gemini-3-pro, at: 2026-12-06T15:38:39Z }
 sources:
   - id: lib
     resource: ../../src/lib
     title: src/lib/
-    digest: sha256:99afc7496f4da9d8
-    last_modified: 2026-12-04T10:00:23Z
+    digest: sha256:4b8dff2664a26510
+    last_modified: 2026-12-06T15:27:36Z
   - id: contact-api
     resource: ../../src/pages/api/contact.ts
     title: src/pages/api/contact.ts

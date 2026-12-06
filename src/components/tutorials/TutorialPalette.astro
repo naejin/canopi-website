@@ -6,7 +6,7 @@ import Footer from '../Footer.astro';
 import DonateDialog from '../DonateDialog.astro';
 import PageData from '../PageData.astro';
 import SupportInset from './SupportInset.astro';
-import { guideLocales, guidePath, guidesPath, gt, gtOr, type GuideLang } from '../../i18n/guides';
+import { guideLocales, guidePath, guidesPath, gt, type GuideLang } from '../../i18n/guides';
 import { consortiumPath } from '../../i18n/utils';
 
 interface Props {
@@ -14,17 +14,13 @@ interface Props {
 }
 
 const { lang } = Astro.props;
-const title = gtOr('tut1.pageTitle', 'Build your first plant palette in 5 minutes · Canopi Tutorial 01', lang);
-const description = gtOr(
-  'tut1.lede',
-  'Before you buy a single sapling, use the free Plant Palette tool to find a multi-layer plant guild that fits your soil pH, your rainfall, and the warmer summers your land will face in the 2050s.',
-  lang,
-);
+const title = gt('tut1.pageTitle', lang);
+const description = gt('tut1.lede', lang);
 const url = new URL(guidePath('plant-palette', lang), Astro.site).href;
 const structuredData = {
   '@context': 'https://schema.org',
   '@type': 'Article',
-  headline: gtOr('tut1.title', 'Build your first plant palette in 5 minutes', lang),
+  headline: gt('tut1.title', lang),
   description,
   inLanguage: lang,
   url,
@@ -39,12 +35,12 @@ const structuredData = {
     <section class="tut-hero">
       <div class="wrap">
         <div class="eyebrow-row">
-          <span>{gtOr('tut1.eyebrow', 'Tutorial 01 · Plant Palette', lang)}</span>
+          <span>{gt('tut1.eyebrow', lang)}</span>
           <span class="eyebrow-sep" aria-hidden="true">·</span>
-          <span class="eyebrow-meta">{gtOr('tut1.meta', '5 min · No install · Runs in your browser', lang)}</span>
+          <span class="eyebrow-meta">{gt('tut1.meta', lang)}</span>
         </div>
         <div class="tut-hero-head">
-          <h1>{gtOr('tut1.title', 'Build your first plant palette in 5 minutes', lang)}</h1>
+          <h1>{gt('tut1.title', lang)}</h1>
           <svg class="botanical-sprig" viewBox="0 0 64 38" fill="none" aria-hidden="true">
             <path d="M4 32 C18 24 36 16 58 10" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
             <path d="M22 23 C18 14 24 7 32 8 C31 15 27 20 22 23 Z" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round" />
@@ -55,9 +51,9 @@ const structuredData = {
         <p class="tut-lede">{description}</p>
 
         <div class="payoff-strip">
-          <span class="payoff-label">{gtOr('tut1.payoff.label', "What you'll make in 5 minutes", lang)}</span>
-          <p class="payoff-text" set:html={gtOr('tut1.payoff.text', 'A climate-checked starter guild for your exact parcel — ready to print, tweak, or open as a <code>.canopi</code> file.', lang)} />
-          <a class="btn btn-primary" href={consortiumPath(lang)}>{gtOr('tut1.payoff.cta', 'Open Plant Palette →', lang)}</a>
+          <span class="payoff-label">{gt('tut1.payoff.label', lang)}</span>
+          <p class="payoff-text" set:html={gt('tut1.payoff.text', lang)} />
+          <a class="btn btn-primary" href={consortiumPath(lang)}>{gt('tut1.payoff.cta', lang)}</a>
         </div>
       </div>
     </section>
@@ -68,9 +64,9 @@ const structuredData = {
         <div class="step-head">
           <span class="step-num tnum">01</span>
           <div>
-            <h2 class="step-title">{gtOr('tut1.s1.title', 'Pin your exact land on OpenFreeMap', lang)}</h2>
-            <p class="step-body" set:html={gtOr('tut1.s1.body', 'Open Plant Palette and click <strong>Pick on a map</strong> (or type your village or GPS coordinates). Pan the OpenFreeMap vector map to center the ochre crosshair on your exact parcel, then press <strong>Use this place</strong>. Canopi reads your local soil pH, rain-fed water balance, and 2050 climate shift automatically.', lang)} />
-            <p class="step-why" set:html={gtOr('tut1.s1.why', '<strong>Why this matters for your land:</strong> Valley floors and hillsides have different frost and heat risks. Pinning your real parcel gives you the local climate grid cell instead of the nearest city.', lang)} />
+            <h2 class="step-title">{gt('tut1.s1.title', lang)}</h2>
+            <p class="step-body" set:html={gt('tut1.s1.body', lang)} />
+            <p class="step-why" set:html={gt('tut1.s1.why', lang)} />
           </div>
         </div>
 
@@ -81,16 +77,16 @@ const structuredData = {
               width="2240"
               height="1440"
               loading="eager"
-              alt={gtOr('tut1.s1.alt', 'Pick a place on the map dialog showing OpenFreeMap centered on Lyon with an ochre crosshair and Use this place button', lang)}
+              alt={gt('tut1.s1.alt', lang)}
             />
             <span class="pin" style="left: 53%; top: 47%;" aria-hidden="true">1</span>
             <span class="pin" style="left: 58.5%; top: 18%;" aria-hidden="true">2</span>
             <span class="pin" style="left: 82%; top: 74%;" aria-hidden="true">3</span>
           </div>
           <figcaption class="pin-legend">
-            <span class="pin-item"><span class="pin-dot">1</span><span set:html={gtOr('tut1.s1.p1', 'Pan or click to center the crosshair on your parcel', lang)} /></span>
-            <span class="pin-item"><span class="pin-dot">2</span><span set:html={gtOr('tut1.s1.p2', 'Use <strong>My location</strong> or <strong>Enter coordinates</strong> for GPS precision', lang)} /></span>
-            <span class="pin-item"><span class="pin-dot">3</span><span set:html={gtOr('tut1.s1.p3', 'Confirm with <strong>Use this place</strong> to read your local climate', lang)} /></span>
+            <span class="pin-item"><span class="pin-dot">1</span><span set:html={gt('tut1.s1.p1', lang)} /></span>
+            <span class="pin-item"><span class="pin-dot">2</span><span set:html={gt('tut1.s1.p2', lang)} /></span>
+            <span class="pin-item"><span class="pin-dot">3</span><span set:html={gt('tut1.s1.p3', lang)} /></span>
           </figcaption>
         </figure>
       </div>
@@ -102,9 +98,9 @@ const structuredData = {
         <div class="step-head">
           <span class="step-num tnum">02</span>
           <div>
-            <h2 class="step-title">{gtOr('tut1.s2.title', 'See your complete 6-job guild & canopy elevation', lang)}</h2>
-            <p class="step-body" set:html={gtOr('tut1.s2.body', 'Once your palette opens, the <strong>Guild Pulse</strong> at the top tells you in plain English how many plants thrive today, how much of your canopy space (<em>crown budget</em>) is filled, and whether all 6 ecological jobs (<strong>Feeds you</strong>, <strong>Feeds the soil</strong>, <strong>Mulch &amp; biomass</strong>, <strong>Attracts helpers</strong>, <strong>Ground cover</strong>, and <strong>Wind &amp; shelter</strong>) are backed up. Below it, the elevation profile draws every plant at mature height next to a 1.75 m person.', lang)} />
-            <p class="step-why" set:html={gtOr('tut1.s2.why', '<strong>Why this matters for your land:</strong> Seeing a 10 m Peach tree next to a 6 m height limit warns you immediately when a tree will outgrow your space — before you dig the hole.', lang)} />
+            <h2 class="step-title">{gt('tut1.s2.title', lang)}</h2>
+            <p class="step-body" set:html={gt('tut1.s2.body', lang)} />
+            <p class="step-why" set:html={gt('tut1.s2.why', lang)} />
           </div>
         </div>
 
@@ -115,26 +111,26 @@ const structuredData = {
               width="2240"
               height="1328"
               loading="eager"
-              alt={gtOr('tut1.s2.alt', 'Guild Pulse and elevation profile showing 8 of 8 plants thrive, 6/6 jobs backed up, and mature heights from ground cover to Peach and Grapevine', lang)}
+              alt={gt('tut1.s2.alt', lang)}
             />
             <span class="pin" style="left: 60%; top: 11%;" aria-hidden="true">1</span>
             <span class="pin" style="left: 28%; top: 41%;" aria-hidden="true">2</span>
             <span class="pin" style="left: 73%; top: 40%;" aria-hidden="true">3</span>
           </div>
           <figcaption class="pin-legend">
-            <span class="pin-item"><span class="pin-dot">1</span><span set:html={gtOr('tut1.s2.p1', 'Click the <strong>Robustness</strong> pill to inspect weak spots', lang)} /></span>
-            <span class="pin-item"><span class="pin-dot">2</span><span set:html={gtOr('tut1.s2.p2', "Dashed line shows your site's height limit (6 m)", lang)} /></span>
-            <span class="pin-item"><span class="pin-dot">3</span><span set:html={gtOr('tut1.s2.p3', 'Spot canopy shade and tall trees at mature scale', lang)} /></span>
+            <span class="pin-item"><span class="pin-dot">1</span><span set:html={gt('tut1.s2.p1', lang)} /></span>
+            <span class="pin-item"><span class="pin-dot">2</span><span set:html={gt('tut1.s2.p2', lang)} /></span>
+            <span class="pin-item"><span class="pin-dot">3</span><span set:html={gt('tut1.s2.p3', lang)} /></span>
           </figcaption>
         </figure>
 
-        <div class="strata-key" aria-label={gtOr('tut1.strata.label', 'Forest garden strata colour legend', lang)}>
-          <span class="strata-chip"><span class="swatch" style="background: var(--plant-canopy);"></span> {gtOr('tut1.strata.canopy', 'Canopy', lang)}</span>
-          <span class="strata-chip"><span class="swatch" style="background: var(--plant-sub);"></span> {gtOr('tut1.strata.sub', 'Sub-canopy', lang)}</span>
-          <span class="strata-chip"><span class="swatch" style="background: var(--plant-shrub);"></span> {gtOr('tut1.strata.shrub', 'Shrub', lang)}</span>
-          <span class="strata-chip"><span class="swatch" style="background: var(--plant-herb);"></span> {gtOr('tut1.strata.herb', 'Herbaceous', lang)}</span>
-          <span class="strata-chip"><span class="swatch" style="background: var(--plant-ground);"></span> {gtOr('tut1.strata.ground', 'Ground cover', lang)}</span>
-          <span class="strata-chip"><span class="swatch" style="background: var(--plant-root);"></span> {gtOr('tut1.strata.root', 'Root', lang)}</span>
+        <div class="strata-key" aria-label={gt('tut1.strata.label', lang)}>
+          <span class="strata-chip"><span class="swatch" style="background: var(--plant-canopy);"></span> {gt('tut1.strata.canopy', lang)}</span>
+          <span class="strata-chip"><span class="swatch" style="background: var(--plant-sub);"></span> {gt('tut1.strata.sub', lang)}</span>
+          <span class="strata-chip"><span class="swatch" style="background: var(--plant-shrub);"></span> {gt('tut1.strata.shrub', lang)}</span>
+          <span class="strata-chip"><span class="swatch" style="background: var(--plant-herb);"></span> {gt('tut1.strata.herb', lang)}</span>
+          <span class="strata-chip"><span class="swatch" style="background: var(--plant-ground);"></span> {gt('tut1.strata.ground', lang)}</span>
+          <span class="strata-chip"><span class="swatch" style="background: var(--plant-root);"></span> {gt('tut1.strata.root', lang)}</span>
         </div>
       </div>
     </section>
@@ -145,9 +141,9 @@ const structuredData = {
         <div class="step-head">
           <span class="step-num tnum">03</span>
           <div>
-            <h2 class="step-title">{gtOr('tut1.s3.title', 'Browse & swap species across 1,533 plants', lang)}</h2>
-            <p class="step-body" set:html={gtOr('tut1.s3.body', 'Click <strong>+ Add plant</strong> in the top bar to open the full 1,533-species picker. Filter in one tap for plants that <strong>Fill a gap</strong>, <strong>Thrive in the 2050s</strong>, are <strong>Drought-adapted</strong>, or are <strong>Edible (≥ 3/5)</strong> — complete with recorded toxicity warnings, bloom &amp; harvest months, and side-by-side <strong>Compare</strong>.', lang)} />
-            <p class="step-why" set:html={gtOr('tut1.s3.why', '<strong>Why this matters for your land:</strong> Instead of guessing from nursery catalogs, you only browse species already vetted for your soil pH, rainfall, and future heat.', lang)} />
+            <h2 class="step-title">{gt('tut1.s3.title', lang)}</h2>
+            <p class="step-body" set:html={gt('tut1.s3.body', lang)} />
+            <p class="step-why" set:html={gt('tut1.s3.why', lang)} />
           </div>
         </div>
 
@@ -158,16 +154,16 @@ const structuredData = {
               width="2240"
               height="1440"
               loading="eager"
-              alt={gtOr('tut1.s3.alt', 'Add to your palette drawer showing 1533 species, filters for Fills a gap, Thrives 2050s, Drought-adapted, and Edible, plus Rose of Sharon and White mulberry cards', lang)}
+              alt={gt('tut1.s3.alt', lang)}
             />
             <span class="pin" style="left: 88.5%; top: 5.5%;" aria-hidden="true">1</span>
             <span class="pin" style="left: 74%; top: 28%;" aria-hidden="true">2</span>
             <span class="pin" style="left: 96%; top: 59%;" aria-hidden="true">3</span>
           </div>
           <figcaption class="pin-legend">
-            <span class="pin-item"><span class="pin-dot">1</span><span set:html={gtOr('tut1.s3.p1', 'Click <strong>+ Add plant</strong> to browse all 1,533 species', lang)} /></span>
-            <span class="pin-item"><span class="pin-dot">2</span><span set:html={gtOr('tut1.s3.p2', 'Filter by <strong>Fills a gap</strong>, <strong>Thrives 2050s</strong>, or <strong>Drought-adapted</strong>', lang)} /></span>
-            <span class="pin-item"><span class="pin-dot">3</span><span set:html={gtOr('tut1.s3.p3', 'Click <strong>Compare</strong> or <strong>+ Add</strong> to tailor your guild', lang)} /></span>
+            <span class="pin-item"><span class="pin-dot">1</span><span set:html={gt('tut1.s3.p1', lang)} /></span>
+            <span class="pin-item"><span class="pin-dot">2</span><span set:html={gt('tut1.s3.p2', lang)} /></span>
+            <span class="pin-item"><span class="pin-dot">3</span><span set:html={gt('tut1.s3.p3', lang)} /></span>
           </figcaption>
         </figure>
       </div>
@@ -179,9 +175,9 @@ const structuredData = {
         <div class="step-head">
           <span class="step-num tnum">04</span>
           <div>
-            <h2 class="step-title">{gtOr('tut1.s4.title', 'Stress-test your guild against 2050 shocks', lang)}</h2>
-            <p class="step-body" set:html={gtOr('tut1.s4.body', 'Click the <strong>Robustness</strong> button to open the Climate &amp; Robustness drawer. It scores your guild across four agroecological pillars — <strong>Jobs</strong>, <strong>Families</strong>, <strong>Core shocks</strong>, and <strong>Active months</strong> — and flags any single plant family or climate shock that could leave a gap. Any botanical value worked out from observations or models carries an inline <em>estimate</em> label so you always know what is recorded vs. estimated. When you are happy with your guild, use <strong>Export .canopi</strong> in the palette bar to save a portable <code>.canopi</code> file for Canopi Web or Desktop.', lang)} />
-            <p class="step-why" set:html={gtOr('tut1.s4.why', "<strong>Why this matters for your land:</strong> Spreading your plants across different botanical families means one pest or late frost won't wipe out your whole harvest.", lang)} />
+            <h2 class="step-title">{gt('tut1.s4.title', lang)}</h2>
+            <p class="step-body" set:html={gt('tut1.s4.body', lang)} />
+            <p class="step-why" set:html={gt('tut1.s4.why', lang)} />
           </div>
         </div>
 
@@ -192,16 +188,16 @@ const structuredData = {
               width="2240"
               height="1328"
               loading="eager"
-              alt={gtOr('tut1.s4.alt', 'Climate and Four-Pillar Agroecological Robustness drawer showing 2050s freeze and heat shift and 3 of 4 pillars strong', lang)}
+              alt={gt('tut1.s4.alt', lang)}
             />
             <span class="pin" style="left: 92%; top: 24%;" aria-hidden="true">1</span>
             <span class="pin" style="left: 88%; top: 52%;" aria-hidden="true">2</span>
             <span class="pin" style="left: 74%; top: 82%;" aria-hidden="true">3</span>
           </div>
           <figcaption class="pin-legend">
-            <span class="pin-item"><span class="pin-dot">1</span><span set:html={gtOr('tut1.s4.p1', "Compare today's 1-in-10 freeze &amp; heat against the 2050s", lang)} /></span>
-            <span class="pin-item"><span class="pin-dot">2</span><span set:html={gtOr('tut1.s4.p2', 'Four-petal diagram shows which pillar needs backup', lang)} /></span>
-            <span class="pin-item"><span class="pin-dot">3</span><span set:html={gtOr('tut1.s4.p3', 'Read the pillar cards (<strong>Jobs</strong>, <strong>Families</strong>, <strong>Core shocks</strong>) for what fits or needs a check', lang)} /></span>
+            <span class="pin-item"><span class="pin-dot">1</span><span set:html={gt('tut1.s4.p1', lang)} /></span>
+            <span class="pin-item"><span class="pin-dot">2</span><span set:html={gt('tut1.s4.p2', lang)} /></span>
+            <span class="pin-item"><span class="pin-dot">3</span><span set:html={gt('tut1.s4.p3', lang)} /></span>
           </figcaption>
         </figure>
       </div>
@@ -211,11 +207,11 @@ const structuredData = {
     <section class="next-band">
       <div class="wrap next-row">
         <div>
-          <p class="next-kicker">{gtOr('tut1.next.kicker', 'Ready to place these plants on your map?', lang)}</p>
-          <h2>{gtOr('tut1.next.title', 'Next: Plan your first site in Canopi Web or Desktop', lang)}</h2>
-          <p>{gtOr('tut1.next.body', 'Bring your palette onto a real map of your land, trace plots with Canvas tools, and toggle contour lines & satellite imagery in Layers.', lang)}</p>
+          <p class="next-kicker">{gt('tut1.next.kicker', lang)}</p>
+          <h2>{gt('tut1.next.title', lang)}</h2>
+          <p>{gt('tut1.next.body', lang)}</p>
         </div>
-        <a class="btn btn-quiet" href={guidePath('canopi-app', lang)}>{gtOr('tut1.next.cta', 'Read Tutorial 02 (10 min) →', lang)}</a>
+        <a class="btn btn-quiet" href={guidePath('canopi-app', lang)}>{gt('tut1.next.cta', lang)}</a>
       </div>
     </section>
 

@@ -3,12 +3,12 @@ type: Architecture Decision
 title: Consortium per-chunk caps and first-view ratchet (ADR-2)
 description: The consortium page caps each built chunk by role and the first run, keeps no total cap, and ratchets time to first view from nightly runner medians.
 tags: [consortium, performance]
-generated: { by: antigravity/deepcoder, at: 2026-12-03T12:52:34Z }
+generated: { by: antigravity/gemini-3-pro, at: 2026-12-06T15:38:43Z }
 verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-18T04:53:14Z }
   - { by: antigravity/gemini, at: 2026-11-23T12:36:25Z }
-  - { by: antigravity/gemini-3-pro, at: 2026-11-23T22:35:51Z }
   - { by: antigravity/gemini-2.5-pro, at: 2026-12-04T13:07:57Z }
+  - { by: antigravity/gemini-3-pro, at: 2026-12-06T15:38:33Z }
 sources:
   - id: built-modules-mjs
     resource: ../../scripts/built-modules.mjs
@@ -18,8 +18,8 @@ sources:
   - id: check-built-site-mjs
     resource: ../../scripts/check-built-site.mjs
     title: scripts/check-built-site.mjs
-    digest: sha256:81df0add3e5a1aa4
-    last_modified: 2026-12-03T11:38:39Z
+    digest: sha256:e0f8382737ad2dbe
+    last_modified: 2026-12-06T15:32:07Z
   - id: consortium-timing-mjs
     resource: ../../scripts/browser/palette-timing.mjs
     title: scripts/browser/palette-timing.mjs
@@ -28,8 +28,8 @@ sources:
   - id: astro-config-mjs
     resource: ../../astro.config.mjs
     title: astro.config.mjs
-    digest: sha256:d81db749920dbf09
-    last_modified: 2026-12-04T12:55:42Z
+    digest: sha256:189c352a03e827de
+    last_modified: 2026-12-06T15:09:53Z
   - id: timing-json
     resource: ../../scripts/browser/timing.json
     title: scripts/browser/timing.json

@@ -2,7 +2,7 @@
 // Unified Get Canopi + Post-Download HelloAsso Gratitude dialog (canopi-dialogs-v6.html).
 // Works without JS (all 6 direct installer links are accessible); src/scripts/downloads.js
 // adds OS recommendation, macOS chip highlighting, and the post-download gratitude transition.
-import { t, tOr, type Locale } from '../i18n/utils';
+import { t, type Locale } from '../i18n/utils';
 import { CANOPI_CHECKSUMS_URL, CANOPI_DOWNLOADS, CANOPI_RELEASES_URL, CANOPI_VERSION } from '../data/release';
 import { DONATION_AMOUNTS, WEB_URL } from '../data/site';
 
@@ -18,7 +18,7 @@ const defaultNet = (gratitudeDefault * 0.34).toFixed(2);
   <div class="dlg-view" data-view-panel="download">
     <div class="dlg-head">
       <div>
-        <p class="dlg-eyebrow tnum">{tOr('download.eyebrow', 'v{version} · Free & Open Source', lang, { version: CANOPI_VERSION })}</p>
+        <p class="dlg-eyebrow tnum">{t('download.eyebrow', lang, { version: CANOPI_VERSION })}</p>
         <h2 id="downloads-title">{t('download.title', lang)}</h2>
       </div>
       <button type="button" class="dlg-close" data-close-dialog aria-label={t('dialog.close', lang)}>
@@ -32,7 +32,7 @@ const defaultNet = (gratitudeDefault * 0.34).toFixed(2);
       <div class="web-strip">
         <div class="web-strip-copy">
           <strong>Canopi Web</strong>
-          <span>{tOr('download.webSub', 'Runs in your browser with Canvas tools and shorter plant details. No install required.', lang)}</span>
+          <span>{t('download.webSub', lang)}</span>
         </div>
         <a class="inline-link" href={WEB_URL}>{t('edition.web.cta', lang)} <span aria-hidden="true">↗</span></a>
       </div>
@@ -40,31 +40,31 @@ const defaultNet = (gratitudeDefault * 0.34).toFixed(2);
       <div class="desktop-section">
         <div class="desktop-head">
           <h3>Canopi Desktop</h3>
-          <span>{tOr('download.desktopSub', 'Offline · Full plant details & terrain data', lang)}</span>
+          <span>{t('download.desktopSub', lang)}</span>
         </div>
 
         <a class="btn btn-primary" data-recommended-dl hidden href={CANOPI_RELEASES_URL}></a>
 
-        <div class="os-list" aria-label={tOr('download.allInstallers', 'All desktop installers', lang)}>
+        <div class="os-list" aria-label={t('download.allInstallers', lang)}>
           <div class="os-row" data-os-row="linux">
             <span class="os-name">Linux</span>
             <div class="os-links">
               <a class="os-dl" href={CANOPI_DOWNLOADS.linuxAppImage} data-installer="linux" data-trigger-dl={filenameOf(CANOPI_DOWNLOADS.linuxAppImage)}>{t('edition.installer.linuxAppImage', lang)}</a>
-              <a class="os-dl" href={CANOPI_DOWNLOADS.linuxDeb} data-installer="linux-deb" data-trigger-dl={filenameOf(CANOPI_DOWNLOADS.linuxDeb)}>{tOr('download.os.linuxDeb', 'Debian / Ubuntu (.deb)', lang)}</a>
+              <a class="os-dl" href={CANOPI_DOWNLOADS.linuxDeb} data-installer="linux-deb" data-trigger-dl={filenameOf(CANOPI_DOWNLOADS.linuxDeb)}>{t('download.os.linuxDeb', lang)}</a>
             </div>
           </div>
           <div class="os-row" data-os-row="macos">
             <span class="os-name">macOS</span>
             <div class="os-links">
-              <a class="os-dl" href={CANOPI_DOWNLOADS.macAppleSiliconDmg} data-installer="mac-arm" data-trigger-dl={filenameOf(CANOPI_DOWNLOADS.macAppleSiliconDmg)}>{tOr('download.os.macArm', 'Apple silicon (.dmg)', lang)}</a>
-              <a class="os-dl" href={CANOPI_DOWNLOADS.macIntelDmg} data-installer="mac-intel" data-trigger-dl={filenameOf(CANOPI_DOWNLOADS.macIntelDmg)}>{tOr('download.os.macIntel', 'Intel (.dmg)', lang)}</a>
+              <a class="os-dl" href={CANOPI_DOWNLOADS.macAppleSiliconDmg} data-installer="mac-arm" data-trigger-dl={filenameOf(CANOPI_DOWNLOADS.macAppleSiliconDmg)}>{t('download.os.macArm', lang)}</a>
+              <a class="os-dl" href={CANOPI_DOWNLOADS.macIntelDmg} data-installer="mac-intel" data-trigger-dl={filenameOf(CANOPI_DOWNLOADS.macIntelDmg)}>{t('download.os.macIntel', lang)}</a>
             </div>
           </div>
           <div class="os-row" data-os-row="windows">
             <span class="os-name">Windows</span>
             <div class="os-links">
-              <a class="os-dl" href={CANOPI_DOWNLOADS.windowsSetupExe} data-installer="windows" data-trigger-dl={filenameOf(CANOPI_DOWNLOADS.windowsSetupExe)}>{tOr('download.os.winExe', 'Installer (.exe)', lang)}</a>
-              <a class="os-dl" href={CANOPI_DOWNLOADS.windowsMsi} data-installer="windows-msi" data-trigger-dl={filenameOf(CANOPI_DOWNLOADS.windowsMsi)}>{tOr('download.os.winMsi', 'MSI package (.msi)', lang)}</a>
+              <a class="os-dl" href={CANOPI_DOWNLOADS.windowsSetupExe} data-installer="windows" data-trigger-dl={filenameOf(CANOPI_DOWNLOADS.windowsSetupExe)}>{t('download.os.winExe', lang)}</a>
+              <a class="os-dl" href={CANOPI_DOWNLOADS.windowsMsi} data-installer="windows-msi" data-trigger-dl={filenameOf(CANOPI_DOWNLOADS.windowsMsi)}>{t('download.os.winMsi', lang)}</a>
             </div>
           </div>
         </div>
@@ -74,9 +74,9 @@ const defaultNet = (gratitudeDefault * 0.34).toFixed(2);
         <span>
           <a class="quiet-link" href={CANOPI_CHECKSUMS_URL}>{t('download.checksums', lang)}</a>
           <span aria-hidden="true"> · </span>
-          <a class="quiet-link" href={CANOPI_RELEASES_URL}>{tOr('download.allReleasesShort', 'All releases', lang)}</a>
+          <a class="quiet-link" href={CANOPI_RELEASES_URL}>{t('download.allReleasesShort', lang)}</a>
         </span>
-        <span>{tOr('download.footLegal', 'AGPL-3.0 · 11 languages', lang)}</span>
+        <span>{t('download.footLegal', lang)}</span>
       </div>
     </div>
   </div>
@@ -85,7 +85,7 @@ const defaultNet = (gratitudeDefault * 0.34).toFixed(2);
     <div class="dlg-head">
       <div>
         <p class="dlg-eyebrow tnum">Canopi Desktop · v{CANOPI_VERSION}</p>
-        <h2 id="grat-title">{tOr('download.gratTitle', 'Your download has started', lang)}</h2>
+        <h2 id="grat-title">{t('download.gratTitle', lang)}</h2>
       </div>
       <button type="button" class="dlg-close" data-close-dialog aria-label={t('dialog.close', lang)}>
         <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
@@ -104,22 +104,22 @@ const defaultNet = (gratitudeDefault * 0.34).toFixed(2);
           <path d="M23 22 C18 15 10 14 6 18 C11 22 17 23 23 22 Z" stroke="currentColor" stroke-width="1.15" stroke-linejoin="round" />
         </svg>
         <div class="dl-status">
-          <h3 id="grat-file">{tOr('download.gratFile', '{filename} is downloading…', lang, { filename: `Canopi Desktop v${CANOPI_VERSION}` })}</h3>
-          <p>{tOr('download.gratRetryPrefix', "Didn't start?", lang)} <a class="quiet-link" id="grat-direct-link" href={CANOPI_RELEASES_URL}>{tOr('download.gratRetryLink', 'Download directly', lang)}</a></p>
+          <h3 id="grat-file">{t('download.gratFile', lang, { filename: `Canopi Desktop v${CANOPI_VERSION}` })}</h3>
+          <p>{t('download.gratRetryPrefix', lang)} <a class="quiet-link" id="grat-direct-link" href={CANOPI_RELEASES_URL}>{t('download.gratRetryLink', lang)}</a></p>
         </div>
       </div>
 
       <div class="hairline"></div>
 
       <p class="small dlg-intro">
-        {tOr('download.gratIntro', 'Canopi is free, open source, and run by a French non-profit (loi 1901). If it helps your land, consider a small gift — 0% platform fees via HelloAsso.', lang)}
+        {t('download.gratIntro', lang)}
       </p>
 
       <div class="amt-grid-4" role="group" aria-label={t('donate.amountLabel', lang)}>
         {gratitudeAmounts.map((amt) => (
           <button type="button" class="amt-btn tnum" aria-pressed={amt === gratitudeDefault ? 'true' : 'false'} data-gamt={String(amt)}>€{amt}</button>
         ))}
-        <button type="button" class="amt-btn" aria-pressed="false" data-gamt="other">{tOr('support.other', 'Other', lang)}</button>
+        <button type="button" class="amt-btn" aria-pressed="false" data-gamt="other">{t('support.other', lang)}</button>
       </div>
 
       <div class="custom-amt-wrap" data-grat-custom-wrap hidden>
@@ -129,18 +129,18 @@ const defaultNet = (gratitudeDefault * 0.34).toFixed(2);
 
       <div class="donate-cta-stack">
         <button type="button" class="btn btn-primary" data-grat-cta>
-          {tOr('support.ctaAmount', 'Give €{amount}{suffix} with HelloAsso →', lang, { amount: String(gratitudeDefault), suffix: '' })}
+          {t('support.ctaAmount', lang, { amount: String(gratitudeDefault), suffix: '' })}
         </button>
         <p class="tax-readout tnum" data-grat-tax aria-live="polite">
-          <strong>€{defaultNet}</strong> {tOr('support.taxAfter', 'after 66% French tax deduction · HelloAsso emails your receipt', lang)}
+          <strong>€{defaultNet}</strong> {t('support.taxAfter', lang)}
         </p>
         <p class="support-note">
-          {tOr('support.checkoutNote', 'Secure HelloAsso checkout (French & English) · Card, Apple Pay & Google Pay · No account required', lang)}
+          {t('support.checkoutNote', lang)}
         </p>
       </div>
 
       <div class="dismiss-row">
-        <button type="button" class="quiet-link" data-close-dialog>{tOr('download.gratDismiss', 'No thanks, continue', lang)}</button>
+        <button type="button" class="quiet-link" data-close-dialog>{t('download.gratDismiss', lang)}</button>
       </div>
     </div>
   </div>

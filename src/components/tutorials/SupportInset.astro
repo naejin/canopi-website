@@ -1,5 +1,5 @@
 ---
-import { gtOr, type GuideLang } from '../../i18n/guides';
+import { gt, type GuideLang } from '../../i18n/guides';
 
 interface Props {
   lang: GuideLang;
@@ -20,25 +20,25 @@ const { lang } = Astro.props;
             <path d="M23 18 C27 10 35 8 40 11 C36 16 30 19 23 18 Z" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round" />
             <path d="M23 22 C18 15 10 14 6 18 C11 22 17 23 23 22 Z" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round" />
           </svg>
-          <h2 set:html={gtOr('tut.support.title', 'Free forever,<br />funded by growers.', lang)} />
+          <h2 set:html={gt('tut.support.title', lang)} />
         </div>
-        <p>{gtOr('tut.support.body', 'Canopi is a French non-profit association (loi 1901). No ads, no subscriptions, no trackers. Donations fund botanical data, climate grids, and open-source development.', lang)}</p>
-        <p class="support-fine" set:html={gtOr('tut.support.fine', '<strong>0% platform fees</strong> via HelloAsso — 100% of your gift goes to Canopi.', lang)} />
+        <p>{gt('tut.support.body', lang)}</p>
+        <p class="support-fine" set:html={gt('tut.support.fine', lang)} />
       </div>
 
-      <div class="support-form" data-support-form aria-label={gtOr('tut.support.formLabel', 'Support Canopi via HelloAsso', lang)}>
-        <div class="freq-tabs" role="group" aria-label={gtOr('tut.support.freqLabel', 'Frequency', lang)}>
-          <button type="button" class="freq-tab" aria-pressed="true" data-freq="once">{gtOr('tut.support.once', 'One-time', lang)}</button>
-          <button type="button" class="freq-tab" aria-pressed="false" data-freq="monthly">{gtOr('tut.support.monthly', 'Monthly', lang)}</button>
+      <div class="support-form" data-support-form aria-label={gt('tut.support.formLabel', lang)}>
+        <div class="freq-tabs" role="group" aria-label={gt('tut.support.freqLabel', lang)}>
+          <button type="button" class="freq-tab" aria-pressed="true" data-freq="once">{gt('tut.support.once', lang)}</button>
+          <button type="button" class="freq-tab" aria-pressed="false" data-freq="monthly">{gt('tut.support.monthly', lang)}</button>
           <span class="freq-indicator" data-freq-indicator aria-hidden="true"></span>
         </div>
-        <div class="amt-row" role="group" aria-label={gtOr('tut.support.amtLabel', 'Amount', lang)}>
+        <div class="amt-row" role="group" aria-label={gt('tut.support.amtLabel', lang)}>
           <button type="button" class="amt-btn tnum" aria-pressed="false" data-amt="5">€5</button>
           <button type="button" class="amt-btn tnum" aria-pressed="true" data-amt="15">€15</button>
           <button type="button" class="amt-btn tnum" aria-pressed="false" data-amt="30">€30</button>
           <button type="button" class="amt-btn tnum" aria-pressed="false" data-amt="50">€50</button>
           <button type="button" class="amt-btn tnum" aria-pressed="false" data-amt="100">€100</button>
-          <button type="button" class="amt-btn" aria-pressed="false" data-amt="other">{gtOr('tut.support.other', 'Other', lang)}</button>
+          <button type="button" class="amt-btn" aria-pressed="false" data-amt="other">{gt('tut.support.other', lang)}</button>
         </div>
         <div class="custom-amt-wrap" data-custom-wrap hidden>
           <span aria-hidden="true">€</span>
@@ -50,15 +50,15 @@ const { lang } = Astro.props;
             step="1"
             inputmode="numeric"
             placeholder="25"
-            aria-label={gtOr('tut.support.customLabel', 'Custom amount in euros', lang)}
+            aria-label={gt('tut.support.customLabel', lang)}
           />
         </div>
         <button type="button" class="btn btn-primary support-cta" data-support-cta>
-          {gtOr('tut.support.ctaDefault', 'Give €15 with HelloAsso →', lang)}
+          {gt('tut.support.ctaDefault', lang)}
         </button>
-        <p class="tax-readout tnum" data-tax-readout aria-live="polite" set:html={gtOr('tut.support.taxDefault', '<strong>€5.10</strong> after 66% French tax deduction · HelloAsso emails your receipt', lang)} />
+        <p class="tax-readout tnum" data-tax-readout aria-live="polite" set:html={gt('tut.support.taxDefault', lang)} />
         <p class="support-note">
-          {gtOr('tut.support.note', 'Secure HelloAsso checkout (French & English) · Card, Apple Pay & Google Pay · No account required', lang)}
+          {gt('tut.support.note', lang)}
         </p>
       </div>
     </div>

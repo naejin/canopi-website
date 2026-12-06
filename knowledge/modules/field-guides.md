@@ -4,7 +4,7 @@ title: Field Guides
 description: "The English and French Field Guides: MDX content, the shared guide layout, components and build-time diagrams, and their data."
 resource: ../../src/components/guides
 tags: [module, guides]
-generated: { by: antigravity/deepcoder, at: 2026-12-03T12:53:18Z }
+generated: { by: antigravity/gemini-3-pro, at: 2026-12-06T15:37:20Z }
 verified:
   - { by: claude/opus-5.5, at: 2026-11-06T00:33:34Z }
   - { by: claude-code/claude-opus-5-5, at: 2026-11-18T04:53:12Z }
@@ -20,18 +20,18 @@ sources:
   - id: guides-2
     resource: ../../src/components/guides
     title: src/components/guides/
-    digest: sha256:4f99027cf5ed8a67
-    last_modified: 2026-11-25T18:47:20Z
+    digest: sha256:3a7cefeb764ce0a3
+    last_modified: 2026-12-06T15:20:46Z
   - id: guides-css
     resource: ../../src/styles/guides.css
     title: src/styles/guides.css
-    digest: sha256:08712faba296049b
-    last_modified: 2026-11-25T18:47:20Z
+    digest: sha256:3a6e2bb93116fd9c
+    last_modified: 2026-12-06T15:09:53Z
   - id: guides-ts
     resource: ../../src/lib/guides.ts
     title: src/lib/guides.ts
-    digest: sha256:dd313052906cb87b
-    last_modified: 2026-10-25T09:49:07Z
+    digest: sha256:b145f712227504dd
+    last_modified: 2026-12-06T15:27:36Z
   - id: content-config-ts
     resource: ../../src/content.config.ts
     title: src/content.config.ts
@@ -40,8 +40,8 @@ sources:
   - id: guides-ts-2
     resource: ../../src/i18n/guides.ts
     title: src/i18n/guides.ts
-    digest: sha256:3fe9afdb113d9c1a
-    last_modified: 2026-10-26T21:16:11Z
+    digest: sha256:6cbfcdb6d54e369c
+    last_modified: 2026-12-06T15:27:35Z
   - id: glossary-ts
     resource: ../../src/data/glossary.ts
     title: src/data/glossary.ts
@@ -50,8 +50,8 @@ sources:
   - id: crops-ts
     resource: ../../src/data/crops.ts
     title: src/data/crops.ts
-    digest: sha256:5bf94c6ec492fe6b
-    last_modified: 2026-10-25T12:57:25Z
+    digest: sha256:b5d64b1fe4a3ab50
+    last_modified: 2026-12-03T14:42:57Z
   - id: hero-row-ts
     resource: ../../src/components/guides/diagrams/hero-row.ts
     title: src/components/guides/diagrams/hero-row.ts
@@ -60,8 +60,8 @@ sources:
   - id: tokens-css
     resource: ../../src/styles/tokens.css
     title: src/styles/tokens.css
-    digest: sha256:5904dfe7a22498b0
-    last_modified: 2026-11-25T18:47:20Z
+    digest: sha256:977bdc54d8f9d9d2
+    last_modified: 2026-12-06T15:09:53Z
   - id: tryconsortium-astro
     resource: ../../src/components/guides/TryPalette.astro
     title: src/components/guides/TryPalette.astro
@@ -80,8 +80,8 @@ sources:
   - id: check-built-site-mjs
     resource: ../../scripts/check-built-site.mjs
     title: scripts/check-built-site.mjs
-    digest: sha256:81df0add3e5a1aa4
-    last_modified: 2026-12-03T11:38:39Z
+    digest: sha256:e0f8382737ad2dbe
+    last_modified: 2026-12-06T15:32:07Z
 ---
 
 # Responsibility
@@ -90,10 +90,11 @@ The Field Guides section: practical guides drawn from the bibliography, in Engli
 
 # Key files
 
-- `src/content/guides/<slug>/{en,fr}.mdx`: the guides. A guide is published when both files exist. Schema in [content.config.ts](../../src/content.config.ts).
-- [src/components/guides/](../../src/components/guides/index.ts): `index.ts` is the map of components every guide can use without imports; `GuideLayout.astro` (one guide page), `GuidesIndex.astro` (the index), `BookCite.astro`.
+- `src/content/guides/<slug>/{en,fr}.mdx`: the 45 MDX guides. A guide is published when both files exist. Schema in [content.config.ts](../../src/content.config.ts).
+- **Tutorials 01 & 02** (`src/pages/guides/{plant-palette,canopi-app}.astro` and `src/pages/[lang]/guides/{plant-palette,canopi-app}.astro`, `fr` only): Astro pages rendering [TutorialPalette.astro](../../src/components/tutorials/TutorialPalette.astro), [TutorialApp.astro](../../src/components/tutorials/TutorialApp.astro), and [SupportInset.astro](../../src/components/tutorials/SupportInset.astro), styled by `src/styles/tutorials.css` (`.tut-page`) with 8 WebP screenshots in `public/guides/tutorials/`. Kept outside `src/content/guides/` so all 45 MDX Field Guide invariants remain intact.
+- [src/components/guides/](../../src/components/guides/index.ts): `index.ts` is the map of components every guide can use without imports; `GuideLayout.astro` (one guide page, with `?topic=` domain breadcrumb and end-of-guide `.guide-support` HelloAsso strip), `GuidesIndex.astro` (North Star ruled monograph ToC with topic tabs synced via `initGuidesIndex()` in `chrome.js`, utility links to `/bibliography/` and `/palette/`, and `.guides-end-support` HelloAsso strip), `BookCite.astro`.
 - `src/components/guides/diagrams/`: build-time SVG diagrams. Files at the top level are shared by every guide; `diagrams/<slug>/<Name>.astro` belong to one guide and are registered automatically under their file name (a name clash fails the build). Every label arrives as a prop from the MDX, so en and fr each get their own; geometry helpers (`rng`, `seedOf`, `grid`, `wrap` for SVG text lines) come from `src/lib/svg.ts`, never a local copy.
-- [guides.css](../../src/styles/guides.css): every class starts with `guide-`; imported only by the two layouts.
+- [guides.css](../../src/styles/guides.css): every class starts with `guide-` (plus `is-done`); imported only by `GuideLayout.astro` and `GuidesIndex.astro`. `GuidesIndex.astro` also imports `north-star.css`.
 - [glossary.ts](../../src/data/glossary.ts), [crops.ts](../../src/data/crops.ts), [i18n/guides.ts](../../src/i18n/guides.ts) with `guides/{en,fr}.json`, [lib/guides.ts](../../src/lib/guides.ts), [svg.ts](../../src/lib/svg.ts), [rehype-guide-terms.mjs](../../src/lib/rehype-guide-terms.mjs), [rehype-guide-checklists.mjs](../../src/lib/rehype-guide-checklists.mjs), [food-risks.ts](../../src/data/food-risks.ts) (the one FoodCaution risk list), `planting-mix.ts` (PlantingMixBar shares and validation).
 
 # Interfaces

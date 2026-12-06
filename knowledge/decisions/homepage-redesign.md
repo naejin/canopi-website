@@ -1,79 +1,80 @@
 ---
 type: Architecture Decision
 title: Home page redesign
-description: The home page answers a visitor's questions in order, shows the app with localized captures of a fictional design, and has no map of designs.
-generated: { by: antigravity/gemini, at: 2026-11-22T22:36:52Z }
+description: The North Star homepage presents a painting hero, an editorial spread with two interactive botanical engraving plates, a ruled monograph guides ToC, and a full-bleed HelloAsso support band, moving contact to /contact/.
+generated: { by: antigravity/gemini-3-pro, at: 2026-12-06T15:37:20Z }
 verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-12T12:07:14Z }
-  - { by: antigravity/gemini, at: 2026-11-22T22:36:47Z }
+  - { by: antigravity/gemini, at: 2026-11-22T22:36:52Z }
+  - { by: antigravity/gemini-3-pro, at: 2026-12-06T15:35:00Z }
 sources:
   - id: home-astro
     resource: ../../src/components/Home.astro
     title: src/components/Home.astro
-    digest: sha256:b5208cacbccdbf2e
-    last_modified: 2026-11-06T14:34:09Z
-  - id: whatyoucando-astro
-    resource: ../../src/components/WhatYouCanDo.astro
-    title: src/components/WhatYouCanDo.astro
-    digest: sha256:88b6ac00d5c9f228
-    last_modified: 2026-11-06T14:34:09Z
-  - id: learnandtry-astro
-    resource: ../../src/components/LearnAndTry.astro
-    title: src/components/LearnAndTry.astro
-    digest: sha256:1db4d9cd5f5ae2fc
-    last_modified: 2026-11-06T14:34:09Z
-  - id: aboutcanopi-astro
-    resource: ../../src/components/AboutCanopi.astro
-    title: src/components/AboutCanopi.astro
-    digest: sha256:9b00aca8802a234b
-    last_modified: 2026-11-06T14:34:09Z
-  - id: network-astro
-    resource: ../../src/components/Network.astro
-    title: src/components/Network.astro
-    digest: sha256:adaa78990628770e
-    last_modified: 2026-11-06T14:34:09Z
-  - id: design-list-js
-    resource: ../../src/scripts/design-list.js
-    title: src/scripts/design-list.js
-    digest: sha256:09af431115979444
-    last_modified: 2026-11-06T14:34:09Z
-  - id: capture-cjs
-    resource: ../../scripts/home-captures/capture.cjs
-    title: scripts/home-captures/capture.cjs
-    digest: sha256:80d646ef1cba1164
-    last_modified: 2026-11-06T14:34:09Z
+    digest: sha256:f11a6cada78df330
+    last_modified: 2026-12-06T15:19:31Z
+  - id: hero-astro
+    resource: ../../src/components/Hero.astro
+    title: src/components/Hero.astro
+    digest: sha256:e28d3edc4c0293f7
+    last_modified: 2026-12-06T15:18:07Z
+  - id: home-js
+    resource: ../../src/scripts/home.js
+    title: src/scripts/home.js
+    digest: sha256:6f5f6f98105d8b8c
+    last_modified: 2026-12-06T15:19:30Z
+  - id: hero-reveal-js
+    resource: ../../src/scripts/hero-reveal.js
+    title: src/scripts/hero-reveal.js
+    digest: sha256:83fa4ff15c73bb98
+    last_modified: 2026-12-06T15:09:53Z
+  - id: north-star-css
+    resource: ../../src/styles/north-star.css
+    title: src/styles/north-star.css
+    digest: sha256:3f62bfc897f940f8
+    last_modified: 2026-12-06T15:09:53Z
+  - id: dialogs-css
+    resource: ../../src/styles/dialogs.css
+    title: src/styles/dialogs.css
+    digest: sha256:dcabf43b462ccb86
+    last_modified: 2026-12-06T15:09:53Z
+  - id: download-dialog-astro
+    resource: ../../src/components/DownloadDialog.astro
+    title: src/components/DownloadDialog.astro
+    digest: sha256:e02985f7c9825a74
+    last_modified: 2026-12-06T15:19:30Z
+  - id: donate-dialog-astro
+    resource: ../../src/components/DonateDialog.astro
+    title: src/components/DonateDialog.astro
+    digest: sha256:e4e73a98c7497a55
+    last_modified: 2026-12-06T15:19:30Z
+  - id: contact-page-astro
+    resource: ../../src/components/ContactPage.astro
+    title: src/components/ContactPage.astro
+    digest: sha256:c803a7fc6512ca11
+    last_modified: 2026-12-06T15:09:53Z
   - id: context-md
     resource: ../../CONTEXT.md
     title: CONTEXT.md
     digest: sha256:247e0a6e31fdecb9
-    last_modified: 2026-11-22T22:35:00Z
+    last_modified: 2026-11-22T22:39:24Z
 ---
 
 # Decision
 
-Owner, 2026-11-06. The hero painting and layout stay. Below it the page follows what a first-time visitor asks:
+North Star Website Overhaul (2026-12-06). The 11-locale hero paintings stay, and the homepage follows four editorial bands with dedicated page-scoped stylesheets (`north-star.css` under `.ns-page`, `dialogs.css` under `dialog.canopi-dialog`, `subpages.css` on subpages) while retiring the legacy `home.css` and its five intermediate sections (`WhatYouCanDo`, `FeaturedDesign`, `LearnAndTry`, `AboutCanopi`, `Network`):
 
-| Order | Section | Question it answers |
+| Order | Band | Role |
 |---|---|---|
-| 1 | Hero, with a proof line and a note on the two editions | What is this, what does it cost? |
-| 2 | What you can do (`WhatYouCanDo.astro`) | What does it actually do? |
-| 3 | A featured design and the list of the others (`FeaturedDesign.astro`) | What does a real result look like? |
-| 4 | Ways in with no install (`LearnAndTry.astro`): consortium tool, field guides | Can I start now? |
-| 5 | About (`AboutCanopi.astro`) | Who makes it, can I trust it? |
-| 6 | Bibliography, the agroecology network folded in a `details`, contact | Going further |
+| 1 | Hero (`Hero.astro`, `.hero`) | 11-locale painting with 2-pass cutout/paper-veil mask (`hero-reveal.js`), logo, title, lede, `Build a Plant Palette` & `Get Canopi` CTAs, edition/free/language meta, scroll cue |
+| 2 | Editorial spread (`#tools`) | `Two tools, one file.`: Feature 1 (`#palette`, dynamic species count from `palette-index.json`, `#strata-svg` interactive 6-strata elevation plate) and Feature 2 (`#desktop`, `CANOPI_VERSION`, `#canopy-svg` interactive top-down planting plan plate with layer/role filters) |
+| 3 | Ruled Monograph ToC (`#guides`) | Botanical olive sprig, `All {count} guides` link, Tutorials 01 & 02 (`plant-palette`, `canopi-app`), and 3 featured Field Guides (`food-forest`, `mycorrhizal-fungi`, `nut-staples`) |
+| 4 | HelloAsso support band (`#support`, `.support-band`) | Acorn SVG, 0%-fee non-profit copy, interactive frequency/amount selector (`support-form.js`) with 66% French tax deduction readout launching `DonateDialog` directly on the payment step |
 
 # Choices and reasons
 
-- **No map of designs.** The owner approved removing it. The map, its geolocation, the clusters, MapLibre and the OpenFreeMap tiles are gone; a plain list selects a design. The page makes no third-party request until the visitor opens Donate.
-- **Captures, not a video.** Real captures of Canopi Web in the page's language and theme, 88 webp files under `public/home/`. Each theme's image is hidden by CSS when not in use and is lazy, so a visitor downloads one set.
-- **A fictional design in the captures.** No real site and no personal data. It stands on the Great Lawn of Central Park and the page labels it fictional (`what.map.note`). The species are real catalog entries, chosen as non-invasive.
-- **The tool tip is hidden in the captures only**: the phone crop would cut it in half. Nothing else in the app's interface is altered.
-- **Entry guides** are now food-forest, living-soil and landrace-gardening, replacing the row chosen on 2026-10-25, since a newcomer to the app starts from a design rather than from saving seed.
-
-# Canopi Web's catalog
-
-The old wording, "a smaller plant catalog", was wrong for 2.0.3: Canopi Web's catalog lists the species count in `CANOPI_SPECIES_COUNT`, while its plant detail is shorter (`excluded_detail_fields` in the app's `common-types/web-species-catalog-artifact.json`). The site now says shorter plant details, in `download.webText` and `hero.editions`. Reword it when the full catalog reaches the Web edition (the app's ADR 0006, ledger 2.1-Q113).
-
-# Regenerating the captures
-
-From a working directory: `make-example.py designs/<lang>.canopi <lang>` for each language, `capture.cjs` for each language and theme (needs the app repo's Playwright), then `crop.py <workdir> public/home`. The clicks in `capture.cjs` use coordinates of the 2.0.3 interface. Redo them when the app's look changes noticeably.
+- **Interactive SVG engraving plates instead of screenshots:** `Home.astro` and `home.js` replace `WhatYouCanDo.astro` (`public/home/` 88 webp captures) and `FeaturedDesign.astro` (`design-canvas.js`, `design-list.js`, `public/data/featured-designs.json`), keeping the homepage crisp and self-contained across all 11 locales without third-party requests.
+- **Standalone `/contact/` route:** `ContactPage.astro` (`src/pages/contact/index.astro`, `src/pages/[lang]/contact/index.astro`) moves the contact form off `/` so the homepage ends cleanly on the Support band while keeping `/contact/` reachable from the Footer and mobile Menu (and included in the sitemap while `/contact/sent/` and `/contact/failed/` stay `noindex` and excluded).
+- **Unified dialogs:** `Base.astro` renders `DownloadDialog.astro` once for every route (`Download` triggers in Header, Hero, Footer, Tutorials). Downloading an installer transitions the dialog to the post-download gratitude view (`downloads.js`). `DonateDialog.astro` (`donate.js`) handles amount selection, dynamic HelloAsso iframe resizing/completion via `postMessage`, and confirmation.
+- **Progressive enhancement for `[data-reveal]`:** `Base.astro` adds `.js` on `<html>`; `.rule-draw` and `.ink-path` animations remain visible when JS is disabled or `?static=1` is passed, and `hero-reveal.js` keeps its base paper veil active under `prefers-reduced-motion: reduce`.
+- **Legacy cleanup:** Retired `WhatYouCanDo.astro`, `FeaturedDesign.astro`, `LearnAndTry.astro`, `AboutCanopi.astro`, `Network.astro`, `src/styles/home.css`, `src/scripts/design-canvas.js`, `src/scripts/design-list.js`, `src/data/network.ts`, `src/lib/guide-vignettes.ts`, `public/home/`, `public/data/featured-designs.json`, `scripts/featured-designs.test.mjs`, `scripts/home-captures/`, and `CANOPI_SPECIES_COUNT`.

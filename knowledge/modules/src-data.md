@@ -1,11 +1,11 @@
 ---
 type: Module
 title: src/data
-description: Build-time content and link authorities for the site (release URLs, site links, network organisations, the bibliography).
+description: Build-time content and link authorities for the site (release URLs, site links, the bibliography).
 resource: ../../src/data
 tags: [module, data]
 status: stable
-generated: { by: antigravity/deepcoder, at: 2026-12-03T12:53:19Z }
+generated: { by: antigravity/gemini-3-pro, at: 2026-12-06T15:37:21Z }
 verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-18T06:33:42Z }
   - { by: antigravity/deepcoder, at: 2026-12-03T12:53:16Z }
@@ -14,8 +14,8 @@ sources:
   - id: data
     resource: ../../src/data
     title: src/data/
-    digest: sha256:23d40a362fed731d
-    last_modified: 2026-12-05T12:48:12Z
+    digest: sha256:af1967c89c945e39
+    last_modified: 2026-12-06T15:27:35Z
   - id: climate-release-json
     resource: ../../src/data/climate-release.json
     title: src/data/climate-release.json
@@ -25,13 +25,12 @@ sources:
 
 # Responsibility
 
-Static data read at build time. No runtime fetching; the featured designs JSON lives in `public/data/` instead (see [scripts](/modules/scripts.md)).
+Static data read at build time. No runtime fetching.
 
 # Key files
 
-- [release.ts](../../src/data/release.ts): `CANOPI_VERSION`, `CANOPI_RELEASE_DATE`, `CANOPI_SPECIES_COUNT` (what Canopi Web's catalog shows, quoted on the home page), `CANOPI_DOWNLOADS`, `CANOPI_CHECKSUMS_URL`; the single authority for download links.
-- [site.ts](../../src/data/site.ts): `WEB_URL` (https://web.projectcanopi.com/), `SOURCE_URL`, `DOCS_URL` (null hides the Docs link), HelloAsso URLs, `DONATION_AMOUNTS`, `discordUrl(lang)`.
-- [network.ts](../../src/data/network.ts): `countries`, the agroecology network organisations grouped by region with i18n label keys.
+- [release.ts](../../src/data/release.ts): `CANOPI_VERSION`, `CANOPI_RELEASE_DATE`, `CANOPI_DOWNLOADS`, `CANOPI_CHECKSUMS_URL`; the single authority for download links.
+- [site.ts](../../src/data/site.ts): `WEB_URL` (https://web.projectcanopi.com/), `SOURCE_URL`, `DOCS_URL` (null hides the Docs link), HelloAsso URLs, `DONATION_AMOUNTS` (`oneTime` / `monthly`: `[5, 15, 30, 50, 100]` default `15`; `gratitude`: `[5, 15, 30]` default `15`), `discordUrl(lang)`.
 - [bibliography.md](../../src/data/bibliography.md): the hand-edited bibliography (format documented in its header comment).
 - [climates.ts](../../src/data/climates.ts): `climates`, `Climate`, `isClimate`: the one list of the seven climate zones, shared with the Canopi app and used by the bibliography, guides, picker and head script. Its ids are type-checked against `SiteId` from `src/lib/palette/zones.ts` (the zone list); its order is the site's display order (Mediterranean before Arid), not the data order.
 - [bibliography.ts](../../src/data/bibliography.ts): parses the markdown (`?raw` import) into `themes`; book climates are validated against `climates.ts`.
@@ -55,7 +54,7 @@ Static data read at build time. No runtime fetching; the featured designs JSON l
 # Dependencies
 
 - [src/i18n](/modules/src-i18n.md) (`Locale` type).
-- Consumed by components (`Home.astro`, `Bibliography*.astro`, `Network.astro`, `DownloadDialog.astro`).
+- Consumed by components (`Home.astro`, `Bibliography*.astro`, `DownloadDialog.astro`, `DonateDialog.astro`).
 
 # Gotchas
 

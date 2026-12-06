@@ -1,7 +1,7 @@
 // Shared inline support form for Homepage Band 4 (#support) and Tutorials (SupportInset.astro).
 // Queries are scoped inside each [data-support-form] container — never uses global getElementById.
 import { openDonate } from './donate.js';
-import { textOr } from './page-data.js';
+import { text } from './page-data.js';
 
 function normalizeFreq(value) {
   return value === 'monthly' ? 'monthly' : 'once';
@@ -10,13 +10,13 @@ function normalizeFreq(value) {
 function updateTaxReadout(el, amount, suffix) {
   if (!el) return;
   if (amount === null) {
-    el.textContent = textOr('support.taxNoAmount', '66% tax deductible in France · HelloAsso emails your receipt');
+    el.textContent = text('support.taxNoAmount');
     return;
   }
   const net = (amount * 0.34).toFixed(2);
   const strong = document.createElement('strong');
   strong.textContent = `€${net}${suffix}`;
-  const tail = textOr('support.taxAfter', 'after 66% French tax deduction · HelloAsso emails your receipt');
+  const tail = text('support.taxAfter');
   el.replaceChildren(strong, ` ${tail}`);
 }
 
@@ -61,19 +61,19 @@ export function initSupportForms() {
 
     function sync() {
       const n = activeAmount();
-      const suffix = freq === 'monthly' ? textOr('support.perMonth', '/month') : '';
+      const suffix = freq === 'monthly' ? text('support.perMonth') : '';
       if (customWrap) customWrap.hidden = amt !== 'other';
       if (cta) {
         if (n !== null) {
           cta.textContent = isInset
-            ? textOr('support.ctaInsetAmount', 'Give €{amount}{suffix} →', { amount: n, suffix })
-            : textOr('support.ctaAmount', 'Give €{amount}{suffix} with HelloAsso →', { amount: n, suffix });
+            ? text('support.ctaInsetAmount', { amount: n, suffix })
+            : text('support.ctaAmount', { amount: n, suffix });
         } else if (freq === 'monthly') {
-          cta.textContent = textOr('support.ctaMonthly', 'Give monthly with HelloAsso →');
+          cta.textContent = text('support.ctaMonthly');
         } else {
           cta.textContent = isInset
-            ? textOr('support.ctaInsetDefault', 'Give via HelloAsso →')
-            : textOr('support.ctaChoose', 'Choose amount on HelloAsso →');
+            ? text('support.ctaInsetDefault')
+            : text('support.ctaChoose');
         }
       }
       updateTaxReadout(taxReadout, n, suffix);

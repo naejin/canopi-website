@@ -87,17 +87,17 @@ test('every English key is used by a page or a script, and every script string r
     .filter((entry) => entry.isFile())
     .map((entry) => readFileSync(join(entry.parentPath, entry.name), 'utf8'));
   const en = JSON.parse(read('i18n/translations/en.json'));
-  const source = [...dir('components'), ...dir('scripts'), read('layouts/Base.astro'), read('data/network.ts')].join('\n');
-  // Keys built from a prefix in components (installer names and details, plant roles, countries, bibliography themes, climate zones).
+  const source = [...dir('components'), ...dir('scripts'), read('layouts/Base.astro')].join('\n');
+  // Keys built from a prefix in components (installer names, bibliography themes, climate zones).
   // consortium.* and correction.* keys are asked for by the island (T('…'), src/islands/palette/);
   // scripts/palette-keys.test.mjs checks those are all used and all present.
-  const dynamic = ['edition.installer.', 'download.detail.', 'design.role.', 'network.country.', 'bibliography.theme.', 'climate.', 'consortium.', 'correction.'];
+  const dynamic = ['edition.installer.', 'bibliography.theme.', 'climate.', 'consortium.', 'correction.'];
   for (const key of Object.keys(en)) {
     const used = source.includes(`'${key}'`) || dynamic.some((prefix) => key.startsWith(prefix));
     assert.ok(used, `unused translation key: ${key}`);
   }
-  // Strings the scripts show come from the page data that Home.astro and PageData.astro write.
-  const pageKeys = read('components/Home.astro') + read('components/PageData.astro');
+  // Strings the scripts show come from the page data that Home.astro, PageData.astro and ContactPage.astro write.
+  const pageKeys = read('components/Home.astro') + read('components/PageData.astro') + read('components/ContactPage.astro');
   for (const script of dir('scripts')) {
     for (const [, key] of script.matchAll(/\btext\('([\w.]+)'/g)) assert.ok(pageKeys.includes(`'${key}'`), `script string missing from page data: ${key}`);
   }
@@ -226,10 +226,10 @@ test('the consortium tool\'s header item is its full name, or one short word whe
     assert.ok(strings['learn.consortium.link'].startsWith(full), `${file}: the Learn link starts with the full name "${full}"`);
   }
   const strings = (lang) => JSON.parse(readFileSync(new URL(`${lang}.json`, root), 'utf8'));
-  // Owner row "Plant palette name" (2026-11-13): readers see "Plant palette" (PP-B commit 0b).
-  assert.equal(strings('en')['nav.consortium'], 'Plant palette', '#29');
+  // Owner row "Plant palette name" (2026-11-13) updated to North Star title case "Plant Palette".
+  assert.equal(strings('en')['nav.consortium'], 'Plant Palette', '#29');
   assert.equal(strings('fr')['nav.consortium.full'], 'Palette végétale', 'the owner\'s French name');
-  assert.equal(strings('en')['nav.consortium.full'], 'Plant palette', 'the owner\'s name');
+  assert.equal(strings('en')['nav.consortium.full'], 'Plant Palette', 'the owner\'s name');
   // The header, the footer and the home section name the tool exactly as its own page's title does.
   for (const file of readdirSync(root).filter((name) => name.endsWith('.json'))) {
     const all = JSON.parse(readFileSync(new URL(file, root), 'utf8'));
@@ -237,40 +237,22 @@ test('the consortium tool\'s header item is its full name, or one short word whe
   }
 });
 
-test('the home section\'s note names exactly the curated climates the installed index lists, says they are checked against the reader\'s location, and names no region', () => {
-  // home.consortium.note spells the curated climates out in all 11 locales: a climate added to (or dropped
-  // from) src/data/palette-index.json means rewriting the note, and this list, in every locale.
-  const described = ['arid', 'boreal', 'continental', 'mediterranean', 'subtropical', 'temperate', 'tropical']; // All 7 climates curated since r-61c991c93df2effd
-  const index = JSON.parse(readFileSync(new URL('../src/data/palette-index.json', import.meta.url), 'utf8'));
-  assert.deepEqual(index.climates.map((c) => c.toLowerCase()).sort(), described);
-  // The note itself, in each locale: all seven curated climates, checked against the reader's location.
-  const words = {
-    en: [/seven climates/, /tropical/, /subtropical/, /arid/, /Mediterranean/, /temperate/, /continental/, /boreal/, /checked against your location/],
-    fr: [/sept climats/, /tropical/, /subtropical/, /aride/, /méditerranéen/, /tempéré/, /continental/, /boréal/, /vérifiées selon votre lieu/],
-    es: [/siete climas/, /tropical/, /subtropical/, /árido/, /mediterráneo/, /templado/, /continental/, /boreal/, /comprobadas con tu ubicación/],
-    pt: [/sete climas/, /tropical/, /subtropical/, /árido/, /mediterrâneo/, /temperado/, /continental/, /boreal/, /verificadas com a sua localização/],
-    it: [/sette i climi/, /tropicale/, /subtropicale/, /arido/, /mediterraneo/, /temperato/, /continentale/, /boreale/, /verificate sulla tua posizione/],
-    de: [/sieben Klimazonen/, /tropisch/, /subtropisch/, /arid/, /mediterran/, /gemäßigt/, /kontinental/, /boreal/, /geprüft an deinem Standort/],
-    nl: [/zeven klimaten/, /tropisch/, /subtropisch/, /aride/, /mediterraan/, /gematigd/, /continentaal/, /boreaal/, /getoetst aan je locatie/],
-    ru: [/семи климатов/, /тропического/, /субтропического/, /аридного/, /средиземноморского/, /умеренного/, /континентального/, /бореального/, /с проверкой по вашему месту/],
-    zh: [/七种气候/, /热带/, /亚热带/, /干旱/, /地中海/, /温带/, /大陆性/, /寒带/, /按你的位置核对/],
-    ja: [/7つ/, /熱帯/, /亜熱帯/, /乾燥/, /地中海/, /温帯/, /大陸性/, /亜寒帯/, /あなたの場所で確かめます/],
-    ko: [/일곱 기후/, /열대/, /아열대/, /건조/, /지중해/, /온대/, /대륙성/, /아한대/, /당신의 위치로 확인합니다/],
-  };
-  for (const [lang, patterns] of Object.entries(words)) {
-    const all = JSON.parse(readFileSync(new URL(`../src/i18n/translations/${lang}.json`, import.meta.url), 'utf8'));
-    const note = all['home.consortium.note'];
-    for (const w of patterns) assert.match(note, w, `${lang}: ${note}`);
-    assert.doesNotMatch(note, /Europ|Европ|欧洲|ヨーロッパ|유럽|Caribbean|Caraïbes|Caribe|Caraibi|Karibik|Caraïben|Карибы|加勒比|カリブ|카리브/, `${lang}: no region`);
-  }
-});
-
-test('the header\'s styles are global, and the home section draws no plant and no green', () => {
+test('the header\'s styles are global, and Home.astro & Hero.astro render the North Star bands and 11 locale paintings', () => {
   const read = (path) => readFileSync(new URL(`../src/${path}`, import.meta.url), 'utf8');
   // A scoped <style> would stamp data-astro-cid attributes on the header markup that check-built-site.mjs reads.
   assert.doesNotMatch(read('components/Header.astro'), /<style(?![^>]*is:global)/, 'Header.astro styles are global');
-  // No photos and no strata colours in the section: the tool's drawing keeps those.
-  assert.ok(!/<img|<picture|background-image|--leaf|#[0-9a-f]{3,6}\b/i.test(read('components/LearnAndTry.astro')), 'LearnAndTry draws no plant and no green');
+  const home = read('components/Home.astro');
+  for (const marker of ['id="tools"', 'id="strata-svg"', 'id="canopy-svg"', 'id="guides"', 'id="support"', 'class="support-band"']) {
+    assert.ok(home.includes(marker), `Home.astro renders ${marker}`);
+  }
+  const hero = read('components/Hero.astro');
+  for (const v of ['--hero-day', '--hero-night', '--hero-day-small', '--hero-night-small']) {
+    assert.ok(hero.includes(v), `Hero.astro sets ${v} for the locale painting`);
+  }
+  const locales = ['en', 'fr', 'es', 'pt', 'it', 'zh', 'de', 'ja', 'ko', 'nl', 'ru'];
+  for (const lang of locales) {
+    assert.ok(readFileSync(new URL(`../public/hero/hero-${lang}.jpg`, import.meta.url)).byteLength > 0, `hero-${lang}.jpg exists`);
+  }
 });
 
 test('the consortium keys sit with their families, apart from the tool page\'s consortium.* keys at the end', () => {
@@ -281,7 +263,6 @@ test('the consortium keys sit with their families, apart from the tool page\'s c
     assert.equal(at('nav.consortium'), at('header.menu') + 1, `${file}: nav.consortium follows the header keys`);
     assert.equal(at('nav.consortium.full'), at('nav.consortium') + 1, `${file}: nav.consortium.full follows nav.consortium`);
     assert.equal(at('learn.consortium.link'), at('bibliography.guides') + 1, `${file}: learn.consortium.link follows bibliography.guides`);
-    assert.equal(at('home.consortium.action') + 1, at('start.all'), `${file}: home.consortium.* comes before start.all`);
   }
 });
 

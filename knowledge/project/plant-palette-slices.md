@@ -4,12 +4,12 @@ title: Plant palette slices
 description: "Pushes PP-B to PP-G of the Plant palette redesign: common rules, the 39 F1a markers re-owned and the parking rule, the tests each push breaks, and per push the outcome, boards, commit 0, streams with owned files and tests first, probes, budgets, risks and deletions."
 tags: [consortium]
 status: draft
-generated: { by: antigravity/deepcoder, at: 2026-12-03T12:52:37Z }
+generated: { by: antigravity/gemini-3-pro, at: 2026-12-06T15:38:44Z }
 verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-19T13:01:19Z }
   - { by: antigravity/gemini, at: 2026-11-23T18:53:14Z }
-  - { by: antigravity/gemini-3-pro, at: 2026-11-23T22:36:05Z }
   - { by: antigravity/gemini-2.5-pro, at: 2026-12-04T13:07:55Z }
+  - { by: antigravity/gemini-3-pro, at: 2026-12-06T15:38:35Z }
 sources:
   - id: pp-b-owners-json
     resource: ../../scripts/plan/pp-b-owners.json
@@ -35,7 +35,7 @@ sources:
     resource: ../../.github/workflows/ci.yml
     title: .github/workflows/ci.yml
     digest: sha256:106dd847e99bb4f6
-    last_modified: 2026-12-04T12:57:29Z
+    last_modified: 2026-12-04T13:08:05Z
   - id: dependency-cruiser-cjs
     resource: ../../.dependency-cruiser.cjs
     title: .dependency-cruiser.cjs
@@ -54,8 +54,8 @@ sources:
   - id: package-json
     resource: ../../package.json
     title: package.json
-    digest: sha256:6f079a627d4744da
-    last_modified: 2026-12-04T12:55:42Z
+    digest: sha256:02d8d94a8137d5c7
+    last_modified: 2026-12-05T13:57:47Z
   - id: browser-tests-test-mjs
     resource: ../../scripts/browser-tests.test.mjs
     title: scripts/browser-tests.test.mjs
@@ -79,8 +79,8 @@ sources:
   - id: check-built-site-mjs
     resource: ../../scripts/check-built-site.mjs
     title: scripts/check-built-site.mjs
-    digest: sha256:81df0add3e5a1aa4
-    last_modified: 2026-12-03T11:38:39Z
+    digest: sha256:e0f8382737ad2dbe
+    last_modified: 2026-12-06T15:32:07Z
   - id: consortium-canopi-file-test-mjs
     resource: ../../scripts/palette-canopi-file.test.mjs
     title: scripts/palette-canopi-file.test.mjs
@@ -114,13 +114,13 @@ sources:
   - id: datasourcespage-astro
     resource: ../../src/components/DataSourcesPage.astro
     title: src/components/DataSourcesPage.astro
-    digest: sha256:b66c56571c531244
-    last_modified: 2026-11-25T18:47:20Z
+    digest: sha256:b1984373e5cca67f
+    last_modified: 2026-12-06T15:09:53Z
   - id: privacypage-astro
     resource: ../../src/components/PrivacyPage.astro
     title: src/components/PrivacyPage.astro
-    digest: sha256:9332b762997ea24c
-    last_modified: 2026-11-26T07:19:35Z
+    digest: sha256:161a022a5c6fd462
+    last_modified: 2026-12-06T15:09:53Z
   - id: climate-release-json
     resource: ../../src/data/climate-release.json
     title: src/data/climate-release.json

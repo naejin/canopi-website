@@ -34,6 +34,9 @@ const PAGES = [
   { name: 'consortium fr start', path: '/fr/palette/', ready: true },
   { name: 'guides', path: '/guides/' },
   { name: 'guide', path: '/guides/food-forest/' },
+  { name: 'tutorial palette', path: '/guides/plant-palette/' },
+  { name: 'tutorial app', path: '/guides/canopi-app/' },
+  { name: 'contact', path: '/contact/' },
   { name: 'bibliography', path: '/bibliography/' },
   { name: 'data sources', path: '/data-sources/' },
   { name: 'privacy', path: '/privacy/' },
@@ -43,13 +46,9 @@ const variants = (p) => [{ width: 1280, theme: 'light' }, { width: 1280, theme: 
 useHarness({ dir: BUILDS.production });
 
 async function axeCounts(page) {
-  // Settled first: pages fill parts after a fetch (the home page's featured design writes its links
-  // from /data/featured-designs.json), and a count taken mid-fill flips between runs.
+  // Settled first: wait for network idle, fonts, and any finite entrance animations before running axe.
   await page.waitForNetworkIdle({ idleTime: 500, timeout: 15_000 });
   await page.evaluate(() => document.fonts.ready.then(() => new Promise((r) => requestAnimationFrame(() => r()))));
-  // And no fade-in under way: the home page's legend fades in (home.css caption-in, 420 ms) once the
-  // design is written, and a contrast read mid-fade counted its faded text (color-contrast 0 → 8-10,
-  // flipping between runs). Finite animations only, so a looping one cannot hold the count.
   await page.evaluate(() => Promise.all(document.getAnimations()
     .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)
     .map((a) => a.finished.catch(() => {}))));

@@ -2,7 +2,7 @@
 type: Module
 title: Privacy page and tool credits
 description: The /privacy/ page in 11 locales, its footer link, and the consortium tool's climate, occurrence, map and search credits on /data-sources/.
-generated: { by: antigravity/deepcoder, at: 2026-12-03T12:52:37Z }
+generated: { by: antigravity/gemini-3-pro, at: 2026-12-06T15:37:21Z }
 verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-19T13:01:18Z }
   - { by: antigravity/gemini, at: 2026-11-23T12:36:40Z }
@@ -11,28 +11,28 @@ sources:
   - id: privacypage-astro
     resource: ../../src/components/PrivacyPage.astro
     title: src/components/PrivacyPage.astro
-    digest: sha256:9332b762997ea24c
-    last_modified: 2026-11-26T07:19:35Z
+    digest: sha256:161a022a5c6fd462
+    last_modified: 2026-12-06T15:09:53Z
   - id: consortium-credits-ts
     resource: ../../src/data/palette-credits.ts
     title: src/data/palette-credits.ts
-    digest: sha256:a4b2127db230c25b
-    last_modified: 2026-12-05T12:48:12Z
+    digest: sha256:196910283efd3411
+    last_modified: 2026-12-05T17:43:41Z
   - id: datasourcespage-astro
     resource: ../../src/components/DataSourcesPage.astro
     title: src/components/DataSourcesPage.astro
-    digest: sha256:b66c56571c531244
-    last_modified: 2026-11-25T18:47:20Z
+    digest: sha256:b1984373e5cca67f
+    last_modified: 2026-12-06T15:09:53Z
   - id: footer-astro
     resource: ../../src/components/Footer.astro
     title: src/components/Footer.astro
-    digest: sha256:0376f9cc58f7d532
-    last_modified: 2026-11-11T17:57:36Z
+    digest: sha256:e0effb360554f988
+    last_modified: 2026-12-06T15:18:07Z
   - id: third-party-notices-md
     resource: ../../THIRD_PARTY_NOTICES.md
     title: THIRD_PARTY_NOTICES.md
-    digest: sha256:f5a29efd004243d6
-    last_modified: 2026-11-26T21:35:42Z
+    digest: sha256:6eb8c086d49d2497
+    last_modified: 2026-12-05T13:57:47Z
   - id: wrangler-jsonc
     resource: ../../wrangler.jsonc
     title: wrangler.jsonc
@@ -86,7 +86,7 @@ The `/privacy/` page in 11 locales (owner answer 4, decision "P5 owner answers",
 # Key files
 | File | Role |
 |---|---|
-| [PrivacyPage.astro](../../src/components/PrivacyPage.astro) | The page: sections site, tool, location, contact, correction, donate, questions; each service's own privacy policy linked (Cloudflare, OSMF for Nominatim, OpenFreeMap, Google for Gmail); "Questions" links the home contact form. The header comment lists the code each claim rests on |
+| [PrivacyPage.astro](../../src/components/PrivacyPage.astro) | The page: sections site, tool, location, contact, correction, donate, questions; each service's own privacy policy linked (Cloudflare, OSMF for Nominatim, OpenFreeMap, Google for Gmail); "Questions" links `/contact/`. The header comment lists the code each claim rests on |
 | `src/pages/privacy.astro`, `src/pages/[lang]/privacy.astro` | Thin locale wrappers, the data-sources pattern |
 | [Footer.astro](../../src/components/Footer.astro) | The Privacy link (label `privacy.title`) after Contact |
 | [palette-credits.ts](../../src/data/palette-credits.ts) | `toolCredits()`: canopi-climate grid (tag from `climate-release.json`), CHELSA, Beck Köppen-Geiger, SoilGrids, WGSRPD, Natural Earth (from `climate-index.json` `credits`, as the crate publishes them), GBIF, OpenFreeMap, Nominatim |

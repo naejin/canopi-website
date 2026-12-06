@@ -5,7 +5,7 @@
 import { detectInstaller, isMacDesktop } from '../lib/installer.mjs';
 import { getDialogOpener, openDialog } from './dialogs.js';
 import { openDonate } from './donate.js';
-import { installers, textOr, version } from './page-data.js';
+import { installers, text, version } from './page-data.js';
 
 function filenameFromUrl(url) {
   if (!url) return '';
@@ -19,13 +19,13 @@ function filenameFromUrl(url) {
 function updateGratitudeTax(el, amount) {
   if (!el) return;
   if (amount === null) {
-    el.textContent = textOr('support.taxNoAmount', '66% tax deductible in France · HelloAsso emails your receipt');
+    el.textContent = text('support.taxNoAmount');
     return;
   }
   const net = (amount * 0.34).toFixed(2);
   const strong = document.createElement('strong');
   strong.textContent = `€${net}`;
-  const tail = textOr('support.taxAfter', 'after 66% French tax deduction · HelloAsso emails your receipt');
+  const tail = text('support.taxAfter');
   el.replaceChildren(strong, ` ${tail}`);
 }
 
@@ -73,8 +73,8 @@ export function initDownloads() {
       recommended.href = item.url;
       recommended.dataset.installer = key;
       recommended.dataset.triggerDl = filenameFromUrl(item.url);
-      recommended.textContent = textOr('download.recommendedBtn', '{label} · {name} ↓', {
-        label: item.label || 'Download',
+      recommended.textContent = text('download.recommendedBtn', {
+        label: item.label || text('header.download'),
         name: item.name || '',
       });
       const matchingLink = dialog.querySelector(`.os-dl[data-installer="${key}"]`);
@@ -107,8 +107,8 @@ export function initDownloads() {
     const n = activeGratitudeAmount();
     if (gCta) {
       gCta.textContent = n !== null
-        ? textOr('support.ctaAmount', 'Give €{amount}{suffix} with HelloAsso →', { amount: n, suffix: '' })
-        : textOr('support.ctaChoose', 'Choose amount on HelloAsso →');
+        ? text('support.ctaAmount', { amount: n, suffix: '' })
+        : text('support.ctaChoose');
     }
     updateGratitudeTax(gTax, n);
   }
@@ -149,7 +149,7 @@ export function initDownloads() {
       const href = target.getAttribute('href') || installers?.[key]?.url || '#';
       const filename = target.dataset.triggerDl || filenameFromUrl(href) || installers?.[key]?.name || `Canopi Desktop v${version}`;
       if (gratFile) {
-        gratFile.textContent = textOr('download.gratFile', '{filename} is downloading…', { filename });
+        gratFile.textContent = text('download.gratFile', { filename });
       }
       if (gratDirectLink) gratDirectLink.href = href;
       setView('gratitude');

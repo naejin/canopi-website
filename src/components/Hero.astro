@@ -1,5 +1,5 @@
 ---
-import { tOr, consortiumPath, type Locale } from '../i18n/utils';
+import { t, consortiumPath, type Locale } from '../i18n/utils';
 import { CANOPI_RELEASES_URL, CANOPI_VERSION } from '../data/release';
 import { WEB_URL } from '../data/site';
 
@@ -11,23 +11,23 @@ const paintingStyle = [
   `--hero-day:${painting('')}`, `--hero-night:${painting('-night')}`,
   `--hero-day-small:${painting('-1200')}`, `--hero-night-small:${painting('-night-1200')}`,
 ].join(';');
-const editionsParts = tOr('hero.meta.editions', 'Canopi Desktop v{version} & {webLink}', lang, { version: CANOPI_VERSION }).split('{webLink}');
+const editionsParts = t('hero.meta.editions', lang, { version: CANOPI_VERSION }).split('{webLink}');
 ---
 <section class="hero" id="top" aria-labelledby="hero-title">
   <div class="hero-painting" style={paintingStyle} aria-hidden="true"></div>
   <canvas class="hero-mask" id="hero-mask" aria-hidden="true"></canvas>
   <div class="wrap hero-inner">
     <img class="hero-logo hero-stagger" style="--i:0" src="/canopi-logo.svg" width="76" height="76" alt="" />
-    <h1 id="hero-title" class="hero-title hero-stagger" style="--i:1">{tOr('hero.title', 'Design living food forests.', lang)}</h1>
-    <p class="hero-lede hero-stagger" style="--i:2">{tOr('hero.lede', 'Climate-adapted plant palettes, map-based planting plans, and 45 field guides.', lang)}</p>
+    <h1 id="hero-title" class="hero-title hero-stagger" style="--i:1">{t('hero.title', lang)}</h1>
+    <p class="hero-lede hero-stagger" style="--i:2">{t('hero.lede', lang)}</p>
     <div class="hero-actions hero-stagger" style="--i:3">
-      <a class="btn btn-primary" href={consortiumPath(lang)}>{tOr('hero.cta.palette', 'Build a Plant Palette', lang)}</a>
-      <a class="btn btn-outline" href={CANOPI_RELEASES_URL} data-open-downloads>{tOr('hero.cta.getCanopi', 'Get Canopi', lang)}</a>
+      <a class="btn btn-primary" href={consortiumPath(lang)}>{t('hero.cta.palette', lang)}</a>
+      <a class="btn btn-outline" href={CANOPI_RELEASES_URL} data-open-downloads>{t('hero.cta.getCanopi', lang)}</a>
     </div>
     <p class="hero-meta hero-stagger" style="--i:4">
-      <span>{tOr('hero.meta.free', 'Free & open source', lang)}</span>
+      <span>{t('hero.meta.free', lang)}</span>
       <span>{editionsParts[0]}<a href={WEB_URL}>Canopi Web</a>{editionsParts[1] ?? ''}</span>
-      <span>{tOr('hero.meta.languages', '11 languages', lang)}</span>
+      <span>{t('hero.meta.languages', lang)}</span>
     </p>
   </div>
 

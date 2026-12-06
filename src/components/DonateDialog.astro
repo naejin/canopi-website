@@ -2,7 +2,7 @@
 // Donations in three steps: amount & frequency, HelloAsso's embedded iframe, and thank-you
 // confirmation. src/scripts/donate.js creates HelloAsso's iframe only when the dialog first opens,
 // resizes it dynamically via HelloAsso postMessage events, and opens step "thanks" on completion.
-import { t, tOr, type Locale } from '../i18n/utils';
+import { t, type Locale } from '../i18n/utils';
 import { DONATION_AMOUNTS, HELLOASSO_FORM_URL, HELLOASSO_WIDGET_URL } from '../data/site';
 
 interface Props { lang: Locale; }
@@ -15,7 +15,7 @@ const defaultNet = (defaultAmount * 0.34).toFixed(2);
 <dialog class="canopi-dialog" data-donate-dialog data-step="amount" data-frequency="once" aria-labelledby="don-title">
   <div class="dlg-head">
     <div>
-      <p class="dlg-eyebrow">{tOr('donate.eyebrow', 'Association loi 1901 · 0% Fees', lang)}</p>
+      <p class="dlg-eyebrow">{t('donate.eyebrow', lang)}</p>
       <h2 id="don-title">{t('donate.title', lang)}</h2>
     </div>
     <button type="button" class="dlg-close" data-close-dialog aria-label={t('dialog.close', lang)}>
@@ -28,7 +28,7 @@ const defaultNet = (defaultAmount * 0.34).toFixed(2);
   <div class="dlg-body">
     <form class="donate-amount-stack" data-donate-amount>
       <p class="small dlg-intro">
-        {tOr('donate.body', '100% of your donation goes to Canopi — funding botanical data, climate grids, and open-source development.', lang)}
+        {t('donate.body', lang)}
       </p>
 
       <div class="freq-tabs" role="group" aria-label={t('donate.frequency', lang)}>
@@ -41,7 +41,7 @@ const defaultNet = (defaultAmount * 0.34).toFixed(2);
         {amounts.map((amount) => (
           <button type="button" class="amt-btn tnum" aria-pressed={amount === defaultAmount ? 'true' : 'false'} data-damt={String(amount)}>€{amount}</button>
         ))}
-        <button type="button" class="amt-btn" aria-pressed="false" data-damt="other">{tOr('support.other', 'Other', lang)}</button>
+        <button type="button" class="amt-btn" aria-pressed="false" data-damt="other">{t('support.other', lang)}</button>
       </div>
 
       <div class="custom-amt-wrap" data-d-custom-wrap hidden>
@@ -51,13 +51,13 @@ const defaultNet = (defaultAmount * 0.34).toFixed(2);
 
       <div class="donate-cta-stack">
         <button type="submit" class="btn btn-primary" data-d-cta>
-          {tOr('donate.continueAmount', 'Continue to HelloAsso · €{amount}{suffix} →', lang, { amount: String(defaultAmount), suffix: '' })}
+          {t('donate.continueAmount', lang, { amount: String(defaultAmount), suffix: '' })}
         </button>
         <p class="tax-readout tnum" data-d-tax aria-live="polite">
-          <strong>€{defaultNet}</strong> {tOr('support.taxAfter', 'after 66% French tax deduction · HelloAsso emails your receipt', lang)}
+          <strong>€{defaultNet}</strong> {t('support.taxAfter', lang)}
         </p>
         <p class="support-note">
-          {tOr('support.checkoutNote', 'Secure HelloAsso checkout (French & English) · Card, Apple Pay & Google Pay · No account required', lang)}
+          {t('support.checkoutNote', lang)}
         </p>
       </div>
     </form>
@@ -65,8 +65,8 @@ const defaultNet = (defaultAmount * 0.34).toFixed(2);
     <div class="donate-pay-stack" data-donate-pay>
       <div class="ha-frame-box">
         <div class="ha-frame-head">
-          <span>HelloAsso · {tOr('donate.checkoutLabel', 'Secure Checkout', lang)}</span>
-          <span>{tOr('donate.zeroFees', '0% platform fees', lang)}</span>
+          <span>HelloAsso · {t('donate.checkoutLabel', lang)}</span>
+          <span>{t('donate.zeroFees', lang)}</span>
         </div>
         <p class="ha-frame-summary tnum" data-ha-summary></p>
         {lang !== 'fr' && lang !== 'en' && <p class="small muted donate-language">{t('donate.language', lang)}</p>}
@@ -75,7 +75,7 @@ const defaultNet = (defaultAmount * 0.34).toFixed(2);
           <p class="muted small donate-status" data-donate-status>{t('donate.loading', lang)}</p>
         </div>
         <div class="ha-actions">
-          <button type="button" class="quiet-link" data-donate-back>← {tOr('donate.backShort', 'Change amount', lang)}</button>
+          <button type="button" class="quiet-link" data-donate-back>← {t('donate.backShort', lang)}</button>
           <a class="inline-link donate-open" href={HELLOASSO_FORM_URL} target="_blank" rel="noopener">{t('donate.open', lang)} <span aria-hidden="true">↗</span></a>
         </div>
       </div>
@@ -85,7 +85,7 @@ const defaultNet = (defaultAmount * 0.34).toFixed(2);
       <h3>{t('donate.thanksTitle', lang)}</h3>
       <p class="small">{t('donate.thanksText', lang)}</p>
       <div>
-        <button type="button" class="quiet-link" data-close-dialog>{tOr('donate.done', 'Done', lang)}</button>
+        <button type="button" class="quiet-link" data-close-dialog>{t('donate.done', lang)}</button>
       </div>
     </div>
   </div>

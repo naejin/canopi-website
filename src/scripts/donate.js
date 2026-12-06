@@ -5,7 +5,7 @@
 // step: going back to change it starts a fresh form. HelloAsso posts { height } / { frameHeight }
 // to resize the iframe dynamically, and posts `payment_completed` / `purchase` when complete.
 import { openDialog } from './dialogs.js';
-import { text, textOr } from './page-data.js';
+import { text } from './page-data.js';
 
 const HELLOASSO = 'https://www.helloasso.com';
 const SLOW_MS = 10000;
@@ -21,13 +21,13 @@ function normalizeFreq(value) {
 function updateTaxReadout(el, amount, suffix) {
   if (!el) return;
   if (amount === null) {
-    el.textContent = textOr('support.taxNoAmount', '66% tax deductible in France · HelloAsso emails your receipt');
+    el.textContent = text('support.taxNoAmount');
     return;
   }
   const net = (amount * 0.34).toFixed(2);
   const strong = document.createElement('strong');
   strong.textContent = `€${net}${suffix}`;
-  const tail = textOr('support.taxAfter', 'after 66% French tax deduction · HelloAsso emails your receipt');
+  const tail = text('support.taxAfter');
   el.replaceChildren(strong, ` ${tail}`);
 }
 
@@ -89,20 +89,20 @@ export function initDonate() {
     dialog.dataset.frequency = dFreq;
     if (customWrap) customWrap.hidden = dAmt !== 'other';
     const n = activeAmount();
-    const suffix = dFreq === 'monthly' ? textOr('support.perMonth', '/month') : '';
+    const suffix = dFreq === 'monthly' ? text('support.perMonth') : '';
     if (cta) {
       cta.textContent = n !== null
-        ? textOr('donate.continueAmount', 'Continue to HelloAsso · €{amount}{suffix} →', { amount: n, suffix })
-        : textOr('donate.continueDefault', 'Continue to HelloAsso →');
+        ? text('donate.continueAmount', { amount: n, suffix })
+        : text('donate.continueDefault');
     }
     updateTaxReadout(taxReadout, n, suffix);
     if (haSummary) {
       const label = dFreq === 'monthly'
-        ? textOr('donate.summaryMonthly', 'Monthly gift')
-        : textOr('donate.summaryOnce', 'One-time gift');
+        ? text('donate.summaryMonthly')
+        : text('donate.summaryOnce');
       haSummary.textContent = n !== null
-        ? textOr('donate.summaryAmount', '{label} of €{amount}{suffix} to Canopi', { label, amount: n, suffix })
-        : textOr('donate.summaryDefault', '{label} to Canopi', { label });
+        ? text('donate.summaryAmount', { label, amount: n, suffix })
+        : text('donate.summaryDefault', { label });
     }
   }
 

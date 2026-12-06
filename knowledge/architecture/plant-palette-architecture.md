@@ -4,12 +4,12 @@ title: Plant palette architecture
 description: "Target architecture of the Plant palette redesign: layers and modules, one owner per concept (place, verdict, holes, pictures, colour tokens), data flow, what is computed where, reuse and deletions, link v5 and storage, failure states, and the formats that outlive the code."
 tags: [consortium, architecture]
 status: draft
-generated: { by: antigravity/deepcoder, at: 2026-12-03T12:52:44Z }
+generated: { by: antigravity/gemini-3-pro, at: 2026-12-06T15:38:40Z }
 verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-19T13:01:20Z }
   - { by: antigravity/gemini, at: 2026-11-23T18:52:34Z }
-  - { by: antigravity/gemini-3-pro, at: 2026-11-23T22:35:45Z }
   - { by: antigravity/gemini-2.5-pro, at: 2026-12-04T10:32:04Z }
+  - { by: antigravity/gemini-3-pro, at: 2026-12-06T15:38:30Z }
 sources:
   - id: decisions-consortium-v2-architecture
     resource: /decisions/consortium-v2-architecture.md
@@ -50,8 +50,8 @@ sources:
   - id: check-built-site-mjs
     resource: ../../scripts/check-built-site.mjs
     title: scripts/check-built-site.mjs
-    digest: sha256:81df0add3e5a1aa4
-    last_modified: 2026-12-03T11:38:39Z
+    digest: sha256:e0f8382737ad2dbe
+    last_modified: 2026-12-06T15:32:07Z
   - id: consortium-boundary-test-mjs
     resource: ../../scripts/palette-boundary.test.mjs
     title: scripts/palette-boundary.test.mjs
@@ -101,7 +101,7 @@ sources:
     resource: ../../src/islands/palette/data/sqlite-source.ts
     title: src/islands/palette/data/sqlite-source.ts
     digest: sha256:dc246d5c351135f7
-    last_modified: 2026-12-04T10:28:15Z
+    last_modified: 2026-12-04T10:41:42Z
   - id: focus-ts
     resource: ../../src/islands/palette/focus.ts
     title: src/islands/palette/focus.ts
@@ -290,8 +290,8 @@ sources:
   - id: tokens-css
     resource: ../../src/styles/tokens.css
     title: src/styles/tokens.css
-    digest: sha256:5904dfe7a22498b0
-    last_modified: 2026-11-25T18:47:20Z
+    digest: sha256:977bdc54d8f9d9d2
+    last_modified: 2026-12-06T15:09:53Z
   - id: palette-tsx
     resource: ../../src/islands/palette/views/palette/Palette.tsx
     title: src/islands/palette/views/palette/Palette.tsx

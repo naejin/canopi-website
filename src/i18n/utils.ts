@@ -36,16 +36,6 @@ export function t(key: string, lang: Locale, replacements?: Record<string, strin
   let value = translations[lang]?.[key] ?? translations.en[key] ?? key;
   if (replacements) {
     for (const [k, v] of Object.entries(replacements)) {
-      value = value.replace(`{${k}}`, v);
-    }
-  }
-  return value;
-}
-
-export function tOr(key: string, fallback: string, lang: Locale, replacements?: Record<string, string>): string {
-  let value = translations[lang]?.[key] ?? translations.en[key] ?? fallback;
-  if (replacements) {
-    for (const [k, v] of Object.entries(replacements)) {
       value = value.replaceAll(`{${k}}`, v);
     }
   }

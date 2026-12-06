@@ -5,15 +5,15 @@ description: Astro routes; thin per-locale wrappers around components, the prere
 resource: ../../src/pages
 tags: [module]
 status: stable
-generated: { by: antigravity/gemini-4-neon, at: 2026-11-25T11:40:02Z }
+generated: { by: antigravity/gemini-3-pro, at: 2026-12-06T15:37:21Z }
 verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-10-27T21:39:27Z }
 sources:
   - id: pages
     resource: ../../src/pages
     title: src/pages/
-    digest: sha256:fdbd44c1e888d89c
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:f5c636a6c10f0987
+    last_modified: 2026-12-06T15:09:53Z
   - id: version-json-ts
     resource: ../../src/pages/version.json.ts
     title: src/pages/version.json.ts
@@ -38,10 +38,13 @@ Map URLs to components for all 11 locales. Pages hold no markup or logic of thei
 | `/bibliography/`, `/{lang}/bibliography/` | [bibliography.astro](../../src/pages/bibliography.astro), `[lang]/bibliography.astro` | `BibliographyPage.astro` |
 | `/data-sources/`, `/{lang}/data-sources/` | [data-sources.astro](../../src/pages/data-sources.astro), `[lang]/data-sources.astro` | `DataSourcesPage.astro`: a link to the repository's `THIRD_PARTY_NOTICES.md` (code licences; `dataSources.notices`), the source credits, the consortium tool's credits (`data-credit` rows, see [Privacy page and tool credits](/modules/privacy-and-credits.md)), the TRY citation, the guidelines line and every dataset row as static HTML |
 | `/privacy/`, `/{lang}/privacy/` | [privacy.astro](../../src/pages/privacy.astro), `[lang]/privacy.astro` | `PrivacyPage.astro`, see [Privacy page and tool credits](/modules/privacy-and-credits.md) |
-| `/contact/sent/`, `/contact/failed/` (+ `/{lang}/`) | `contact/*.astro`, `[lang]/contact/*.astro` | `ContactResult.astro` |
+| `/contact/`, `/{lang}/contact/` | `contact/index.astro`, `[lang]/contact/index.astro` | `ContactPage.astro` (standalone contact page; included in sitemap) |
+| `/contact/sent/`, `/contact/failed/` (+ `/{lang}/`) | `contact/*.astro`, `[lang]/contact/*.astro` | `ContactResult.astro` (`noindex`, excluded from sitemap) |
 | `/guides/`, `/fr/guides/` | [guides/index.astro](../../src/pages/guides/index.astro), `[lang]/guides/index.astro` | `GuidesIndex.astro` |
+| `/guides/plant-palette/`, `/fr/guides/plant-palette/` | `guides/plant-palette.astro`, `[lang]/guides/plant-palette.astro` | `TutorialPalette.astro` (Tutorial 01; `[lang]` exports `fr` only) |
+| `/guides/canopi-app/`, `/fr/guides/canopi-app/` | `guides/canopi-app.astro`, `[lang]/guides/canopi-app.astro` | `TutorialApp.astro` (Tutorial 02; `[lang]` exports `fr` only) |
 | `/guides/<slug>/`, `/fr/guides/<slug>/` | `guides/[slug].astro`, `[lang]/guides/[slug].astro` | `GuideLayout.astro` |
-| `/palette/`, `/{lang}/palette/` (the 10 others, French included: owner, 2026-10-29) | [palette.astro](../../src/pages/palette.astro), `[lang]/palette.astro` | `PalettePage.astro`, see [Consortium page](/modules/consortium-page.md); moved from `/consortium/` in PP-B commit 0b ([decision row "Plant palette name"](/decisions/consortium-user-decisions.md)); the old paths are 22 `301` lines in `public/_redirects` (query kept, the fragment kept by the browser) |
+| `/palette/`, `/{lang}/palette/` (the 10 others, French included: owner, 2026-10-29) | [palette.astro](../../src/pages/palette.astro), `[lang]/palette.astro` | `PalettePage.astro`, see [Consortium page](/modules/consortium-page.md); moved from `/consortium/` in PP-B commit 0b ([decision row "Plant palette name"](/decisions/consortium-user-decisions.md)); old `/consortium/` paths answer 404 |
 | `/version.json` | [version.json.ts](../../src/pages/version.json.ts) | The version marker (E3): `{ sha, built_at, node }`, prerendered in workerd; `sha` from `WORKERS_CI_COMMIT_SHA`, else `GITHUB_SHA`, else the checkout's `.git/HEAD` (a detached sha, or the loose ref of master or deploy, read with `import.meta.glob`), else null; `node` from `npm_config_user_agent`, else null; anything not a 40-hex sha or plain version becomes null. CI's `live` job polls it; `public/_headers` serves it `no-store`; `check-built-site.mjs` checks its shape. See [CI, hooks and the deploy gate](/runbooks/ci-and-deploy-gate.md) |
 | `POST /api/contact` | `api/contact.ts` | `handleContact(request, env)` |
 | `POST /api/correction` | `api/correction.ts` | `handleCorrection(request, env)` (the consortium tool's "Suggest a correction"; see [src/lib](/modules/src-lib.md)) |
@@ -59,6 +62,6 @@ Map URLs to components for all 11 locales. Pages hold no markup or logic of thei
 
 - `/version.json` exists once, not per locale (no `[lang]/` twin).
 - Everything is static except `/api/contact` and `/api/correction`, which run in the `projectcanopi` Worker.
-- Contact result pages are `noindex` and kept out of the sitemap (checked by `scripts/check-built-site.mjs`).
+- Contact result pages (`/contact/sent/`, `/contact/failed/`) are `noindex` and kept out of the sitemap (while `/contact/` is in the sitemap, checked by `scripts/check-built-site.mjs`).
 - Adding a page means adding both the root file and the `[lang]/` twin.
 - Exception: Field Guide routes exist in English and French only; the `[lang]/guides/` pages return `fr` alone from `getStaticPaths()` and pass `alternates` so hreflang lists en, fr and x-default.

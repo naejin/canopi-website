@@ -3,7 +3,7 @@ type: Architecture Decision
 title: Climate UX
 description: Every page that changes with the climate uses the app's seven zones, one stored choice set from an on-page chip, and one badge, and it reorders and marks content but never hides it.
 tags: [decision, climate, i18n]
-generated: { by: antigravity/deepcoder, at: 2026-12-03T12:53:17Z }
+generated: { by: antigravity/gemini-3-pro, at: 2026-12-06T15:37:20Z }
 verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-17T07:52:36Z }
   - { by: antigravity/gemini-3-pro, at: 2026-11-23T22:35:50Z }
@@ -37,18 +37,18 @@ sources:
   - id: base-astro
     resource: ../../src/layouts/Base.astro
     title: src/layouts/Base.astro
-    digest: sha256:44c049911b38bbe1
-    last_modified: 2026-11-11T03:28:04Z
+    digest: sha256:81360e402f93812d
+    last_modified: 2026-12-06T15:09:53Z
   - id: global-css
     resource: ../../src/styles/global.css
     title: src/styles/global.css
-    digest: sha256:e943dc966bfa866d
-    last_modified: 2026-11-25T18:47:20Z
+    digest: sha256:71502285dc577a25
+    last_modified: 2026-12-06T15:09:53Z
   - id: homepage-test-mjs
     resource: ../../scripts/homepage.test.mjs
     title: scripts/homepage.test.mjs
-    digest: sha256:0e56345cbcdaf5ac
-    last_modified: 2026-11-25T18:47:20Z
+    digest: sha256:4c9cd574a110d217
+    last_modified: 2026-12-06T15:28:17Z
   - id: guides-test-mjs
     resource: ../../scripts/guides.test.mjs
     title: scripts/guides.test.mjs
@@ -91,10 +91,7 @@ coherent way to say which climate a piece of advice is for, everywhere it matter
   zones in `src/data/climates.ts` order with their descriptions and example cities (on phones, the
   descriptions sit in one "What the climates mean" disclosure); a zone with no list yet stays
   choosable and says "Not covered yet", naming the covered ones. The country is a separate, optional
-  setting for invasive warnings only (see [Consortium page](/modules/consortium-page.md)). The home
-  section's note names the covered climates in every locale (`homepage.test.mjs` ties it to
-  the installed index's `climates`: four since `r-b7fb536f9cfd0700`, tropical, arid, Mediterranean
-  and temperate).
+  setting for invasive warnings only (see [Consortium page](/modules/consortium-page.md)).
 - **Hemisphere is separate.** Guides say seasons, not months; the climate choice does not imply a hemisphere.
 - **Later:** the app could share the same preference; not done yet.
 

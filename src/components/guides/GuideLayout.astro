@@ -16,7 +16,7 @@ import { guideComponents } from './index';
 import { publishedGuides, slugOf, type GuideEntry } from '../../lib/guides';
 import { editionFor, themes } from '../../data/bibliography';
 import { languageNames } from '../../i18n/utils';
-import { formatDate, gt, gtOr, guideLocales, guidePath, guidesPath, topicForDomain, type GuideLang } from '../../i18n/guides';
+import { formatDate, gt, guideLocales, guidePath, guidesPath, topicForDomain, type GuideLang } from '../../i18n/guides';
 interface Props { entry: GuideEntry; lang: GuideLang; }
 const { entry, lang } = Astro.props;
 const { Content, headings } = await render(entry);
@@ -101,10 +101,10 @@ const tocList = toc.map((h) => ({ href: `#${h.slug}`, text: h.text }));
               {next && <a class="guide-pager-next" href={guidePath(slugOf(next), lang)} rel="next"><span>{gt('guide.next', lang)} →</span><strong>{next.data.title}</strong></a>}
             </nav>
           )}
-          <aside class="guide-support" aria-label={gtOr('guide.support.label', 'Support Canopi', lang)}>
-            <p class="guide-support-copy">{gtOr('guide.support.text', 'Canopi is free, ad-free, and funded by readers like you.', lang)}</p>
+          <aside class="guide-support" aria-label={gt('guide.support.label', lang)}>
+            <p class="guide-support-copy">{gt('guide.support.text', lang)}</p>
             <button type="button" class="guide-support-cta" data-open-donate data-donate-amount="10" data-donate-freq="once">
-              {gtOr('guide.support.cta', 'Chip in €10 via HelloAsso →', lang)}
+              {gt('guide.support.cta', lang)}
             </button>
           </aside>
         </footer>

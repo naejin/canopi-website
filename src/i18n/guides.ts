@@ -13,19 +13,13 @@ export const guideDomains = ['seeds', 'crops', 'soil', 'perennials', 'seasons', 
 export type GuideDomain = (typeof guideDomains)[number];
 const strings: Record<GuideLang, Record<string, string>> = { en, fr };
 
-export const isGuideLang = (lang: string | undefined): lang is GuideLang => guideLocales.includes(lang as GuideLang);
+const isGuideLang = (lang: string | undefined): lang is GuideLang => guideLocales.includes(lang as GuideLang);
 // A guide component's language, from the page URL (Astro.currentLocale): /fr/guides/… is French.
 export const guideLangOf = (locale: string | undefined): GuideLang => (locale === 'fr' ? 'fr' : 'en');
 
 export function gt(key: string, lang: GuideLang, replacements?: Record<string, string | number>): string {
   let value = strings[lang][key];
   if (value === undefined) throw new Error(`src/i18n/guides/${lang}.json: missing "${key}"`);
-  for (const [k, v] of Object.entries(replacements ?? {})) value = value.replaceAll(`{${k}}`, String(v));
-  return value;
-}
-
-export function gtOr(key: string, fallback: string, lang: GuideLang, replacements?: Record<string, string | number>): string {
-  let value = strings[lang][key] ?? fallback;
   for (const [k, v] of Object.entries(replacements ?? {})) value = value.replaceAll(`{${k}}`, String(v));
   return value;
 }

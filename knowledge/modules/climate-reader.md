@@ -2,13 +2,13 @@
 type: Module
 title: Climate reader
 description: The canopi-climate v0.2 tile reader in src/lib/climate/ and its installer, which serves the tiles under /data/climate/ for the consortium page's location lookup.
-generated: { by: antigravity/gemini-2.5-pro, at: 2026-12-04T10:31:15Z }
+generated: { by: antigravity/gemini-3-pro, at: 2026-12-06T15:38:43Z }
 verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-19T13:01:17Z }
   - { by: antigravity/gemini, at: 2026-11-23T12:36:29Z }
-  - { by: antigravity/gemini-3-pro, at: 2026-11-23T22:35:55Z }
   - { by: antigravity/deepcoder, at: 2026-12-03T12:53:07Z }
   - { by: antigravity/gemini-2.5-pro, at: 2026-12-04T13:07:58Z }
+  - { by: antigravity/gemini-3-pro, at: 2026-12-06T15:38:34Z }
 sources:
   - id: index-ts
     resource: ../../src/lib/climate/index.ts
@@ -43,8 +43,8 @@ sources:
   - id: check-built-site-mjs
     resource: ../../scripts/check-built-site.mjs
     title: scripts/check-built-site.mjs
-    digest: sha256:81df0add3e5a1aa4
-    last_modified: 2026-12-03T11:38:39Z
+    digest: sha256:e0f8382737ad2dbe
+    last_modified: 2026-12-06T15:32:07Z
   - id: headers
     resource: ../../public/_headers
     title: public/_headers
@@ -58,8 +58,8 @@ sources:
   - id: package-json
     resource: ../../package.json
     title: package.json
-    digest: sha256:6f079a627d4744da
-    last_modified: 2026-12-04T12:55:42Z
+    digest: sha256:02d8d94a8137d5c7
+    last_modified: 2026-12-05T13:57:47Z
   - id: climate-integration-mjs
     resource: ../../scripts/climate-integration.mjs
     title: scripts/climate-integration.mjs
@@ -68,8 +68,8 @@ sources:
   - id: astro-config-mjs
     resource: ../../astro.config.mjs
     title: astro.config.mjs
-    digest: sha256:d81db749920dbf09
-    last_modified: 2026-12-04T12:55:42Z
+    digest: sha256:189c352a03e827de
+    last_modified: 2026-12-06T15:09:53Z
   - id: consortium-grid-check-mjs
     resource: ../../scripts/palette-grid-check.mjs
     title: scripts/palette-grid-check.mjs

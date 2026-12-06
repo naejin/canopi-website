@@ -4,7 +4,7 @@ title: canopi-website
 description: Astro marketing site for projectcanopi.com, the home of the Canopi agroecological design app, deployed by Cloudflare Workers Builds from the deploy branch, which CI moves to master only when it is green.
 tags: [project]
 status: stable
-generated: { by: antigravity/deepcoder, at: 2026-12-03T12:53:19Z }
+generated: { by: antigravity/gemini-3-pro, at: 2026-12-06T15:37:22Z }
 verified:
   - { by: claude/opus-5.5, at: 2026-11-06T00:33:35Z }
   - { by: claude-code/claude-opus-5-5, at: 2026-11-19T14:15:31Z }
@@ -21,8 +21,8 @@ sources:
   - id: package-json
     resource: ../../package.json
     title: package.json
-    digest: sha256:6f079a627d4744da
-    last_modified: 2026-12-04T12:55:42Z
+    digest: sha256:02d8d94a8137d5c7
+    last_modified: 2026-12-05T13:57:47Z
   - id: agents-md
     resource: ../../AGENTS.md
     title: AGENTS.md
@@ -42,7 +42,7 @@ sources:
     resource: ../../.github/workflows/ci.yml
     title: .github/workflows/ci.yml
     digest: sha256:106dd847e99bb4f6
-    last_modified: 2026-12-04T12:57:29Z
+    last_modified: 2026-12-04T13:08:05Z
   - id: node-version
     resource: ../../.node-version
     title: .node-version
@@ -57,7 +57,7 @@ sources:
 
 # Purpose
 
-The public website of Canopi, an open-source agroecological design app run by a non-profit association. Visitors (growers, designers, the agroecology community) learn what Canopi is, download Canopi Desktop for their OS, open Canopi Web at `web.projectcanopi.com`, see what the app does and browse featured designs, read a curated bibliography and practical Field Guides (English and French), make a plant palette for their site and climate (the beta "Plant palette" tool at `/palette/`, with a "Suggest a correction" form for its plant data), and contact or donate to the project. [^readme]
+The public website of Canopi, an open-source agroecological design app run by a non-profit association. Visitors (growers, designers, the agroecology community) learn what Canopi is, download Canopi Desktop for their OS, open Canopi Web at `web.projectcanopi.com`, follow Tutorials 01–02 and read a curated bibliography and 45 practical Field Guides (English and French), make a plant palette for their site and climate (the beta "Plant Palette" tool at `/palette/`, with a "Suggest a correction" form for its plant data), and contact (`/contact/`) or donate to the project via HelloAsso. [^readme]
 
 # Tech stack
 
@@ -72,7 +72,7 @@ The public website of Canopi, an open-source agroecological design app run by a 
 
 - `src/components/`, `src/layouts/Base.astro`, `src/styles/`: markup and styles.
 - [src/pages](/modules/src-pages.md): routes.
-- [src/data](/modules/src-data.md): release links, site links, network, bibliography, guide glossary and crop table.
+- [src/data](/modules/src-data.md): release links, site links, bibliography, guide glossary and crop table.
 - [Field Guides](/modules/field-guides.md): `src/content/guides/`, `src/components/guides/`, `src/styles/guides.css`.
 - [src/i18n](/modules/src-i18n.md): translations and `t()`.
 - [src/lib](/modules/src-lib.md): framework-free logic (contact and correction handlers, installer detection, TRY list and source credits parsers, the consortium data core).

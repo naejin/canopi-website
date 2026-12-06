@@ -46,7 +46,7 @@ if (existsSync(creditsPath)) assert.equal(createHash('sha256').update(readFileSy
 const creditRows = [...credits.used, ...credits.held];
 // A rendered field back to its text: the tags go, and the entities Astro writes become characters once.
 const plainText = (html) => html.replace(/<[^>]*>/g, '').replace(/&(amp|lt|gt|quot|#39|#x27);/g, (_, name) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", '#x27': "'" })[name]);
-const assetLinks = (html) => [...html.matchAll(/(?:src|href)="(\/(?:_astro|fonts|hero|home|og|data)\/[^"?#]+)"/g)].map((m) => m[1]);
+const assetLinks = (html) => [...html.matchAll(/(?:src|href)="(\/(?:_astro|fonts|hero|guides|og|data)\/[^"?#]+)"/g)].map((m) => m[1]);
 
 for (const lang of locales) {
   const dir = lang === 'en' ? '' : lang;
@@ -59,9 +59,9 @@ for (const lang of locales) {
   assert.ok(!/github\.com\/opencanopi\/canopi\/releases\/download\/v[^/]+\/Canopi_/.test(html), `${lang}: stale versioned installer URL`);
   assert.ok(html.includes('id="download-dialog"'), lang);
   assert.ok(html.includes('data-donate-dialog'), `${lang}: donate dialog`);
-  assert.ok(html.includes('https://ecosystemrestorationcommunities.org/'), lang);
-  assert.ok(html.includes('https://www.ecosystemrestorationfriends.com/'), lang);
-  assert.ok(/<form[^>]*method="post"[^>]*action="\/api\/contact"/.test(html), `${lang}: contact form`);
+  const contactPage = readFileSync(join(root, dir, 'contact', 'index.html'), 'utf8');
+  assert.ok(/<form[^>]*method="post"[^>]*action="\/api\/contact"/.test(contactPage), `${lang}: contact form on /contact/`);
+  for (const path of assetLinks(contactPage)) assert.ok(existsSync(join(root, path)), `Missing asset on /contact/: ${path}`);
   assert.ok(!/<video|orchard-screenshot|demo-canopi|design-proposal|screenshot-light\.png|fonts\.googleapis/.test(html), `${lang}: stale source`);
   // The painting for each theme and size, chosen by CSS from these variables.
   for (const variant of ['', '-night', '-1200', '-night-1200']) {
@@ -81,7 +81,7 @@ for (const lang of locales) {
   const bibliography = readFileSync(join(root, dir, 'bibliography', 'index.html'), 'utf8');
   assert.ok(bibliography.includes(`lang="${lang}"`) && bibliography.includes('<h1 id="bibliography-title"'), `${lang}: bibliography page`);
   assert.ok(bibliography.includes('class="bibliography-themes"'), `${lang}: bibliography theme links`);
-  assert.ok((bibliography.match(/class="book"/g) ?? []).length > (html.match(/class="book"/g) ?? []).length, `${lang}: the home page shows fewer books than the bibliography page`);
+  assert.ok((bibliography.match(/class="book"/g) ?? []).length > 0, `${lang}: bibliography shows books`);
   for (const other of locales) {
     const href = `https://projectcanopi.com${other === 'en' ? '' : `/${other}`}/bibliography/`;
     assert.ok(bibliography.includes(`hreflang="${other}" href="${href}"`), `${lang}: bibliography alternate ${other}`);
@@ -142,7 +142,9 @@ for (const path of files(root)) {
     assert.ok(!/Plants For A Future|\bPFAF\b/.test(text), `forbidden botanical source label in ${path}`);
   }
 }
-assert.ok(!readFileSync(join(root, 'sitemap-0.xml'), 'utf8').includes('/contact/'), 'contact result pages stay out of the sitemap');
+const sitemapXml = readFileSync(join(root, 'sitemap-0.xml'), 'utf8');
+assert.ok(!sitemapXml.includes('/contact/sent/') && !sitemapXml.includes('/contact/failed/'), 'contact result pages stay out of the sitemap');
+assert.ok(sitemapXml.includes('<loc>https://projectcanopi.com/contact/</loc>'), 'contact page is in the sitemap');
 
 // ---------- Field Guides ----------
 // English at /guides/, French at /fr/guides/, no other locale (knowledge/decisions/field-guides-architecture.md).
@@ -266,9 +268,9 @@ for (const lang of locales) {
 }
 
 // ---------- Navigation ----------
-// The header: inline links from 640px (Guides, Books, Donate, language, theme), and below 640px a Menu
-// panel with every link (Guides, Books, Donate, Discord, Contact, the 11 languages). Docs shows only when
-// DOCS_URL is set; Discord is never inline.
+// The header: inline links from 640px (Plant Palette, Field Guides, Download, Donate, language, theme),
+// and below 640px a Menu panel with every link (Plant Palette, Field Guides, Books, Download, Donate,
+// Discord, Contact, the 11 languages). Docs shows only when DOCS_URL is set; Discord and Books are never inline.
 const site = readFileSync('src/data/site.ts', 'utf8');
 const docsUrl = site.match(/DOCS_URL: string \| null = '([^']+)'/)?.[1];
 const discordFor = (lang) => (lang === 'fr' ? 'https://discord.gg/7wq9HsBdsc' : 'https://discord.gg/k7bsyjD9b8');
@@ -292,18 +294,21 @@ function checkHeader(html, lang, path, from, alternates = locales) {
   const { panel, inline } = headerOf(html, from);
   const books = localized('/bibliography/', lang);
   for (const [part, where] of [[inline, 'inline'], [panel, 'menu']]) {
-    assert.ok(linkTo(part, guidesFor(lang)), `${from}: ${where} Guides link`);
-    assert.ok(linkTo(part, books), `${from}: ${where} Books link`);
+    assert.ok(linkTo(part, consortiumPath(lang)), `${from}: ${where} Plant Palette link`);
+    assert.ok(linkTo(part, guidesFor(lang)), `${from}: ${where} Field Guides link`);
+    assert.ok(/data-open-downloads/.test(part), `${from}: ${where} Download trigger`);
     assert.ok(/<button[^>]*data-open-donate/.test(part), `${from}: ${where} Donate button`);
-    assert.ok(linkTo(part, consortiumPath(lang)), `${from}: ${where} consortium tool link`);
     // The language list: the same page in each locale, else the English page.
     for (const other of locales) {
       const target = pathIn(alternates.includes(other) ? other : 'en');
       assert.ok(new RegExp(`<a\\b[^>]*\\shref="${target}"[^>]*\\slang="${other}"`).test(part), `${from}: ${where} language link ${other} → ${target}`);
     }
   }
+  assert.ok(linkTo(panel, books), `${from}: menu Books link`);
+  const navLinks = inline.match(/<div class="nav-links">[\s\S]*?<\/div>/)?.[0] ?? '';
+  assert.ok(!linkTo(navLinks, books), `${from}: Books is not inline in the header`);
   assert.ok(linkTo(panel, discordFor(lang)), `${from}: menu Discord link`);
-  assert.ok(linkTo(panel, `${localized('/', lang)}#contact`), `${from}: menu Contact link`);
+  assert.ok(linkTo(panel, localized('/contact/', lang)), `${from}: menu Contact link`);
   assert.ok(!inline.includes('discord.gg'), `${from}: Discord is not inline in the header`);
   const docs = `>${JSON.parse(readFileSync(`src/i18n/translations/${lang}.json`, 'utf8'))['header.docs']}<`;
   assert.ok(!inline.includes(docs), `${from}: Docs is not inline`);
@@ -316,34 +321,25 @@ for (const lang of locales) {
   const dir = lang === 'en' ? '' : lang;
   const home = readFileSync(join(root, dir, 'index.html'), 'utf8');
   checkHeader(home, lang, '/', `${lang} home`);
-  // The hero: its proof line and what each edition is for.
-  assert.ok(/class="hero-proof"/.test(home) && /class="hero-editions"/.test(home), `${lang}: the hero's proof line and editions note`);
-  // What the app does: captures in this language, one per theme, and no sign of the old map.
-  const what = home.match(/<section class="section what"[\s\S]*?<\/section>/)?.[0];
-  assert.ok(what, `${lang}: the What you can do section`);
-  for (const name of ['map', 'map-phone', 'catalog', 'calendar']) for (const theme of ['light', 'dark']) {
-    const path = `/home/${lang}/${name}-${theme}.webp`;
-    assert.ok(what.includes(path) && existsSync(join(root, path)), `${lang}: ${path}`);
+  // North Star homepage bands: hero, editorial spread (#tools, #strata-svg, #canopy-svg), guides ToC (#guides), and HelloAsso support band (#support, .support-band).
+  for (const marker of ['class="hero"', 'id="tools"', 'id="strata-svg"', 'id="canopy-svg"', 'id="guides"', 'id="support"', 'class="support-band"']) {
+    assert.ok(home.includes(marker), `${lang}: North Star home renders ${marker}`);
   }
   assert.ok(!home.includes('data-finder-map') && !existsSync(join(root, 'vendor')), `${lang}: the design map is gone`);
-  // The list of designs: its slot and the string the script needs.
-  assert.ok(/data-design-list/.test(home) && home.includes('design.choiceMeta'), `${lang}: the design list and its string`);
-  // Ways in: the entry guides, the guides index and the consortium tool.
-  const learn = home.match(/<section class="section learn"[\s\S]*?<\/section>/)?.[0];
-  assert.ok(learn, `${lang}: the Learn and try section`);
-  for (const slug of ['food-forest', 'living-soil', 'landrace-gardening']) assert.ok(linkTo(learn, guideFor(slug, lang)), `${lang}: the section links to ${guideFor(slug, lang)}`);
-  assert.ok(linkTo(learn, guidesFor(lang)), `${lang}: the section links to the guides index`);
-  assert.ok(linkTo(learn, consortiumPath(lang)), `${lang}: the section links to ${consortiumPath(lang)}`);
-  assert.ok(home.indexOf('class="section what"') < home.indexOf('class="section featured"') && home.indexOf('class="section featured"') < home.indexOf('class="section learn"'), `${lang}: the sections keep their order`);
-  assert.ok(linkTo(home.match(/<footer\b[\s\S]*?<\/footer>/)?.[0] ?? '', consortiumPath(lang)), `${lang}: the footer links to the consortium tool`);
-  // The guides are English outside en and fr: a note says so, and the English text is marked lang="en".
-  const note = learn.includes(`>${JSON.parse(readFileSync(`src/i18n/translations/${lang}.json`, 'utf8'))['start.inEnglish']}<`);
-  if (guideLocales.includes(lang)) assert.ok(!note, `${lang}: no "in English" note where the guides are in ${lang}`);
-  else assert.ok(note && /\slang="en"/.test(learn), `${lang}: the "in English" note and lang="en" on the English text`);
+  assert.ok(linkTo(home, guidesFor(lang)), `${lang}: home links to the guides index`);
+  assert.ok(linkTo(home, consortiumPath(lang)), `${lang}: home links to ${consortiumPath(lang)}`);
+  assert.ok(linkTo(home, guideFor('plant-palette', lang)), `${lang}: home links to Tutorial 01`);
+  assert.ok(linkTo(home, guideFor('canopi-app', lang)), `${lang}: home links to Tutorial 02`);
+  const footer = home.match(/<footer\b[\s\S]*?<\/footer>/)?.[0] ?? '';
+  assert.ok(linkTo(footer, consortiumPath(lang)), `${lang}: the footer links to the consortium tool`);
+  assert.ok(linkTo(footer, localized('/contact/', lang)), `${lang}: the footer links to /contact/`);
+  const contactHtml = readFileSync(join(root, dir, 'contact', 'index.html'), 'utf8');
+  checkHeader(contactHtml, lang, '/contact/', `${lang} contact`);
+  checkLinks(contactHtml, `${lang} contact`);
   const bibliography = readFileSync(join(root, dir, 'bibliography', 'index.html'), 'utf8');
   const { inline, panel } = checkHeader(bibliography, lang, '/bibliography/', `${lang} bibliography`);
+  assert.ok(currentLink(panel, localized('/bibliography/', lang)), `${lang} bibliography: Books is aria-current="page" in menu`);
   for (const part of [inline, panel]) {
-    assert.ok(currentLink(part, localized('/bibliography/', lang)), `${lang} bibliography: Books is aria-current="page"`);
     assert.ok(!currentLink(part, guidesFor(lang)), `${lang} bibliography: Guides is not current`);
   }
   assert.ok(linkTo(mainOf(bibliography), guidesFor(lang)), `${lang} bibliography: links to the guides`);
@@ -358,6 +354,17 @@ for (const lang of guideLocales) {
       assert.ok(currentLink(part, guidesFor(lang)), `${from}: Guides is aria-current="page"`);
       assert.ok(!currentLink(part, localized('/bibliography/', lang)), `${from}: Books is not current`);
     }
+  }
+  for (const tut of ['plant-palette', 'canopi-app']) {
+    const tutUrl = guideFor(tut, lang);
+    assert.ok(index.includes(`href="${tutUrl}"`), `${lang}: the guides index lists tutorial ${tut}`);
+    const tutHtml = readFileSync(pageFor(tutUrl), 'utf8');
+    const { inline, panel } = checkHeader(tutHtml, lang, `/guides/${tut}/`, `${lang} tutorial ${tut}`, guideLocales);
+    for (const part of [inline, panel]) {
+      assert.ok(currentLink(part, guidesFor(lang)), `${lang} tutorial ${tut}: Guides is aria-current="page"`);
+    }
+    checkLinks(tutHtml, `${lang} tutorial ${tut}`);
+    for (const asset of assetLinks(tutHtml)) assert.ok(existsSync(join(root, asset)), `Missing asset on tutorial ${tut}: ${asset}`);
   }
   assert.ok(linkTo(mainOf(index), localized('/bibliography/', lang)), `${lang} guides index: links to the bibliography`);
   assert.ok(linkTo(mainOf(index), consortiumPath(lang)), `${lang} guides index: mentions the consortium tool`);
@@ -376,8 +383,8 @@ for (const lang of guideLocales) {
   assert.ok(presets > 0, `${lang}: guides carry consortium preset links`);
 }
 
-for (const asset of ['canopi-logo.svg', 'data/featured-designs.json', 'data/plant-symbols.json']) assert.ok(existsSync(join(root, asset)), asset);
-for (const gone of ['orchard-screenshot.png', 'demo-canopi-720.mp4', 'screenshot-light.png', 'network']) assert.ok(!existsSync(join(root, gone)), `${gone} is retired`);
+for (const asset of ['canopi-logo.svg', 'data/plant-symbols.json']) assert.ok(existsSync(join(root, asset)), asset);
+for (const gone of ['orchard-screenshot.png', 'demo-canopi-720.mp4', 'screenshot-light.png', 'network', 'home', 'data/featured-designs.json']) assert.ok(!existsSync(join(root, gone)), `${gone} is retired`);
 const en = JSON.parse(readFileSync('src/i18n/translations/en.json', 'utf8'));
 // The guide slugs the plant dialog links (src/data/palette-guides.ts: 'Name': ['slug', …]).
 const consortiumGuideSlugs = new Set([...readFileSync('src/data/palette-guides.ts', 'utf8').matchAll(/\[([^\]]*)\]/g)].flatMap((m) => [...m[1].matchAll(/'([a-z0-9-]+)'/g)].map((x) => x[1])));
@@ -731,4 +738,4 @@ console.log(`Static assets: ${assetFiles} files in ${root} (limit ${MAX_ASSET_FI
   console.log(`Version marker: sha ${marker.sha ?? 'null (no commit id in the build environment)'}, node ${marker.node ?? 'null'}.`);
 }
 
-console.log(`Verified 11 locale pages, their bibliography, data sources (${creditRows.length} credited sources, ${tryRows.length} TRY rows each) and contact result pages, ${guideSlugs.length} field guide${guideSlugs.length === 1 ? "" : "s"} in en and fr, v${version} permanent installer links, Web Edition URL, paintings, social images, contact form, network links, static assets and the consortium tool in ${locales.length} locales.`);
+console.log(`Verified 11 locale pages, their bibliography, data sources (${creditRows.length} credited sources, ${tryRows.length} TRY rows each), contact pages and result pages, ${guideSlugs.length} field guide${guideSlugs.length === 1 ? "" : "s"} plus 2 tutorials in en and fr, v${version} permanent installer links, Web Edition URL, paintings, social images, static assets and the consortium tool in ${locales.length} locales.`);

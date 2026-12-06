@@ -5,7 +5,7 @@ description: The 11-locale translation tables and the t() lookup used by every c
 resource: ../../src/i18n
 tags: [module, i18n]
 status: stable
-generated: { by: antigravity/deepcoder, at: 2026-12-03T12:53:19Z }
+generated: { by: antigravity/gemini-3-pro, at: 2026-12-06T15:37:21Z }
 verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-19T12:29:18Z }
   - { by: antigravity/gemini, at: 2026-11-23T12:42:17Z }
@@ -16,13 +16,13 @@ sources:
   - id: i18n
     resource: ../../src/i18n
     title: src/i18n/
-    digest: sha256:e9f4f9c9bb74c306
-    last_modified: 2026-12-03T22:03:45Z
+    digest: sha256:127aeace3eca0af7
+    last_modified: 2026-12-06T15:27:35Z
   - id: homepage-test
     resource: ../../scripts/homepage.test.mjs
     title: scripts/homepage.test.mjs
-    digest: sha256:0e56345cbcdaf5ac
-    last_modified: 2026-11-25T18:47:20Z
+    digest: sha256:4c9cd574a110d217
+    last_modified: 2026-12-06T15:28:17Z
   - id: consortium-keys-test-mjs
     resource: ../../scripts/palette-keys.test.mjs
     title: scripts/palette-keys.test.mjs
@@ -60,5 +60,5 @@ Build-time translation for the 11 locales (en default at `/`; fr, es, pt, it, zh
 - The consortium's "Suggest a correction" form uses `correction.*` keys (all 11 files, between the tool's `consortium.*` keys near the end of each file); `PalettePage.astro` passes them, and the `climate.*` names, in `#ct-data` under their own names (v1's `correction.js` is deleted; `check-built-site.mjs` checks each equals the locale's value). `scripts/palette-keys.test.mjs` fails on a `consortium.*` key no code uses or a key the island names that is missing from a locale (422 unused keys were pruned at the P2 hand-offs and their review; a key counts as used only when it is in a T( or P( call, matches a template, is read by PalettePage.astro or is in the test's INDIRECT list, and the same check covers `correction.*`). The data release line is `consortium.release` ("Data release {id}"); the layer values add `consortium.est.*` (the word "estimate" and its legend), `consortium.t.*`, `consortium.scope.*`, and the yield-gain pair `consortium.ctype.intercropped_yield_gain` and `consortium.d.yieldGain`. Since PP-C commit 0 the verdict, hole and year words (`consortium.line.*`) are chosen in core `verdict-line.ts` only (a view renders the `Line` it is given); the policy case `PP-C0-keys` in `palette-keys.test.mjs` scans the island and the core for `consortium.line.` or a `T`/`P` call on a `line.…` key, and passes since c2 moved `views/kit/fit.tsx` FitLine onto `verdict-line.ts` (its expected-fail marker removed). PP-C c1 added 78 `consortium.find.*` keys in all 11 files (and reworded `consortium.add.notChecked`); c2 added the Details, Swap and Against keys (`consortium.details.*`, `consortium.swap.*`, `consortium.line.*`); every `consortium.*` key the island reads is in en.json (checked at the c2 merge, templates included); pt stays Brazilian (registrada, revisadas). Commit 0 also deleted the Add-only keys with `views/Add.tsx` and added locale words #18, #28, #29 and "checked against GRIIS" in all 11 (pt is Brazilian Portuguese).
 - `t()` replaces only the first occurrence of each placeholder.
 - `dataSources.*` is the words around the source credits (`dataSources.credits.*`: title, lede, the used and held headings and five licence statuses) and the TRY citation and list; the citation and the rows stay in their original language and are not keys. `dataSources.title` is the page title and the footer label: it uses each locale's existing word for sources and data (de Datenquellen, ja データの出典, nl Gegevensbronnen). `dataSources.guidelines` keeps the English name of the guidelines in brackets in the other 10 locales. S5f adds `dataSources.tool.*` (title, lede, the grid/served/GBIF/map/search use lines, the privacy link) and `privacy.*` (the /privacy/ page; `privacy.title` is also the footer label) in its block; `homepage.test.mjs` checks the twenty-four keys (the sixteen, then S5f's eight `dataSources.tool.*`) in every locale, translated, with no `CC BY`, and that `dataSources.list.lost` shows �.
-- Guide strings are not in the 11 locale files; `guides.test.mjs` checks en/fr key parity. The site-wide `header.guides`, `header.books`, `header.menu`, `bibliography.fieldGuide`, `bibliography.guides` and `start.*` (`start.inEnglish` and `start.all`, now used by the home's entry guides card) keys are in all 11, as are the consortium tool's entry-point keys `nav.consortium` (the header item, after `header.menu`: the full name since PP-C commit 0 (#29), one short word in fr and ru, where the full name wraps the header at 640px), `nav.consortium.full` (the tool's full name, for the Menu, the footer and the home title; right after it), `learn.consortium.link` (after `bibliography.guides`, starting with the full name) and `home.consortium.*` (before `start.*`), kept apart from the tool page's own `consortium.*` keys at the end of each file; the guide preset strings `consortium.label`, `consortium.link` and `consortium.cell.<climate>.<region>` are in `guides/{en,fr}.json`; the guides index's `section.books` is in `guides/{en,fr}.json` (`homepage.test.mjs` checks both).
+- Guide strings are not in the 11 locale files; `guides.test.mjs` checks en/fr key parity. `src/i18n/guides/{en,fr}.json` holds guide chrome, Guides Index (`section.allTitle`, `section.allLede`, `tab.*`, `index.tut01/02/end*`), end-of-guide support (`guide.support.*`), and Tutorials 01–02 (`tut1.*`, `tut2.*`, `tut.support.*`) strings. The site-wide `header.guides`, `header.books`, `header.menu`, `header.download`, `bibliography.fieldGuide`, `bibliography.guides` keys are in all 11, as are the consortium tool's entry-point keys `nav.consortium` (the header item, after `header.menu`: `"Plant Palette"` in English since the North Star overhaul; one short word in fr and ru, where the full name wraps the header at 640px), `nav.consortium.full` (the tool's full name, for the Menu, the footer and the Spread title; right after it), and `learn.consortium.link` (after `bibliography.guides`, starting with the full name), kept apart from the tool page's own `consortium.*` keys at the end of each file; the guide preset strings `consortium.label` (starts with `Plant Palette` in English) and `consortium.link` are in `guides/{en,fr}.json`; the guides index's `section.books` is in `guides/{en,fr}.json` (`homepage.test.mjs` checks both).
 - `guideDomains` lives in `guides.ts`, not `src/content.config.ts`: importing the content config at runtime pulls the glob loader's `node:fs` into the Cloudflare prerender worker and the build fails.

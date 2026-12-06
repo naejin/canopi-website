@@ -11,7 +11,7 @@ import DonateDialog from '../DonateDialog.astro';
 import PageData from '../PageData.astro';
 import ClimatePicker from '../ClimatePicker.astro';
 import { publishedGuides, slugOf } from '../../lib/guides';
-import { gt, gtOr, guideLocales, guidePath, guidesPath, topicForDomain, type GuideLang } from '../../i18n/guides';
+import { gt, guideLocales, guidePath, guidesPath, topicForDomain, type GuideLang } from '../../i18n/guides';
 import { consortiumPath, localizedUrl, t } from '../../i18n/utils';
 
 interface Props {
@@ -22,13 +22,8 @@ const { lang } = Astro.props;
 const guides = await publishedGuides(lang);
 const climateGuides = guides.some((e) => e.data.climates);
 const totalCount = guides.length + 2;
-const title = gtOr('section.allTitle', 'Tutorials & Field Guides', lang);
-const description = gtOr(
-  'section.allLede',
-  'Start with a short walkthrough of the tools, or read any of the {count} illustrated botanical field guides.',
-  lang,
-  { count: guides.length },
-);
+const title = gt('section.allTitle', lang);
+const description = gt('section.allLede', lang, { count: guides.length });
 
 const structuredData = {
   '@context': 'https://schema.org',
@@ -40,12 +35,12 @@ const structuredData = {
   hasPart: [
     {
       '@type': 'Article',
-      headline: gtOr('index.tut01.title', 'Build your first plant palette in 5 minutes', lang),
+      headline: gt('index.tut01.title', lang),
       url: new URL(guidePath('plant-palette', lang), Astro.site).href,
     },
     {
       '@type': 'Article',
-      headline: gtOr('index.tut02.title', 'Plan your first site in Canopi Desktop or Web', lang),
+      headline: gt('index.tut02.title', lang),
       url: new URL(guidePath('canopi-app', lang), Astro.site).href,
     },
     ...guides.map((e) => ({
@@ -69,24 +64,24 @@ const structuredData = {
           <a class="quiet-link" href={consortiumPath(lang)}>{t('learn.consortium.link', lang)}</a>
         </div>
         {climateGuides && <div class="guides-utility"><ClimatePicker lang={lang} /></div>}
-        <div class="topic-tabs" role="group" aria-label={gtOr('tab.aria', 'Filter by topic', lang)}>
+        <div class="topic-tabs" role="group" aria-label={gt('tab.aria', lang)}>
           <button type="button" class="topic-tab" aria-pressed="true" data-topic-filter="all">
-            {gtOr('tab.all', 'All ({count})', lang, { count: totalCount })}
+            {gt('tab.all', lang, { count: totalCount })}
           </button>
           <button type="button" class="topic-tab" aria-pressed="false" data-topic-filter="tutorials">
-            {gtOr('tab.tutorials', 'Tutorials (2)', lang)}
+            {gt('tab.tutorials', lang)}
           </button>
           <button type="button" class="topic-tab" aria-pressed="false" data-topic-filter="forests">
-            {gtOr('tab.forests', 'Forests & Trees', lang)}
+            {gt('tab.forests', lang)}
           </button>
           <button type="button" class="topic-tab" aria-pressed="false" data-topic-filter="soil">
-            {gtOr('tab.soil', 'Living Soil', lang)}
+            {gt('tab.soil', lang)}
           </button>
           <button type="button" class="topic-tab" aria-pressed="false" data-topic-filter="pollinators">
-            {gtOr('tab.pollinators', 'Pollinators', lang)}
+            {gt('tab.pollinators', lang)}
           </button>
           <button type="button" class="topic-tab" aria-pressed="false" data-topic-filter="seeds">
-            {gtOr('tab.seeds', 'Seeds & Crops', lang)}
+            {gt('tab.seeds', lang)}
           </button>
         </div>
       </div>
@@ -96,20 +91,20 @@ const structuredData = {
       <div class="wrap">
         <div class="toc-list" id="guides-toc">
           <a class="toc-row" href={guidePath('plant-palette', lang)} data-topic="tutorials">
-            <span class="toc-cat toc-cat-tut">{gtOr('index.tut01.cat', 'Tutorial 01', lang)}</span>
+            <span class="toc-cat toc-cat-tut">{gt('index.tut01.cat', lang)}</span>
             <span class="toc-title">
-              {gtOr('index.tut01.title', 'Build your first plant palette in 5 minutes', lang)}
-              <span class="toc-sub">{gtOr('index.tut01.sub', 'Pin your land on OpenFreeMap, check 2050 climate shifts, balance roles, export .canopi.', lang)}</span>
+              {gt('index.tut01.title', lang)}
+              <span class="toc-sub">{gt('index.tut01.sub', lang)}</span>
             </span>
-            <span class="toc-meta">{gtOr('index.tut01.meta', '5 min', lang)} <span class="toc-arrow">→</span></span>
+            <span class="toc-meta">{gt('index.tut01.meta', lang)} <span class="toc-arrow">→</span></span>
           </a>
           <a class="toc-row" href={guidePath('canopi-app', lang)} data-topic="tutorials">
-            <span class="toc-cat toc-cat-tut">{gtOr('index.tut02.cat', 'Tutorial 02', lang)}</span>
+            <span class="toc-cat toc-cat-tut">{gt('index.tut02.cat', lang)}</span>
             <span class="toc-title">
-              {gtOr('index.tut02.title', 'Plan your first site in Canopi Desktop or Web', lang)}
-              <span class="toc-sub">{gtOr('index.tut02.sub', 'Import your palette, place plants on your map with Canvas tools, check mature spacing.', lang)}</span>
+              {gt('index.tut02.title', lang)}
+              <span class="toc-sub">{gt('index.tut02.sub', lang)}</span>
             </span>
-            <span class="toc-meta">{gtOr('index.tut02.meta', '10 min', lang)} <span class="toc-arrow">→</span></span>
+            <span class="toc-meta">{gt('index.tut02.meta', lang)} <span class="toc-arrow">→</span></span>
           </a>
           {guides.map((e) => {
             const slug = slugOf(e);
@@ -128,9 +123,9 @@ const structuredData = {
         </div>
 
         <div class="guides-end-support">
-          <p class="muted">{gtOr('index.endSupport', 'All tutorials and {count} field guides are free, ad-free, and funded by readers.', lang, { count: guides.length })}</p>
+          <p class="muted">{gt('index.endSupport', lang, { count: guides.length })}</p>
           <button type="button" class="inline-link" data-open-donate data-donate-amount="10" data-donate-freq="once">
-            {gtOr('index.endCta', 'Chip in €10 via HelloAsso', lang)} <span class="arr">→</span>
+            {gt('index.endCta', lang)} <span class="arr">→</span>
           </button>
         </div>
       </div>

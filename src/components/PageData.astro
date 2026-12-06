@@ -2,7 +2,7 @@
 // The strings and data the page's scripts show, in the page's language (src/scripts/page-data.js).
 // Includes installers and shared header/download/donate/support keys by default so dialogs and
 // support forms work on every route.
-import { t, tOr, type Locale } from '../i18n/utils';
+import { t, type Locale } from '../i18n/utils';
 import { CANOPI_DOWNLOADS, CANOPI_VERSION } from '../data/release';
 
 interface Props {
@@ -17,61 +17,56 @@ const defaultInstallers = {
     name: t('edition.installer.windowsExe', lang),
     url: CANOPI_DOWNLOADS.windowsSetupExe,
     label: t('download.forPlatform', lang, { platform: 'Windows' }),
-    after: t('download.installWindows', lang),
   },
   'windows-msi': {
     name: t('edition.installer.windowsMsi', lang),
     url: CANOPI_DOWNLOADS.windowsMsi,
-    after: t('download.installWindows', lang),
   },
   'mac-arm': {
     name: t('edition.installer.macApple', lang),
     url: CANOPI_DOWNLOADS.macAppleSiliconDmg,
     label: t('download.forPlatform', lang, { platform: 'Mac' }),
-    after: t('download.installMac', lang),
   },
   'mac-intel': {
     name: t('edition.installer.macIntel', lang),
     url: CANOPI_DOWNLOADS.macIntelDmg,
     label: t('download.forPlatform', lang, { platform: 'Mac (Intel)' }),
-    after: t('download.installMac', lang),
   },
   linux: {
     name: t('edition.installer.linuxAppImage', lang),
     url: CANOPI_DOWNLOADS.linuxAppImage,
     label: t('download.forPlatform', lang, { platform: 'Linux' }),
-    after: t('download.installLinux', lang),
   },
   'linux-deb': {
     name: t('edition.installer.linuxDeb', lang),
     url: CANOPI_DOWNLOADS.linuxDeb,
-    after: t('download.installDeb', lang),
   },
 };
 
 const sharedStrings: Record<string, string> = {
+  'header.download': t('header.download', lang),
   'header.themeDark': t('header.themeDark', lang),
   'header.themeLight': t('header.themeLight', lang),
   'download.forPlatform': t('download.forPlatform', lang),
-  'download.recommendedBtn': tOr('download.recommendedBtn', '{label} · {name} ↓', lang),
-  'download.gratFile': tOr('download.gratFile', '{filename} is downloading…', lang),
+  'download.recommendedBtn': t('download.recommendedBtn', lang),
+  'download.gratFile': t('download.gratFile', lang),
   'donate.frameTitle': t('donate.frameTitle', lang),
   'donate.slow': t('donate.slow', lang),
   'donate.loading': t('donate.loading', lang),
-  'donate.continueAmount': tOr('donate.continueAmount', 'Continue to HelloAsso · €{amount}{suffix} →', lang),
-  'donate.continueDefault': tOr('donate.continueDefault', 'Continue to HelloAsso →', lang),
-  'donate.summaryMonthly': tOr('donate.summaryMonthly', 'Monthly gift', lang),
-  'donate.summaryOnce': tOr('donate.summaryOnce', 'One-time gift', lang),
-  'donate.summaryAmount': tOr('donate.summaryAmount', '{label} of €{amount}{suffix} to Canopi', lang),
-  'donate.summaryDefault': tOr('donate.summaryDefault', '{label} to Canopi', lang),
-  'support.ctaAmount': tOr('support.ctaAmount', 'Give €{amount}{suffix} with HelloAsso →', lang),
-  'support.ctaInsetAmount': tOr('support.ctaInsetAmount', 'Give €{amount}{suffix} →', lang),
-  'support.ctaMonthly': tOr('support.ctaMonthly', 'Give monthly with HelloAsso →', lang),
-  'support.ctaChoose': tOr('support.ctaChoose', 'Choose amount on HelloAsso →', lang),
-  'support.ctaInsetDefault': tOr('support.ctaInsetDefault', 'Give via HelloAsso →', lang),
-  'support.perMonth': tOr('support.perMonth', '/month', lang),
-  'support.taxAfter': tOr('support.taxAfter', 'after 66% French tax deduction · HelloAsso emails your receipt', lang),
-  'support.taxNoAmount': tOr('support.taxNoAmount', '66% tax deductible in France · HelloAsso emails your receipt', lang),
+  'donate.continueAmount': t('donate.continueAmount', lang),
+  'donate.continueDefault': t('donate.continueDefault', lang),
+  'donate.summaryMonthly': t('donate.summaryMonthly', lang),
+  'donate.summaryOnce': t('donate.summaryOnce', lang),
+  'donate.summaryAmount': t('donate.summaryAmount', lang),
+  'donate.summaryDefault': t('donate.summaryDefault', lang),
+  'support.ctaAmount': t('support.ctaAmount', lang),
+  'support.ctaInsetAmount': t('support.ctaInsetAmount', lang),
+  'support.ctaMonthly': t('support.ctaMonthly', lang),
+  'support.ctaChoose': t('support.ctaChoose', lang),
+  'support.ctaInsetDefault': t('support.ctaInsetDefault', lang),
+  'support.perMonth': t('support.perMonth', lang),
+  'support.taxAfter': t('support.taxAfter', lang),
+  'support.taxNoAmount': t('support.taxNoAmount', lang),
 };
 
 const extraStrings = Object.fromEntries(keys.map((key) => [key, t(key, lang)]));

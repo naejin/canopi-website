@@ -3,9 +3,10 @@ type: Convention
 title: Field Guide writing
 description: The writing, safety, attribution and language rules every Field Guide follows, and how they are checked.
 tags: [convention, guides]
-generated: { by: antigravity/gemini-4-neon, at: 2026-11-25T11:39:48Z }
+generated: { by: antigravity/gemini-3-pro, at: 2026-12-06T15:38:42Z }
 verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-14T12:25:04Z }
+  - { by: antigravity/gemini-3-pro, at: 2026-12-06T15:38:38Z }
 sources:
   - id: guides
     resource: ../../src/content/guides
@@ -27,8 +28,8 @@ sources:
   - id: guides-ts
     resource: ../../src/i18n/guides.ts
     title: src/i18n/guides.ts
-    digest: sha256:3fe9afdb113d9c1a
-    last_modified: 2026-10-26T21:16:11Z
+    digest: sha256:6cbfcdb6d54e369c
+    last_modified: 2026-12-06T15:27:35Z
   - id: guides-consortium-test-mjs
     resource: ../../scripts/guides-palette.test.mjs
     title: scripts/guides-palette.test.mjs

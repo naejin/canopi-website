@@ -4,19 +4,20 @@ title: Build and test
 description: How to install, build, test, and verify the marketing site before pushing to master.
 tags: [runbook, build, test]
 status: stable
-generated: { by: antigravity/deepcoder, at: 2026-12-03T12:53:20Z }
+generated: { by: antigravity/gemini-3-pro, at: 2026-12-06T15:38:46Z }
 verified:
   - { by: claude/opus-5.5, at: 2026-11-06T00:33:36Z }
   - { by: claude-code/claude-opus-5-5, at: 2026-11-18T04:53:14Z }
   - { by: antigravity/gemini, at: 2026-11-23T13:34:45Z }
   - { by: antigravity/deepcoder, at: 2026-12-03T12:53:08Z }
   - { by: antigravity/gemini-2.5-pro, at: 2026-12-04T13:08:00Z }
+  - { by: antigravity/gemini-3-pro, at: 2026-12-06T15:38:29Z }
 sources:
   - id: package-json
     resource: ../../package.json
     title: package.json
-    digest: sha256:6f079a627d4744da
-    last_modified: 2026-12-04T12:55:42Z
+    digest: sha256:02d8d94a8137d5c7
+    last_modified: 2026-12-05T13:57:47Z
   - id: readme
     resource: ../../README.md
     title: README.md
@@ -25,8 +26,8 @@ sources:
   - id: check-built-site
     resource: ../../scripts/check-built-site.mjs
     title: scripts/check-built-site.mjs
-    digest: sha256:81df0add3e5a1aa4
-    last_modified: 2026-12-03T11:38:39Z
+    digest: sha256:e0f8382737ad2dbe
+    last_modified: 2026-12-06T15:32:07Z
   - id: tsconfig-json
     resource: ../../tsconfig.json
     title: tsconfig.json
@@ -65,8 +66,8 @@ sources:
   - id: axe-smoke-mjs
     resource: ../../scripts/browser/smoke/axe.smoke.mjs
     title: scripts/browser/smoke/axe.smoke.mjs
-    digest: sha256:d8fb45474f4f2353
-    last_modified: 2026-11-25T08:48:21Z
+    digest: sha256:569c0dc58f48261f
+    last_modified: 2026-12-06T15:30:53Z
   - id: climate-vectors-test-mjs
     resource: ../../scripts/climate-vectors.test.mjs
     title: scripts/climate-vectors.test.mjs
