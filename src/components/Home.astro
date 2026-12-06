@@ -10,7 +10,7 @@ import PageData from './PageData.astro';
 import paletteIndex from '../data/palette-index.json';
 import { publishedGuides } from '../lib/guides';
 import { guideLangOf, guidePath, guidesPath } from '../i18n/guides';
-import { t, consortiumPath, type Locale } from '../i18n/utils';
+import { t, palettePath, type Locale } from '../i18n/utils';
 import { CANOPI_RELEASES_URL, CANOPI_VERSION } from '../data/release';
 import { WEB_URL } from '../data/site';
 
@@ -76,11 +76,11 @@ const homeScriptKeys = [
         <!-- Feature 1: Plant Palette + Botanical 6-Strata Engraving Plate -->
         <article class="feature-row" id="palette" data-reveal>
           <div class="feature-copy">
-            <h3>{t('nav.consortium.full', lang)}</h3>
+            <h3>{t('nav.palette.full', lang)}</h3>
             <p class="feature-spec tnum">{t('spread.palette.spec', lang, { count: speciesCount })}</p>
             <p>{t('spread.palette.body', lang)}</p>
             <div class="feature-links">
-              <a class="inline-link" href={consortiumPath(lang)}>{t('spread.palette.cta', lang)} <span class="arr" aria-hidden="true">→</span></a>
+              <a class="inline-link" href={palettePath(lang)}>{t('spread.palette.cta', lang)} <span class="arr" aria-hidden="true">→</span></a>
               <a class="quiet-link" href={guidePath('plant-palette', lang)}>{t('spread.palette.tutorial', lang)}</a>
             </div>
           </div>

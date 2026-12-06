@@ -14,7 +14,7 @@ const words = Object.fromEntries(locales.map((f) => [f.slice(0, -5), JSON.parse(
 const island = readdirSync(join(root, 'islands/palette'), { recursive: true }).filter((f) => /\.(ts|tsx)$/.test(f))
   .map((f) => readFileSync(join(root, 'islands/palette', f), 'utf8')).join('\n');
 const page = readFileSync(join(root, 'components/palette/PalettePage.astro'), 'utf8');
-const short = Object.keys(words.en).filter((k) => k.startsWith('consortium.') && !k.startsWith('consortium.block.')).map((k) => k.slice(11));
+const short = Object.keys(words.en).filter((k) => k.startsWith('palette.') && !k.startsWith('palette.block.')).map((k) => k.slice(11));
 
 const templates = [...island.matchAll(/`([a-z][\w.]*\$\{[^`]*)`/g)].map((m) => m[1].replace(/\$\{[^}]*\}/g, '\u0000'))
   .filter((b) => /^[\w.\u0000]+$/.test(b)).map((b) => new RegExp(`^${b.replace(/\./g, '\\.').replace(/\u0000/g, '[\\w-]+')}$`));
@@ -63,7 +63,7 @@ test('every key the island asks for by name is in all 11 locale files', () => {
   const direct = new Set([...island.matchAll(/\b[TP]\('([\w.]+)'/g)].map((m) => m[1]));
   assert.ok(direct.size > 200);
   for (const [lang, w] of Object.entries(words)) {
-    const missing = [...direct].filter((k) => !(siteWide(k) ? k in w : `consortium.${k}` in w));
+    const missing = [...direct].filter((k) => !(siteWide(k) ? k in w : `palette.${k}` in w));
     assert.deepEqual(missing, [], lang);
   }
 });
@@ -72,7 +72,7 @@ test('T() is never called on a plural-formatted key (must use P())', () => {
   const PLURAL_RE = /(?:^|\s\|\s)(?:zero|one|two|few|many|other)\s*:/;
   const pluralKeys = new Set(
     Object.entries(words.en)
-      .filter(([k, v]) => k.startsWith('consortium.') && typeof v === 'string' && PLURAL_RE.test(v))
+      .filter(([k, v]) => k.startsWith('palette.') && typeof v === 'string' && PLURAL_RE.test(v))
       .map(([k]) => k.slice(11)),
   );
   assert.ok(pluralKeys.size > 5);
@@ -89,11 +89,11 @@ test('the room hint says what the tool does, in all 11 locales; the long Beta li
   const sizes = [...new Set(Object.values(SIZE_LIMIT))].sort((a, b) => a - b);
   assert.deepEqual(sizes, [6, 9, 12]);
   for (const [lang, w] of Object.entries(words)) {
-    const hint = w['consortium.site.roomHint'];
+    const hint = w['palette.site.roomHint'];
     for (const n of sizes) assert.match(hint, new RegExp(`(^|\\D)${n}(\\D|$)`), `${lang}: the room hint names ${n}`);
-    assert.equal(w['consortium.betaNote'], undefined, `${lang}: the long Beta line went (D8)`);
+    assert.equal(w['palette.betaNote'], undefined, `${lang}: the long Beta line went (D8)`);
   }
-  assert.doesNotMatch(words.en['consortium.site.roomHint'], /never how many/);
+  assert.doesNotMatch(words.en['palette.site.roomHint'], /never how many/);
 });
 
 // ---- measures (PP-B commit 0; plant-palette-architecture 3 "Names and numbers") ----
@@ -109,11 +109,11 @@ const UNIT_KEYS_BEFORE_POLICY = new Set([
 test('no new consortium key writes a unit after a placeholder, in any locale (format.ts measures)', () => {
   for (const [lang, w] of Object.entries(words)) {
     for (const [k, v] of Object.entries(w)) {
-      if (!k.startsWith('consortium.') || typeof v !== 'string' || UNIT_KEYS_BEFORE_POLICY.has(k.slice(11))) continue;
+      if (!k.startsWith('palette.') || typeof v !== 'string' || UNIT_KEYS_BEFORE_POLICY.has(k.slice(8))) continue;
       assert.doesNotMatch(v, UNIT_AFTER_PLACEHOLDER, `${lang} ${k}: "${v}" writes a unit after a placeholder; pass {len}, {area}, {depth}, {temp} or {tempDiff} from format.ts`);
     }
   }
-  for (const k of UNIT_KEYS_BEFORE_POLICY) assert.ok(`consortium.${k}` in words.en, `${k} is gone: take it off UNIT_KEYS_BEFORE_POLICY`);
+  for (const k of UNIT_KEYS_BEFORE_POLICY) assert.ok(`palette.${k}` in words.en, `${k} is gone: take it off UNIT_KEYS_BEFORE_POLICY`);
 });
 
 test('format.ts measures: the unit in the language\'s own form; a difference is signed; an area is " m²"', async () => {
@@ -151,13 +151,13 @@ test('parsePlotSize: whole square metres 1 to MAX_PLOT_M2 in the language\'s sep
 // PP-C commit 0 (slices 3.2; replaces the cross-stream "every line comes from verdict-line" test): the
 // verdict, hole and year words (consortium.line.*) are chosen in core verdict-line.ts only; a view
 // says the Line it is given (views/kit/fit.tsx say, which strips the prefix and writes `line.${name}`
-// as a template). So no other file of the island or the core writes "consortium.line." or asks T or P
+// as a template). So no other file of the island or the core writes "palette.line." or asks T or P
 // for a named 'line.…' key (a plant with no verdict says verdict-line.ts levelLine, PP-C c2).
 const sources = (dir) => readdirSync(join(root, dir), { recursive: true }).filter((f) => /\.(ts|tsx)$/.test(f)).map((f) => [`${dir}/${f}`, readFileSync(join(root, dir, f), 'utf8')]);
 test('PP-C0-keys (policy, c2): no consortium.line. key is written outside core verdict-line.ts', () => {
   const stray = [...sources('islands/palette'), ...sources('lib/palette')]
     .filter(([f]) => f !== 'lib/palette/verdict-line.ts')
-    .filter(([, src]) => src.includes('consortium.line.') || /\b[TP]\(\s*['"`]line\.\w/.test(src))
+    .filter(([, src]) => src.includes('palette.line.') || /\b[TP]\(\s*['"`]line\.\w/.test(src))
     .map(([f]) => f);
-  assert.deepEqual(stray, [], `consortium.line.* keys written outside verdict-line.ts: ${stray.join(', ')}`);
+  assert.deepEqual(stray, [], `palette.line.* keys written outside verdict-line.ts: ${stray.join(', ')}`);
 });

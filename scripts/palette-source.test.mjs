@@ -1,7 +1,7 @@
 // The consortium island's PlantSource over SQLite-WASM (src/islands/palette/data/sqlite-source.ts
 // and the open checks of data/load.ts; stream S1, design check §4). It runs the sqlite-wasm package's
 // Node build on the invented fixture (scripts/fixtures/consortium-v2/export/), where every value is
-// known, then a smoke test on the real install (public/data/consortium/, src/data/palette-index.json).
+// known, then a smoke test on the real install (public/data/palette/, src/data/palette-index.json).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -33,7 +33,7 @@ const oracle = new DatabaseSync(oraclePath, { readOnly: true });
 test.after(() => { oracle.close(); rmSync(oracleDir, { recursive: true, force: true }); });
 const idOf = (name) => oracle.prepare('SELECT id FROM plants WHERE canonical_name = ?').get(name).id;
 
-const images = { [idOf('Castanea sativa')]: '/data/consortium/images/castanea.jpg', [idOf('Quercus robur')]: '/data/consortium/images/quercus.jpg' };
+const images = { [idOf('Castanea sativa')]: '/data/palette/images/castanea.jpg', [idOf('Quercus robur')]: '/data/palette/images/quercus.jpg' };
 const opened = await openBytes(raw(), expected);
 const source = createSqliteSource(opened.db, { images });
 
@@ -273,7 +273,7 @@ test('real install: opens with the index, every pool and image path, and 9 plant
     for (const c of index.climates) {
       const pool = await src.pool(c);
       assert.deepEqual(pool.map((t) => t.canonical_name).sort(), [...index.names[c]].sort(), c);
-      for (const t of pool) if (t.image) assert.match(t.image.url, /^\/data\/consortium\/images\//);
+      for (const t of pool) if (t.image) assert.match(t.image.url, /^\/data\/palette\/images\//);
     }
     const temperate = await src.pool('Temperate');
     const s = suggest(temperate, { site: core.UNSURE_SITE, interactions: await src.interactions('Temperate'), country: null, countryStatus: 'none' });
@@ -681,9 +681,9 @@ test('schema 4.10 plant_gallery: exact role order, local-first hero substitution
   const localGallery = {
     [chestnutId]: {
       overall: images[chestnutId],
-      leaf: `/data/consortium/images/${chestnutId}.leaf.111111111111.jpg`,
-      flower: `/data/consortium/images/${chestnutId}.flower.222222222222.jpg`,
-      fruit: `/data/consortium/images/${chestnutId}.fruit.333333333333.jpg`,
+      leaf: `/data/palette/images/${chestnutId}.leaf.111111111111.jpg`,
+      flower: `/data/palette/images/${chestnutId}.flower.222222222222.jpg`,
+      fruit: `/data/palette/images/${chestnutId}.fruit.333333333333.jpg`,
     },
   };
   const dLocal = await createSqliteSource(copy.db, { images, gallery: localGallery }).details(chestnutId, 'Temperate', 'en');

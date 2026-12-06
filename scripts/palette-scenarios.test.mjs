@@ -1,5 +1,5 @@
 // Golden real-place scenario suite for src/lib/palette/report.ts:
-// verifies every case in scripts/fixtures/consortium-scenarios.json (44 real-place cases) against
+// verifies every case in scripts/fixtures/palette-scenarios.json (44 real-place cases) against
 // resolveEffectiveSite + evaluatePlantVerdict + computeReport, without needing gitignored climate tiles.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -8,7 +8,7 @@ import { FILE, consortiumIndex, run } from './palette-scenarios.mjs';
 
 const file = JSON.parse(readFileSync(FILE, 'utf8'));
 
-test('consortium-scenarios.json matches format v3 and the installed consortium release', () => {
+test('palette-scenarios.json matches format v3 and the installed consortium release', () => {
   assert.equal(file.format, 'canopi-consortium-scenarios');
   assert.equal(file.format_version, 3);
   assert.equal(file.release_id, consortiumIndex.release_id);
@@ -19,7 +19,7 @@ test('consortium-scenarios.json matches format v3 and the installed consortium r
 test('every real-place scenario matches report.ts exactly (44 cases)', async () => {
   for (const c of file.cases) {
     const got = await run(c.input, file.places);
-    assert.deepEqual(got, c.output, `case ${c.id} drifted from scripts/fixtures/consortium-scenarios.json`);
+    assert.deepEqual(got, c.output, `case ${c.id} drifted from scripts/fixtures/palette-scenarios.json`);
   }
 });
 

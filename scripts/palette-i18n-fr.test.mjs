@@ -10,8 +10,8 @@ const ROOT = process.cwd();
 const fr = JSON.parse(readFileSync(join(ROOT, 'src/i18n/translations/fr.json'), 'utf8'));
 const frStrings = Object.fromEntries(
   Object.entries(fr)
-    .filter(([k]) => k.startsWith('consortium.') && !k.startsWith('consortium.block.'))
-    .map(([k, v]) => [k.slice('consortium.'.length), v]),
+    .filter(([k]) => k.startsWith('palette.') && !k.startsWith('palette.block.'))
+    .map(([k, v]) => [k.slice('palette.'.length), v]),
 );
 
 const { setStrings } = await import('../src/islands/palette/strings.ts');
@@ -58,8 +58,8 @@ test('fr locale: scenarios, frost sources, light spans, units and reasons contai
   assert.equal(traitFieldLabel('habit'), 'Port de la plante');
 
   // 5. Units localized
-  assert.equal(fr['consortium.ns.unit.dayShort'], 'j');
-  assert.equal(fr['consortium.ns.unit.mmYear'], 'mm/an');
+  assert.equal(fr['palette.ns.unit.dayShort'], 'j');
+  assert.equal(fr['palette.ns.unit.mmYear'], 'mm/an');
 
   // 6. Verdict reason localized
   const eff = { tminColdC: -6, tmaxWarmC: 36, tmeanYearC: 8, tmeanWarmC: 15, freeze10C: -12, heat10C: 42, soilPh: 8.1, subsoilPh: 8.3, cddDays: 35, tankDays: 20, clayPct: 40, roomLimitM: 3 };
@@ -69,23 +69,23 @@ test('fr locale: scenarios, frost sources, light spans, units and reasons contai
 
   // 7. North Star Studio strings localized in French (zero English leaks for Guild Pulse, jobs, Atlas, Dossier, Arrival)
   const frMustLocalize = [
-    'consortium.ns.arrival.title',
-    'consortium.ns.arrival.allFit',
-    'consortium.ns.arrival.waterTankSub',
-    'consortium.ns.pulse.headline',
-    'consortium.ns.pulse.crownBudget',
-    'consortium.ns.pulse.robustness',
-    'consortium.ns.jobs.backedUp',
-    'consortium.ns.jobs.viewAll',
-    'consortium.ns.jobs.allJobs',
-    'consortium.ns.board.filterPlaceholder',
-    'consortium.ns.elev.caption',
-    'consortium.ns.cal.both',
-    'consortium.ns.atlas.pillarsStrong',
-    'consortium.ns.atlas.dualPh',
-    'consortium.ns.atlas.clickHorizon',
-    'consortium.ns.swaps.title',
-    'consortium.ns.swaps.compare',
+    'palette.ns.arrival.title',
+    'palette.ns.arrival.allFit',
+    'palette.ns.arrival.waterTankSub',
+    'palette.ns.pulse.headline',
+    'palette.ns.pulse.crownBudget',
+    'palette.ns.pulse.robustness',
+    'palette.ns.jobs.backedUp',
+    'palette.ns.jobs.viewAll',
+    'palette.ns.jobs.allJobs',
+    'palette.ns.board.filterPlaceholder',
+    'palette.ns.elev.caption',
+    'palette.ns.cal.both',
+    'palette.ns.atlas.pillarsStrong',
+    'palette.ns.atlas.dualPh',
+    'palette.ns.atlas.clickHorizon',
+    'palette.ns.swaps.title',
+    'palette.ns.swaps.compare',
   ];
   const en = JSON.parse(readFileSync(join(ROOT, 'src/i18n/translations/en.json'), 'utf8'));
   for (const key of frMustLocalize) {

@@ -1,5 +1,5 @@
 ---
-import { t, localizedUrl, consortiumPath, type Locale } from '../i18n/utils';
+import { t, localizedUrl, palettePath, type Locale } from '../i18n/utils';
 import { DOCS_URL, SOURCE_URL, WEB_URL, discordUrl } from '../data/site';
 import { CANOPI_RELEASES_URL, CANOPI_VERSION } from '../data/release';
 import { guidesPath } from '../i18n/guides';
@@ -24,7 +24,7 @@ const { lang } = Astro.props;
       <div class="footer-col">
         <h4>{t('footer.tools', lang)}</h4>
         <ul role="list">
-          <li><a href={consortiumPath(lang)}>{t('nav.consortium.full', lang)}</a></li>
+          <li><a href={palettePath(lang)}>{t('nav.palette.full', lang)}</a></li>
           <li><a href={WEB_URL}>Canopi Web</a></li>
           <li><a href={CANOPI_RELEASES_URL} data-open-downloads>{t('footer.desktopVersion', lang, { version: CANOPI_VERSION })}</a></li>
         </ul>

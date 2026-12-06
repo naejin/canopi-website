@@ -49,7 +49,7 @@ test('an href is read as the browser reads it: entities decoded, then path, quer
 // PP-B commit 0b (plant-palette-architecture 8.4): the tool moved from /consortium/ to /palette/, the old
 // paths answering with a 301 (public/_redirects). No URL string in the source names the old path: an href
 // value, a string literal or template starting /consortium or /<lang>/consortium, a markdown link target.
-// Import paths, src/*/consortium/ folders, /data/consortium/ files and prose in comments are not URLs;
+// Import paths, src/*/consortium/ folders, /data/palette/ files and prose in comments are not URLs;
 // _redirects may name the old path as a source, never as a target.
 test('no URL string in src/ or public/_redirects names the old /consortium/ path', () => {
   const repo = fileURLToPath(new URL('..', import.meta.url));
@@ -67,8 +67,8 @@ test('no URL string in src/ or public/_redirects names the old /consortium/ path
     const [, to] = line.trim().split(/\s+/);
     if (!line.trim().startsWith('#') && to && /\/consortium(?:\/|$)/.test(to)) found.push(`public/_redirects:${i + 1}: ${line.trim()}`);
   }
-  assert.deepEqual(found, [], 'old /consortium/ URLs left (use consortiumPath(lang), /palette/ or /<lang>/palette/)');
+  assert.deepEqual(found, [], 'old /consortium/ URLs left (use palettePath(lang), /palette/ or /<lang>/palette/)');
   // The rule itself: what counts as a URL string and what does not.
   for (const yes of ["href='/consortium/'", 'h.open(`/fr/consortium/?plant=x`)', '[tool](/consortium/)', "x = '/consortium'", '${base}/consortium/']) assert.ok(url.test(yes), yes);
-  for (const no of ["import x from '../islands/palette/App'", "'/data/consortium/a.sqlite.gz'", "new URL('../src/lib/palette/', u)", '// the old /consortium/ paths', "'src/styles/palette/x.css'"]) assert.ok(!url.test(no), no);
+  for (const no of ["import x from '../islands/palette/App'", "'/data/palette/a.sqlite.gz'", "new URL('../src/lib/palette/', u)", '// the old /consortium/ paths', "'src/styles/palette/x.css'"]) assert.ok(!url.test(no), no);
 });

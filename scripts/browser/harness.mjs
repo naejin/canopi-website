@@ -108,7 +108,7 @@ export function servedNames(kind, fx) {
   if (!fx.names) return null;
   const raw = gunzipSync(fx.names.gz), gz = fx.names.gz;
   if (kind !== null && kind !== 404 && !['offline', 'hold', 'digest'].includes(kind)) throw new Error(`no names variant "${kind}"`);
-  return { bytes: gz, ref: { url: `/data/consortium/${fx.names.file}`, sha256: kind === 'digest' ? sha256(raw) : sha256(gz), bytes: gz.length, rawSha256: sha256(raw), rawBytes: raw.length } };
+  return { bytes: gz, ref: { url: `/data/palette/${fx.names.file}`, sha256: kind === 'digest' ? sha256(raw) : sha256(gz), bytes: gz.length, rawSha256: sha256(raw), rawBytes: raw.length } };
 }
 
 // The URLs of each chunk role of the served build, flat by role name (every on-demand part under
@@ -357,7 +357,7 @@ export async function startHarness({ log = () => {}, dir } = {}) {
           page.blocked.push(url.pathname);
           return how === 'offline' ? request.abort('internetdisconnected') : request.respond({ status: Number(how), contentType: 'text/plain', body: 'Not found' });
         }
-        if (fx && url.pathname === `/data/consortium/${fx.file}`) {
+        if (fx && url.pathname === `/data/palette/${fx.file}`) {
           if (!served) return request.respond({ status: 404, contentType: 'text/plain', body: 'Not found' });
           if (database === 'stall') return; // never answered: the page's stall timer must end it
           if (database === 'hold' && holding) {
@@ -426,7 +426,7 @@ export async function startHarness({ log = () => {}, dir } = {}) {
             const d = JSON.parse(json);
             d.releaseId = fx.releaseId;
             d.climates = fx.climates;
-            d.db = { url: `/data/consortium/${fx.file}`, ...(served?.ref ?? servedDatabase(null, fx).ref) };
+            d.db = { url: `/data/palette/${fx.file}`, ...(served?.ref ?? servedDatabase(null, fx).ref) };
             d.names = namesServed?.ref ?? null;
             d.images = images;
             d.countries = countries;

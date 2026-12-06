@@ -6,7 +6,7 @@
 // a safety line, no walnut for black walnut). Guides exist in en and fr only; the page links the
 // English guide for every other locale. scripts/check-built-site.mjs checks that each consortium page
 // gets every slug's guide title; which guide fits which plant is a human judgement.
-export const consortiumGuides: Record<string, readonly string[]> = {
+export const paletteGuides: Record<string, readonly string[]> = {
   'Acacia victoriae': ['perennial-beans-and-pods', 'perennial-staples'],
   'Allium cepa': ['will-they-cross'],
   'Allium sativum': ['true-seed-potato-garlic-sunroot'],

@@ -5,7 +5,7 @@ description: Node build helpers, tests, post-build checks, the legacy Web Editio
 resource: ../../scripts
 tags: [module, tooling]
 status: stable
-generated: { by: antigravity/gemini-3-pro, at: 2026-12-06T15:37:21Z }
+generated: { by: antigravity/gemini-3-pro, at: 2026-12-06T22:39:36Z }
 verified:
   - { by: claude/opus-5.5, at: 2026-11-06T00:26:58Z }
   - { by: claude-code/claude-opus-5-5, at: 2026-11-19T18:52:54Z }
@@ -27,23 +27,23 @@ sources:
   - id: scripts
     resource: ../../scripts
     title: scripts/
-    digest: sha256:e9d3980873df2a02
-    last_modified: 2026-12-06T21:19:05Z
+    digest: sha256:465586e19934ab15
+    last_modified: 2026-12-06T22:31:42Z
   - id: package-json
     resource: ../../package.json
     title: package.json
-    digest: sha256:02d8d94a8137d5c7
-    last_modified: 2026-12-05T13:57:47Z
+    digest: sha256:c762d1ea425bb955
+    last_modified: 2026-12-06T22:27:34Z
   - id: guides-consortium-test-mjs
     resource: ../../scripts/guides-palette.test.mjs
     title: scripts/guides-palette.test.mjs
-    digest: sha256:4da1c5ab8ea9efb5
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:63fd75b58d4de1f9
+    last_modified: 2026-12-06T22:31:42Z
   - id: consortium-grid-check-mjs
     resource: ../../scripts/palette-grid-check.mjs
     title: scripts/palette-grid-check.mjs
-    digest: sha256:e803d86722194a38
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:b6f04b5d6630f6df
+    last_modified: 2026-12-06T22:27:34Z
   - id: built-modules-test-mjs
     resource: ../../scripts/built-modules.test.mjs
     title: scripts/built-modules.test.mjs
@@ -77,8 +77,8 @@ sources:
   - id: check-built-site-mjs
     resource: ../../scripts/check-built-site.mjs
     title: scripts/check-built-site.mjs
-    digest: sha256:e0f8382737ad2dbe
-    last_modified: 2026-12-06T15:44:54Z
+    digest: sha256:6d3527fd3f605949
+    last_modified: 2026-12-06T22:27:34Z
   - id: rules-test-mjs
     resource: ../../scripts/quality/ast-grep/rules.test.mjs
     title: scripts/quality/ast-grep/rules.test.mjs
@@ -97,8 +97,8 @@ sources:
   - id: harness-mjs
     resource: ../../scripts/browser/harness.mjs
     title: scripts/browser/harness.mjs
-    digest: sha256:b8cbb2e5aa5ee385
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:6665b97cbe1913c7
+    last_modified: 2026-12-06T22:27:34Z
   - id: consortium-pp-b1-test-mjs
     resource: ../../scripts/palette-pp-b1.test.mjs
     title: scripts/palette-pp-b1.test.mjs
@@ -117,8 +117,8 @@ sources:
   - id: consortium-pf-env-mjs
     resource: ../../scripts/palette-pf-env.mjs
     title: scripts/palette-pf-env.mjs
-    digest: sha256:15c6dfa412f3b3ef
-    last_modified: 2026-11-25T11:27:38Z
+    digest: sha256:f428341916b28bcf
+    last_modified: 2026-12-06T22:27:34Z
 ---
 
 # Responsibility
@@ -131,11 +131,11 @@ Tooling around the Astro build. Nothing here ships to the browser except generat
 |---|---|---|
 | [visual-parity.mjs](../../scripts/visual-parity.mjs) | captures `fullPage: true` Desktop Light/Dark (`1440×900`) and Mobile (`390×844`) PNGs, verifies zero horizontal overflow/console errors, and checks stylesheet line-count budgets | by hand during UI parity checks |
 | [install-web-edition.mjs](../../scripts/install-web-edition.mjs) | verifies and installs a Web Edition tarball under `dist/client/app/` | `npm run install:web-edition` |
-| [install-consortium.mjs](../../scripts/install-consortium.mjs) | verifies a canopi-data consortium export (format 4: one gzipped SQLite database; sums, manifest, the file's name, digests, gzip and size limits, then the database through `node:sqlite` against [palette-schema.mjs](../../scripts/palette-schema.mjs); refuses the all-zeros fixture without `--fixture`; `canopi release verify` from canopi-data (`CANOPI_DATA_DIR`, else the sibling) on every install but `--fixture`; `verifyInstall(dir, index)` re-checks a served folder) and installs the database and 500 px photos in `public/data/consortium/`, writing `src/data/palette-index.json` and, on a real install, the TRY list and `source_credits.tsv` to `src/data/`; see [Consortium core](/modules/consortium-core.md) | `npm run install:consortium -- <export-dir>`, by hand |
+| [install-palette.mjs](../../scripts/install-palette.mjs) | verifies a canopi-data consortium export (format 4: one gzipped SQLite database; sums, manifest, the file's name, digests, gzip and size limits, then the database through `node:sqlite` against [palette-schema.mjs](../../scripts/palette-schema.mjs); refuses the all-zeros fixture without `--fixture`; `canopi release verify` from canopi-data (`CANOPI_DATA_DIR`, else the sibling) on every install but `--fixture`; `verifyInstall(dir, index)` re-checks a served folder) and installs the database and 500 px photos in `public/data/consortium/`, writing `src/data/palette-index.json` and, on a real install, the TRY list and `source_credits.tsv` to `src/data/`; see [Consortium core](/modules/consortium-core.md) | `npm run install:consortium -- <export-dir>`, by hand |
 | [install-climate.mjs](../../scripts/install-climate.mjs) | installs the pinned canopi-climate grid (`src/data/climate-release.json`): skipped when installed (every tile's sha256 checked against the index), else from `CANOPI_CLIMATE_ARCHIVE`, the cache (`CANOPI_CLIMATE_CACHE`) or one plain download (not in dev; 30 s stall and 10 min timeouts), size and sha256 checked first; one install at a time (a lock), each staged in its own directory; verifies the release ( safe regular tar entries of at most 25 MiB, every `SHA256SUMS` line, the manifest's format 1, variables, scales, slots and every soil and regions band's id, unit, scale and offset against `src/lib/climate/model.js`, each tile's size, sha256 and TIFF position, and the consortium export's `climate_grid_manifest_sha256` when its index has one) and installs the tiles under `public/data/climate/<version>-<12 hex>/{tiles,soil,regions}/`, writing `src/data/climate-index.json` (both git-ignored); `verifyClimateInstall(dir, index)` re-checks a served folder; see [Climate reader](/modules/climate-reader.md) | every `astro build` through [climate-integration.mjs](../../scripts/climate-integration.mjs) (the `climateTiles` Astro integration; `astro dev` too, warning only); `npm run install:climate [-- <tar>]` |
 | [check-built-site.mjs](../../scripts/check-built-site.mjs) | asserts every locale's built pages (one sqlite wasm and no worker/OPFS helper; the consortium island's JS through [built-modules.mjs](../../scripts/built-modules.mjs) with caps per chunk and no total since E6 B4 ([ADR-2](/decisions/consortium-chunk-budgets.md)); no `__ctTest`, `__ctViews`, `failSheets`, `__ctTimeouts` or `__ctFaults` in a production build and no `testHook` role; every `correction.*`/`climate.*` string in `#ct-data` equal to the locale's and a guide title for each linked guide; with the DB preload and modulepreload links; downloads, Web URL, dialogs, assets including `/guides/tutorials/*.webp`, og images, bibliography, `/data-sources/`, `/contact/` form and sitemap rules (`!includes('/contact/sent/') && !includes('/contact/failed/')`, `/contact/` included); no leaked contact address; `/version.json` and `_headers`; climate tiles; each Field Guide in en and fr plus Tutorials 01 & 02 (`/guides/plant-palette/`, `/guides/canopi-app/`, `/fr/guides/...`); the consortium tool; `/privacy/` in every locale; and North Star navigation/bands (inline header Plant Palette/Field Guides/Download/Donate/11 langs/theme, Menu with Books/Discord/Contact, `.hero`, `#tools`, `#strata-svg`, `#canopy-svg`, `#guides`, `#support`, `.support-band`, guides↔bibliography links, guide preset links) | by hand after build |
 | [check-bibliography-links.mjs](../../scripts/check-bibliography-links.mjs) | visits every bibliography link (network) | `npm run check:bibliography` |
-| `*.test.mjs` | correction, source-credits, try-references, palette-boundary, palette-load, palette-canopi-file, palette-start, palette-memory, palette-css, browser-tests, built-modules, expect-fail, plan-owners, palette-grid-check, palette-p5-*, canopi-design-format, contact, homepage/i18n (header keys, width queries only 639/640/959/960 plus 1200px hero-image query, single `.nav-inline` header swap, `chrome.js` menus, `"Plant Palette"` casing + fr/ru short words, `Home.astro` North Star bands & `Hero.astro` 11 locale paintings, `ContactPage.astro` script keys, consortium stream blocks), installer, guides, guides-palette, built-links, install-consortium, package | `npm test` (`scripts/*.test.mjs` and `scripts/quality/*.test.mjs`) |
+| `*.test.mjs` | correction, source-credits, try-references, palette-boundary, palette-load, palette-canopi-file, palette-start, palette-memory, palette-css, browser-tests, built-modules, expect-fail, plan-owners, palette-grid-check, palette-p5-*, canopi-design-format, contact, homepage/i18n (header keys, width queries only 639/640/959/960 plus 1200px hero-image query, single `.nav-inline` header swap, `chrome.js` menus, `"Plant Palette"` casing + fr/ru short words, `Home.astro` North Star bands & `Hero.astro` 11 locale paintings, `ContactPage.astro` script keys, consortium stream blocks), installer, guides, guides-palette, built-links, install-palette, package | `npm test` (`scripts/*.test.mjs` and `scripts/quality/*.test.mjs`) |
 | [maplibre-notices.mjs](../../scripts/maplibre-notices.mjs) | writes the MapLibre block of `THIRD_PARTY_NOTICES.md` (maplibre-gl and its locked dependency tree, versions, licences, shipped licence texts or the README licence section) from `package-lock.json` and a `node_modules` dir | by hand after a maplibre-gl update |
 | [built-links.mjs](../../scripts/built-links.mjs) | `builtTarget(root, pathname)`: resolves an internal link to a built file; a path without trailing slash or extension is an error. `subdirectories(dir)`: folder names only (the guide slugs; a stray `.DS_Store` is not a guide) | `check-built-site.mjs` |
 | [fixtures/consortium-v2/make-fixture.mjs](../../scripts/fixtures/consortium-v2/make-fixture.mjs) | writes the invented format 4 consortium fixture (38 plants in Tropical, Mediterranean and Temperate, gzipped SQLite built with `node:sqlite` from canopi-data's DDL, with its manifest, sums, TRY list and credits; deterministic) and the broken variants the installer test needs; never shipped | `node scripts/fixtures/consortium-v2/make-fixture.mjs [dir]`, see its README |
@@ -194,6 +194,6 @@ What the browser specs assume since b1a's Place and b2's palette page meet:
 
 - **One unit file and one browser spec per pf stream**: `consortium-pf-a` … `consortium-pf-f` (`.test.mjs` and `browser/*.browser.test.mjs`), plus `palette-pf-0w.test.mjs` (the 0W seams) and `consortium-pp-c1` / `-pp-c2` (Find, One plant). Each browser case is titled `PF<stream letter><n> (pf-x …)`; `browser-tests.test.mjs` holds the file list. Shared steps: `browser/pf-helpers.mjs` (with `refuseGuestList` / `holdGuestList` for list failures, chunk 4 T3) and one `pf-<x>-helpers.mjs` per stream (`pf-d-helpers.mjs` `engineCounts` re-derives every board figure from the engine). `palette-pf-env.mjs` sets up the Node environment the unit files share.
 - **`palette-said.mjs`**: the locale files and a core `Line` said in them, shared by the words tests (`palette-pf-f.test.mjs`, `palette-pp-c2.test.mjs`; check:dup, M43).
-- **The scenario file** `fixtures/consortium-scenarios.json` (44 cases on 13 places) is recorded by `palette-scenarios.mjs --record` and run by `palette-scenarios.test.mjs` ([site inputs](/modules/consortium-site-inputs.md)).
+- **The scenario file** `fixtures/palette-scenarios.json` (44 cases on 13 places) is recorded by `palette-scenarios.mjs --record` and run by `palette-scenarios.test.mjs` ([site inputs](/modules/consortium-site-inputs.md)).
 - `browser/seams-helpers.mjs` `controls()` measures a stretched `::after` target by its offset parent (chunk 4 T11, W6).
 

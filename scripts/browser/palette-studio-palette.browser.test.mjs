@@ -312,7 +312,7 @@ test('Stage 3 Polish: Picker hover/focus preview, verdict-delta highlight, keybo
     };
   });
   assert.equal(pageDataCheck.hasInlineGallery, false, '#ct-data does not inline gallery map');
-  assert.match(pageDataCheck.galleryUrl, /^\/data\/consortium\/gallery\.r-[0-9a-f]{16}\.[0-9a-f]{12}\.json$/, '#ct-data names digest-bearing static gallery JSON');
+  assert.match(pageDataCheck.galleryUrl, /^\/data\/palette\/gallery\.r-[0-9a-f]{16}\.[0-9a-f]{12}\.json$/, '#ct-data names digest-bearing static gallery JSON');
 
   // 2. Top-bar tooltip hints for [, ], /
   const hints = await page.evaluate(() => ({

@@ -124,16 +124,16 @@ test('a preset fails the build on an unknown climate, a plant outside that clima
 test('the link text names the plant and the climate it opens ("Corn · Temperate"), with no region', () => {
   for (const lang of ['en', 'fr']) {
     const strings = JSON.parse(read(`src/i18n/guides/${lang}.json`));
-    assert.ok(strings['consortium.label']?.trim(), `guides/${lang}.json: consortium.label`);
-    assert.equal(strings['consortium.link'], '{plant} · {climate}', `guides/${lang}.json: consortium.link`);
-    assert.ok(!Object.keys(strings).some((k) => k.startsWith('consortium.cell.')), `guides/${lang}.json: no cell names left`);
+    assert.ok(strings['palette.label']?.trim(), `guides/${lang}.json: consortium.label`);
+    assert.equal(strings['palette.link'], '{plant} · {climate}', `guides/${lang}.json: consortium.link`);
+    assert.ok(!Object.keys(strings).some((k) => k.startsWith('palette.cell.')), `guides/${lang}.json: no cell names left`);
     const site = JSON.parse(read(`src/i18n/translations/${lang}.json`));
     for (const f of liveClimates) assert.ok(site[`climate.${f.climate}`]?.trim(), `${lang}: climate.${f.climate}`);
   }
-  assert.match(read('src/components/guides/TryPalette.astro'), /gt\('consortium\.link', lang, \{ plant: name, climate: t\(`climate\.\$\{link\.climate\}`, lang\) \}\)/);
+  assert.match(read('src/components/guides/TryPalette.astro'), /gt\('palette\.link', lang, \{ plant: name, climate: t\(`climate\.\$\{link\.climate\}`, lang\) \}\)/);
   // Owner row "Plant palette name": the guides name the tool as its page does (PP-B commit 0b).
   for (const lang of ['en', 'fr']) {
-    const label = JSON.parse(read(`src/i18n/guides/${lang}.json`))['consortium.label'];
-    assert.ok(label.startsWith(JSON.parse(read(`src/i18n/translations/${lang}.json`))['consortium.title']), `guides/${lang}.json: the label starts with the tool's name`);
+    const label = JSON.parse(read(`src/i18n/guides/${lang}.json`))['palette.label'];
+    assert.ok(label.startsWith(JSON.parse(read(`src/i18n/translations/${lang}.json`))['palette.title']), `guides/${lang}.json: the label starts with the tool's name`);
   }
 });

@@ -1,5 +1,5 @@
 // Property-based 6-site agronomic scenario suite for Stage 2A (Commit 0).
-// Runs against the real Schema 4.11 SQLite export (public/data/consortium/*.sqlite.gz)
+// Runs against the real Schema 4.11 SQLite export (public/data/palette/*.sqlite.gz)
 // and real canopi-climate v0.7.0 tiles via the production climate-v07.ts builders when
 // installed (public/data/climate/), with a clearly labelled synthetic fallback when
 // gitignored climate tiles are absent in pre-build CI.
@@ -43,7 +43,7 @@ import {
 
 const ROOT = join(fileURLToPath(import.meta.url), '..', '..');
 const CONSORTIUM_INDEX = JSON.parse(readFileSync(join(ROOT, 'src', 'data', 'palette-index.json'), 'utf8'));
-const SQLITE_GZ_PATH = join(ROOT, 'public', 'data', 'consortium', CONSORTIUM_INDEX.files[0].file);
+const SQLITE_GZ_PATH = join(ROOT, 'public', 'data', 'palette', CONSORTIUM_INDEX.files[0].file);
 const CLIMATE_INDEX_PATH = join(ROOT, 'src', 'data', 'climate-index.json');
 const round1 = (n) => Math.round(n * 10) / 10;
 

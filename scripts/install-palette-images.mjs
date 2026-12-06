@@ -1,5 +1,5 @@
 // Installs the pinned WebP plant photo archive (src/data/palette-images-release.json) under
-// public/data/consortium/images/, mirroring scripts/install-climate.mjs.
+// public/data/palette/images/, mirroring scripts/install-climate.mjs.
 //
 //   astro build / npm run build                   # runs it first (scripts/palette-images-integration.mjs)
 //   npm run install:palette-images                # by hand
@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { readTar } from './install-climate.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-export const DEFAULT_OUT = join(ROOT, 'public', 'data', 'consortium', 'images');
+export const DEFAULT_OUT = join(ROOT, 'public', 'data', 'palette', 'images');
 export const RELEASE_PATH = join(ROOT, 'src', 'data', 'palette-images-release.json');
 export const DEFAULT_CACHE = join(ROOT, 'node_modules', '.cache', 'canopi-palette-images');
 export const STAGING_DIR = join(ROOT, '.cache', 'palette-images-install');

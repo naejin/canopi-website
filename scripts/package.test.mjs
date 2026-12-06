@@ -48,12 +48,12 @@ test('the test command can load .ts files on the oldest Node that engines allows
 test('the scripts documented as plain node load no TypeScript, on every Node that engines allows', (t) => {
   const empty = mkdtempSync(join(tmpdir(), 'plain-node-'));
   t.after(() => rmSync(empty, { recursive: true, force: true }));
-  for (const file of ['install-consortium.mjs', 'check-built-site.mjs']) {
+  for (const file of ['install-palette.mjs', 'check-built-site.mjs']) {
     const run = spawnSync(process.execPath, ['--no-experimental-strip-types', join(scripts, file)], { cwd: empty, encoding: 'utf8' });
     assert.doesNotMatch(run.stderr, /ERR_UNKNOWN_FILE_EXTENSION/, file);
   }
   // The installer's tests spawn plain node too, and import nothing that needs a flag.
-  const specs = importedSpecifiers(readFileSync(join(scripts, 'install-consortium.test.mjs'), 'utf8'));
+  const specs = importedSpecifiers(readFileSync(join(scripts, 'install-palette.test.mjs'), 'utf8'));
   assert.deepEqual(specs.filter((spec) => spec.endsWith('.ts')), []);
   assert.doesNotMatch(pkg.scripts['install:consortium'], /--experimental-strip-types/, 'the npm script is the documented command, no flag');
 });

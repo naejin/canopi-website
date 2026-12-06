@@ -6,7 +6,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
-import { tryListProblem } from './install-consortium.mjs';
+import { tryListProblem } from './install-palette.mjs';
 import { parseTryReferences, referenceParts, TRY_CITATION, TRY_DOI } from '../src/lib/try-references.js';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');

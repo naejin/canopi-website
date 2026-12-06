@@ -91,7 +91,7 @@ test('every English key is used by a page or a script, and every script string r
   // Keys built from a prefix in components (installer names, bibliography themes, climate zones).
   // consortium.* and correction.* keys are asked for by the island (T('…'), src/islands/palette/);
   // scripts/palette-keys.test.mjs checks those are all used and all present.
-  const dynamic = ['edition.installer.', 'bibliography.theme.', 'climate.', 'consortium.', 'correction.'];
+  const dynamic = ['edition.installer.', 'bibliography.theme.', 'climate.', 'palette.', 'correction.'];
   for (const key of Object.keys(en)) {
     const used = source.includes(`'${key}'`) || dynamic.some((prefix) => key.startsWith(prefix));
     assert.ok(used, `unused translation key: ${key}`);
@@ -217,23 +217,23 @@ test('the consortium tool\'s header item is its full name, or one short word whe
   const SHORT = { 'fr.json': 'Palette', 'ru.json': 'Палитра' };
   for (const file of readdirSync(root).filter((name) => name.endsWith('.json'))) {
     const strings = JSON.parse(readFileSync(new URL(file, root), 'utf8'));
-    const word = strings['nav.consortium'], full = strings['nav.consortium.full'];
+    const word = strings['nav.palette'], full = strings['nav.palette.full'];
     if (SHORT[file]) {
       assert.equal(word, SHORT[file], `${file}: the short header word`);
-      assert.ok(!/\s/.test(word) && [...word].length <= 12, `${file}: nav.consortium is one short word`);
+      assert.ok(!/\s/.test(word) && [...word].length <= 12, `${file}: nav.palette is one short word`);
       assert.ok(full.toLowerCase().includes(word.toLowerCase()), `${file}: the full name "${full}" uses the header word "${word}"`);
     } else assert.equal(word, full, `${file}: the header says the full name (#29)`);
-    assert.ok(strings['learn.consortium.link'].startsWith(full), `${file}: the Learn link starts with the full name "${full}"`);
+    assert.ok(strings['learn.palette.link'].startsWith(full), `${file}: the Learn link starts with the full name "${full}"`);
   }
   const strings = (lang) => JSON.parse(readFileSync(new URL(`${lang}.json`, root), 'utf8'));
   // Owner row "Plant palette name" (2026-11-13) updated to North Star title case "Plant Palette".
-  assert.equal(strings('en')['nav.consortium'], 'Plant Palette', '#29');
-  assert.equal(strings('fr')['nav.consortium.full'], 'Palette végétale', 'the owner\'s French name');
-  assert.equal(strings('en')['nav.consortium.full'], 'Plant Palette', 'the owner\'s name');
+  assert.equal(strings('en')['nav.palette'], 'Plant Palette', '#29');
+  assert.equal(strings('fr')['nav.palette.full'], 'Palette végétale', 'the owner\'s French name');
+  assert.equal(strings('en')['nav.palette.full'], 'Plant Palette', 'the owner\'s name');
   // The header, the footer and the home section name the tool exactly as its own page's title does.
   for (const file of readdirSync(root).filter((name) => name.endsWith('.json'))) {
     const all = JSON.parse(readFileSync(new URL(file, root), 'utf8'));
-    assert.equal(all['nav.consortium.full'], all['consortium.title'], `${file}: nav.consortium.full is the tool page's title`);
+    assert.equal(all['nav.palette.full'], all['palette.title'], `${file}: nav.palette.full is the tool page's title`);
   }
 });
 
@@ -260,9 +260,9 @@ test('the consortium keys sit with their families, apart from the tool page\'s c
   for (const file of readdirSync(root).filter((name) => name.endsWith('.json'))) {
     const keys = Object.keys(JSON.parse(readFileSync(new URL(file, root), 'utf8')));
     const at = (key) => keys.indexOf(key);
-    assert.equal(at('nav.consortium'), at('header.menu') + 1, `${file}: nav.consortium follows the header keys`);
-    assert.equal(at('nav.consortium.full'), at('nav.consortium') + 1, `${file}: nav.consortium.full follows nav.consortium`);
-    assert.equal(at('learn.consortium.link'), at('bibliography.guides') + 1, `${file}: learn.consortium.link follows bibliography.guides`);
+    assert.equal(at('nav.palette'), at('header.menu') + 1, `${file}: nav.palette follows the header keys`);
+    assert.equal(at('nav.palette.full'), at('nav.palette') + 1, `${file}: nav.palette.full follows nav.palette`);
+    assert.equal(at('learn.palette.link'), at('bibliography.guides') + 1, `${file}: learn.palette.link follows bibliography.guides`);
   }
 });
 
@@ -274,17 +274,17 @@ test('the consortium keys sit with their families, apart from the tool page\'s c
 // every stream appends before a line it does not own and never edits another stream's last line.
 test('the consortium stream blocks: nine block keys in order, closed by consortium.block.end, at the end of every locale file', () => {
   const root = new URL('../src/i18n/translations/', import.meta.url);
-  const blocks = ['consortium.block.s1', 'consortium.block.s2', 'consortium.block.s3', 'consortium.block.s4', 'consortium.block.s5b', 'consortium.block.s5c', 'consortium.block.s5d', 'consortium.block.s5e', 'consortium.block.s5f', 'consortium.block.end'];
+  const blocks = ['palette.block.s1', 'palette.block.s2', 'palette.block.s3', 'palette.block.s4', 'palette.block.s5b', 'palette.block.s5c', 'palette.block.s5d', 'palette.block.s5e', 'palette.block.s5f', 'palette.block.end'];
   for (const file of readdirSync(root).filter((name) => name.endsWith('.json'))) {
     const keys = Object.keys(JSON.parse(readFileSync(new URL(file, root), 'utf8')));
     const at = blocks.map((k) => keys.indexOf(k));
     assert.ok(at.every((i) => i >= 0), `${file}: every block key is there`);
     assert.deepEqual([...at].sort((a, b) => a - b), at, `${file}: block keys in stream order`);
     const s1 = keys.slice(at[0] + 1, at[1]);
-    assert.ok(s1.length && s1.every((k) => k.startsWith('consortium.load.')), `${file}: S1's block holds its consortium.load.* keys`);
-    assert.ok(keys.slice(0, at[0]).every((k) => !k.startsWith('consortium.load.')), `${file}: no consortium.load.* key before S1's block`);
-    for (const k of keys.slice(at[0], at[8])) assert.ok(k.startsWith('consortium.') || k.startsWith('correction.'), `${file}: ${k} inside the consortium stream blocks`);
-    for (const k of keys.slice(at[8], at[9])) assert.ok(/^(consortium|privacy|dataSources)\./.test(k), `${file}: ${k} inside S5f's block`);
+    assert.ok(s1.length && s1.every((k) => k.startsWith('palette.load.')), `${file}: S1's block holds its consortium.load.* keys`);
+    assert.ok(keys.slice(0, at[0]).every((k) => !k.startsWith('palette.load.')), `${file}: no consortium.load.* key before S1's block`);
+    for (const k of keys.slice(at[0], at[8])) assert.ok(k.startsWith('palette.') || k.startsWith('correction.'), `${file}: ${k} inside the consortium stream blocks`);
+    for (const k of keys.slice(at[8], at[9])) assert.ok(/^(palette|privacy|dataSources)\./.test(k), `${file}: ${k} inside S5f's block`);
     assert.equal(at[9], keys.length - 1, `${file}: consortium.block.end is the last key`);
   }
 });

@@ -23,9 +23,9 @@ import { factAt } from './source.ts';
 import { secondLook } from './conflicts.ts';
 import { fillerGroup } from './holes.ts';
 
-const K = (k: string): string => `consortium.plants.${k}`;
+const K = (k: string): string => `palette.plants.${k}`;
 // The v14 Balance lines (boards MainMore, Kumasi): their words live under consortium.palette.balance.
-const B = (k: string): string => `consortium.palette.balance.${k}`;
+const B = (k: string): string => `palette.palette.balance.${k}`;
 
 // The one "not enough to judge" threshold: water needs recorded for at least this share of the plants.
 const WATER_JUDGE_SHARE = 0.5;

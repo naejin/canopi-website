@@ -2,7 +2,7 @@
 type: Module
 title: Consortium schema 4 reader and installer
 description: "How the installer and the island read canopi-data schema 4.7 exports and nothing older: additive-tier checks, the required 4.2 to 4.7 additions (plant_aliases accepted, never read), the light span columns, the AI-estimate kinds on jobs and primary names, and the search names file."
-generated: { by: antigravity/gemini-2.5-pro, at: 2026-12-04T10:31:16Z }
+generated: { by: antigravity/gemini-3-pro, at: 2026-12-06T22:39:36Z }
 verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-19T12:21:16Z }
   - { by: antigravity/gemini, at: 2026-11-23T12:36:36Z }
@@ -12,13 +12,13 @@ sources:
   - id: consortium-schema-mjs
     resource: ../../scripts/palette-schema.mjs
     title: scripts/palette-schema.mjs
-    digest: sha256:2e744696c5218628
-    last_modified: 2026-11-25T11:27:38Z
-  - id: install-consortium-mjs
-    resource: ../../scripts/install-consortium.mjs
-    title: scripts/install-consortium.mjs
-    digest: sha256:25b54c8250172e59
-    last_modified: 2026-12-05T11:21:55Z
+    digest: sha256:07916d6cea75007c
+    last_modified: 2026-12-06T22:27:34Z
+  - id: install-palette-mjs
+    resource: ../../scripts/install-palette.mjs
+    title: scripts/install-palette.mjs
+    digest: sha256:045d9793d9e9a876
+    last_modified: 2026-12-06T22:27:34Z
   - id: sqlite-source-ts
     resource: ../../src/islands/palette/data/sqlite-source.ts
     title: src/islands/palette/data/sqlite-source.ts
@@ -47,10 +47,10 @@ sources:
   - id: consortium-source-test-mjs
     resource: ../../scripts/palette-source.test.mjs
     title: scripts/palette-source.test.mjs
-    digest: sha256:67800af536c44d5f
-    last_modified: 2026-12-06T21:19:05Z
+    digest: sha256:cff3587833c8c620
+    last_modified: 2026-12-06T22:31:42Z
 enforced_by:
-  - scripts/install-consortium.test.mjs
+  - scripts/install-palette.test.mjs
   - scripts/palette-source.test.mjs
 ---
 
@@ -61,7 +61,7 @@ enforced_by:
 - `DDL_READ` is the full schema the reader reads (base statements plus every required addition, canopi-data's statement text, the light span CHECKs included); `palette-p5-ranges.test.mjs` compares it with the installed export statement by statement, declared additions included.
 - `scripts/palette-schema.mjs` also holds `DDL_4` (`DDL_BY_SCHEMA`), the data tables per schema (`DATA_TABLES_4` adds `plant_disputes`, `plant_aliases`, `trait_sources`, `plant_frost`, `plant_toxicity_audience`), `LATEST_SCHEMA` 4, the open vocabularies (`VOCABULARIES_4`, `VOCABULARIES_42`) 4.2's `plant_toxicity_parts` (`TOXICITY_PARTS_DDL`, `TOXICITY_PARTS_ADDITIONS`) and 4.3's `plant_invasive_areas` (`INVASIVE_AREAS_DDL`, `INVASIVE_AREAS_ADDITIONS`, since 3; canopi-data `docs/website-handoff/2026-11-17-invasive-scope.md`). 4.5's `LIGHT_SPAN_DDL` and `LIGHT_SPAN_ADDITIONS` (canopi-data `docs/website-handoff/2026-11-17-light-span.md`) sit beside them, and `LLM_KIND_DDL` / `LLM_KIND_ADDITIONS` (4.6 `functions.kind` since 6, 4.7 `plant_names.kind` since 7; canopi-data `docs/website-handoff/2026-11-18-llm-estimates.md` and `2026-11-18-name-kind.md`). SQLite writes each `kind` column before its table's constraint (`UNIQUE`, `PRIMARY KEY`) in the stored statement and lists it last in `pragma_table_info`, so the tier rule's trailing-column check holds; `DDL_READ` replays the `ALTER` statements to match the stored text.
 
-## Installer tier rules (`scripts/install-consortium.mjs`)
+## Installer tier rules (`scripts/install-palette.mjs`)
 - Base tables, columns and indexes are required; additions declared in the manifest (`schema_minor`, `schema_additions`) are accepted; undeclared extras and declared additions that are missing are refused.
 - Statement text is compared for base statements only.
 - Open vocabularies take base or declared values; any other stored value is refused.

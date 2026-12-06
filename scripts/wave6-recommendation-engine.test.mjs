@@ -125,7 +125,7 @@ function readPool(zone) {
       genus: String(r.genus),
       family: str(r.family),
       names: nObj,
-      image: imgs.has(pid) ? { url: `/data/consortium/images/${r.id}.jpg`, credit: null, licence: null, source_page_url: null } : null,
+      image: imgs.has(pid) ? { url: `/data/palette/images/${r.id}.jpg`, credit: null, licence: null, source_page_url: null } : null,
       role: r.role,
       stratum: r.stratum ? { value: r.stratum, sources: [] } : null,
       phases: r.phase_start != null && r.phase_end != null ? { start: phases[Number(r.phase_start)], end: phases[Number(r.phase_end)], sources: [] } : null,

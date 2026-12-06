@@ -2,7 +2,7 @@
 // Pure core leaf (no DOM, no Preact); returns Line descriptors formatted by the island.
 import type { Hole, HoleChange, Line, PeriodId, Scenario, SiteEdits, ThinChange } from './types.ts';
 
-const K = (k: string): string => `consortium.line.${k}`;
+const K = (k: string): string => `palette.line.${k}`;
 const monthOf = (y: number): number => Math.round(y * 12);
 
 /** Format a CMIP6 scenario id ('ssp245' -> 'SSP2-4.5'). */
@@ -25,12 +25,12 @@ export function holeLine(h: Hole): Line {
 }
 
 export const laneLine = (h: Pick<Hole, 'kind' | 'job' | 'stratum'>): Line => ({
-  key: h.kind === 'job' ? `consortium.job.${h.job}` : `consortium.palette.light_${h.stratum}`,
+  key: h.kind === 'job' ? `palette.job.${h.job}` : `palette.palette.light_${h.stratum}`,
   vars: {},
 });
 
 export const holeTitleLine = (h: Hole): Line => ({
-  key: 'consortium.palette.holeTitle',
+  key: 'palette.palette.holeTitle',
   vars: {},
   parts: { lane: laneLine(h), span: holeLine(h) },
 });

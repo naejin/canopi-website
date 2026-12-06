@@ -5,7 +5,7 @@ dist-test/
 /public/data/climate/
 /src/data/climate-index.json
 # WebP plant photos, fetched and installed by every `astro build` (scripts/install-palette-images.mjs)
-/public/data/consortium/images/
+/public/data/palette/images/
 # generated types
 .astro/
 worker-configuration.d.ts

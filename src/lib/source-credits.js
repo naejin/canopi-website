@@ -1,6 +1,6 @@
 // The source credits behind /data-sources/: canopi-data's data/curated/source_credits.tsv (its one
 // credits file, src/canopi/curated/credits.py), shipped in the consortium export when its manifest
-// lists `source_credits` and copied byte for byte by scripts/install-consortium.mjs to
+// lists `source_credits` and copied byte for byte by scripts/install-palette.mjs to
 // src/data/source_credits.tsv. Plain JavaScript, free of Astro and Vite, so the installer and
 // scripts/check-built-site.mjs run it in plain Node, as src/lib/try-references.js.
 import { safeHref } from './safe-href.js';

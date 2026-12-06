@@ -1,7 +1,7 @@
 // E6 stream R1 (design check §3 chunk 1, §7.1 "Climate-zone list and order"): one climate-zone list
 // and order, src/lib/palette/zones.ts, that the correction endpoint (src/lib/correction.mjs
 // CLIMATES), the site's climate ids (src/data/climates.ts) and the installer (scripts/
-// install-consortium.mjs CLIMATE_ZONES, which refuses a manifest zone outside it) agree with, in the
+// install-palette.mjs CLIMATE_ZONES, which refuses a manifest zone outside it) agree with, in the
 // core's order (types.ts climateZones, canopi-data climates.ord). Written failing in commit 0
 // (expected-fail, owner R1); R1 added zones.ts and derived correction.mjs's list from it. The site
 // list (src/data/climates.ts) holds the same ids in the site's display order (Mediterranean before
@@ -13,7 +13,7 @@ import test from 'node:test';
 import { climateZones } from '../src/lib/palette/types.ts';
 import { CLIMATES } from '../src/lib/correction.mjs';
 import { climates } from '../src/data/climates.ts';
-import { CLIMATE_ZONES } from './install-consortium.mjs';
+import { CLIMATE_ZONES } from './install-palette.mjs';
 
 test('E6 zones (R1 core leaves): one climate-zone list and order for the core, the correction endpoint, the site ids and the installer', async () => {
   const zones = await import('../src/lib/palette/zones.ts');

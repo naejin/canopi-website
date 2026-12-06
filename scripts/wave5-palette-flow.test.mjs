@@ -18,7 +18,7 @@ function makeTaxon(overrides = {}) {
     genus: overrides.genus ?? 'Malus',
     family: overrides.family ?? 'Rosaceae',
     names: { en: overrides.en ?? 'Apple' },
-    image: { url: '/data/consortium/images/test.jpg', credit: 'Photog', licence: 'CC BY-SA 4.0', source_page_url: 'https://commons.wikimedia.org/wiki/File:Test.jpg' },
+    image: { url: '/data/palette/images/test.jpg', credit: 'Photog', licence: 'CC BY-SA 4.0', source_page_url: 'https://commons.wikimedia.org/wiki/File:Test.jpg' },
     role: overrides.role ?? 'crop',
     stratum: { value: overrides.stratum ?? 'high', sources: [] },
     phases: { start: 'secondary_i', end: 'climax', sources: [] },

@@ -245,7 +245,7 @@ export async function indexSliced({ names, lang, file, plantIds }: { names: read
 // name ("French name: Gombo", "Also called …", "Synonym: …", "Accepted name: …"). A name several
 // plants share gets no line (c1r3 T17, not on the boards): each row's scientific name tells them apart.
 // vars.lang is a language code: the view names it in the page's language.
-const WHY_KEY: Partial<Record<NameKind, string>> = { other: 'consortium.find.why.lang', alternate: 'consortium.find.why.alternate', synonym: 'consortium.find.why.synonym', accepted: 'consortium.find.why.accepted' };
+const WHY_KEY: Partial<Record<NameKind, string>> = { other: 'palette.find.why.lang', alternate: 'palette.find.why.alternate', synonym: 'palette.find.why.synonym', accepted: 'palette.find.why.accepted' };
 export function whyLines(h: FindHit): Line[] {
   const out: Line[] = [], key = WHY_KEY[h.why.kind];
   if (key) out.push({ key, vars: h.why.lang && h.why.kind === 'other' ? { lang: h.why.lang, name: h.why.text } : { name: h.why.text } });
@@ -255,7 +255,7 @@ export function whyLines(h: FindHit): Line[] {
 // The names line (boards FindType, FindNone): how many languages the names file holds, never a fixed
 // count; without the file, the page's language, English and scientific names.
 const namesLine = (fileLangs: readonly string[]): Line =>
-  fileLangs.length ? { key: 'consortium.find.namesFile', vars: { n: fileLangs.length }, count: fileLangs.length } : { key: 'consortium.find.namesCore', vars: {} };
+  fileLangs.length ? { key: 'palette.find.namesFile', vars: { n: fileLangs.length }, count: fileLangs.length } : { key: 'palette.find.namesCore', vars: {} };
 
 // At most one slip (a letter added, dropped or changed, or two letters swapped), for names of four
 // letters or more (fix round 1, B14: "aple", "chesnut"); a changed letter needs five ("rose" is not

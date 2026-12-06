@@ -1,17 +1,17 @@
 ---
-import { t, locales, languageNames, localizedUrl, pageUrl, consortiumPath, type Locale, type PagePath } from '../i18n/utils';
+import { t, locales, languageNames, localizedUrl, pageUrl, palettePath, type Locale, type PagePath } from '../i18n/utils';
 import { DOCS_URL, discordUrl } from '../data/site';
 import { CANOPI_RELEASES_URL } from '../data/release';
 import { guidesPath } from '../i18n/guides';
 
-interface Props { lang: Locale; path?: PagePath; alternates?: readonly Locale[]; current?: 'guides' | 'books' | 'consortium'; }
+interface Props { lang: Locale; path?: PagePath; alternates?: readonly Locale[]; current?: 'guides' | 'books' | 'palette'; }
 const { lang, path = '/', alternates = locales, current } = Astro.props;
 const menuTarget = (locale: Locale): Locale => (alternates.includes(locale) ? locale : 'en');
 const guides = guidesPath(lang);
 const books = localizedUrl('/bibliography/', lang);
-const consortium = consortiumPath(lang);
+const consortium = palettePath(lang);
 const contact = localizedUrl('/contact/', lang);
-const page = (section: 'guides' | 'books' | 'consortium') => (current === section ? 'page' : undefined);
+const page = (section: 'guides' | 'books' | 'palette') => (current === section ? 'page' : undefined);
 ---
 <a class="skip-link" href="#main">{t('header.skip', lang)}</a>
 <header class="site-header">
@@ -23,7 +23,7 @@ const page = (section: 'guides' | 'books' | 'consortium') => (current === sectio
     <nav class="nav" aria-label={t('header.navigation', lang)}>
       <div class="nav-inline">
         <div class="nav-links">
-          <a class="nav-link" href={consortium} aria-current={page('consortium')}>{t('nav.consortium', lang)}</a>
+          <a class="nav-link" href={consortium} aria-current={page('palette')}>{t('nav.palette', lang)}</a>
           <a class="nav-link" href={guides} aria-current={page('guides')}>{t('header.guides', lang)}</a>
           <a class="nav-link" href={CANOPI_RELEASES_URL} data-open-downloads>{t('header.download', lang)}</a>
         </div>
@@ -53,7 +53,7 @@ const page = (section: 'guides' | 'books' | 'consortium') => (current === sectio
           <summary class="mobile-menu-btn">{t('header.menu', lang)}</summary>
           <div class="nav-panel">
             <ul class="nav-panel-links" role="list">
-              <li><a href={consortium} aria-current={page('consortium')}>{t('nav.consortium.full', lang)}</a></li>
+              <li><a href={consortium} aria-current={page('palette')}>{t('nav.palette.full', lang)}</a></li>
               <li><a href={guides} aria-current={page('guides')}>{t('header.guides', lang)}</a></li>
               <li><a href={books} aria-current={page('books')}>{t('header.books', lang)}</a></li>
               <li><button type="button" data-open-downloads>{t('header.download', lang)}</button></li>

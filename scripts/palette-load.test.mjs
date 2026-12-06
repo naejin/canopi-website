@@ -47,7 +47,7 @@ test('decodeChecked: the names file is checked as the database is, its name in t
   const { readFileSync } = await import('node:fs');
   const m = JSON.parse(readFileSync(new URL('fixtures/consortium-v2/export/manifest.json', import.meta.url), 'utf8'));
   const body = readFileSync(new URL(`fixtures/consortium-v2/export/${m.names.file}`, import.meta.url));
-  const nref = { url: `/data/consortium/${m.names.file}`, sha256: m.names.sha256, bytes: m.names.bytes, rawSha256: m.names.raw_sha256, rawBytes: m.names.raw_bytes };
+  const nref = { url: `/data/palette/${m.names.file}`, sha256: m.names.sha256, bytes: m.names.bytes, rawSha256: m.names.raw_sha256, rawBytes: m.names.raw_bytes };
   const text = new TextDecoder().decode(await decodeChecked(new Uint8Array(body), nref, 'names file'));
   assert.match(text, /^#canopi-names\/1 release_id=r-000000000000f1c7 core_raw_sha256=[0-9a-f]{64}\n/);
   await assert.rejects(decodeChecked(new Uint8Array(body), { ...nref, rawSha256: 'f'.repeat(64) }, 'names file'), /the names file has sha256/);

@@ -65,18 +65,18 @@ test('Lead #1, #3, #5 & R1: PlanSurface, Drawers, and climate-v07 regression gua
 test('Wave 7.3 i18n keys exist across all 11 locales with zero PFAF strings', () => {
   const locales = ['en', 'fr', 'es', 'pt', 'it', 'zh', 'de', 'ja', 'ko', 'nl', 'ru'];
   const required = [
-    'consortium.ns.climateUnknown',
-    'consortium.ns.site.loadError',
-    'consortium.ns.arrival.noPlaces',
-    'consortium.ns.arrival.searchFailed',
-    'consortium.ns.board.noFilterMatch',
-    'consortium.ns.board.clearFilter',
-    'consortium.ns.plan.nurseryHint',
-    'consortium.ns.reason.siteLight',
-    'consortium.ns.reason.stonySoil',
-    'consortium.ns.file.errInvalidJson',
-    'consortium.ns.file.errUnsupportedVersion',
-    'consortium.ns.dossier.notWellDrained',
+    'palette.ns.climateUnknown',
+    'palette.ns.site.loadError',
+    'palette.ns.arrival.noPlaces',
+    'palette.ns.arrival.searchFailed',
+    'palette.ns.board.noFilterMatch',
+    'palette.ns.board.clearFilter',
+    'palette.ns.plan.nurseryHint',
+    'palette.ns.reason.siteLight',
+    'palette.ns.reason.stonySoil',
+    'palette.ns.file.errInvalidJson',
+    'palette.ns.file.errUnsupportedVersion',
+    'palette.ns.dossier.notWellDrained',
   ];
   for (const loc of locales) {
     const data = JSON.parse(fs.readFileSync(`src/i18n/translations/${loc}.json`, 'utf8'));

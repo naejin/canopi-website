@@ -1,19 +1,19 @@
-// Converts all vendored /data/consortium/images/* files to WebP (max 800px, quality 78) using sharp,
-// updates src/data/palette-index.json and public/data/consortium/gallery.<release>.<digest>.json,
+// Converts all vendored /data/palette/images/* files to WebP (max 800px, quality 78) using sharp,
+// updates src/data/palette-index.json and public/data/palette/gallery.<release>.<digest>.json,
 // packs a verified ustar .tar archive under .cache/, and writes src/data/palette-images-release.json.
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildGalleryArtifact } from './install-consortium.mjs';
+import { buildGalleryArtifact } from './install-palette.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const INDEX_PATH = join(ROOT, 'src', 'data', 'palette-index.json');
 const RELEASE_PATH = join(ROOT, 'src', 'data', 'palette-images-release.json');
-const CONSORTIUM_DIR = join(ROOT, 'public', 'data', 'consortium');
+const CONSORTIUM_DIR = join(ROOT, 'public', 'data', 'palette');
 const IMAGES_DIR = join(CONSORTIUM_DIR, 'images');
 const CACHE_DIR = join(ROOT, '.cache');
-const IMAGE_BASE = '/data/consortium/images/';
+const IMAGE_BASE = '/data/palette/images/';
 const RELEASE_BASE_URL = 'https://github.com/naejin/canopi-website/releases/download/';
 
 const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
@@ -78,7 +78,7 @@ async function main() {
     ? JSON.parse(readFileSync(oldGalleryPath, 'utf8'))
     : {};
 
-  // Collect every unique referenced filename under public/data/consortium/images/
+  // Collect every unique referenced filename under public/data/palette/images/
   const oldNames = new Set();
   for (const url of Object.values(index.images ?? {})) {
     if (typeof url === 'string' && url.startsWith(IMAGE_BASE)) oldNames.add(basename(url));

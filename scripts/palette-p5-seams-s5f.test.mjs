@@ -15,14 +15,14 @@ const root = new URL('../', import.meta.url);
 const json = (path) => JSON.parse(readFileSync(new URL(path, root), 'utf8'));
 const LOCALES = ['en', 'fr', 'es', 'pt', 'it', 'zh', 'de', 'ja', 'ko', 'nl', 'ru'];
 
-// The installed export's meta table (public/data/consortium/, named by src/data/palette-index.json).
+// The installed export's meta table (public/data/palette/, named by src/data/palette-index.json).
 function exportMeta() {
   const index = json('src/data/palette-index.json');
   const file = index.files[0].file;
   const dir = mkdtempSync(join(tmpdir(), 'ct-s5f-'));
   try {
     const db = join(dir, 'c.sqlite');
-    writeFileSync(db, gunzipSync(readFileSync(new URL(`public/data/consortium/${file}`, root))));
+    writeFileSync(db, gunzipSync(readFileSync(new URL(`public/data/palette/${file}`, root))));
     const conn = new DatabaseSync(db, { readOnly: true });
     const meta = Object.fromEntries(conn.prepare('SELECT key, value FROM meta').all().map((r) => [r.key, r.value]));
     conn.close();
@@ -113,8 +113,8 @@ test('every privacy and tool-credit string is in all 11 locales, after consortiu
   for (const lang of LOCALES) {
     const words = json(`src/i18n/translations/${lang}.json`);
     const keys = Object.keys(words);
-    const from = keys.indexOf('consortium.block.s5f');
-    const to = keys.indexOf('consortium.block.end');
+    const from = keys.indexOf('palette.block.s5f');
+    const to = keys.indexOf('palette.block.end');
     for (const key of KEYS) {
       assert.ok(typeof words[key] === 'string' && words[key].trim(), `${lang}: ${key}`);
       const at = keys.indexOf(key);
@@ -147,7 +147,7 @@ test('the location paragraphs say what the code does: an 11 km cell, its country
   assert.equal(km, 11);
   for (const lang of LOCALES) {
     const words = json(`src/i18n/translations/${lang}.json`);
-    for (const key of ['privacy.location.link', 'consortium.share.locationNote']) {
+    for (const key of ['privacy.location.link', 'palette.share.locationNote']) {
       const sizes = [...words[key].matchAll(/(\d+)\s*(?:km|км|公里)/g)].map((m) => Number(m[1]));
       assert.deepEqual(sizes, [km], `${lang}: ${key} gives the cell as about ${km} km`);
       assert.match(words[key], COUNTRY[lang], `${lang}: ${key} names the country the link carries`);
@@ -167,11 +167,11 @@ const TOWN = { en: /town or area/, fr: /ville ou de sa région/, es: /ciudad o z
 test('h2 R1, R3: the link line and the tick\'s note name the town that travels; the search lines name "Look up its name"', () => {
   for (const lang of LOCALES) {
     const words = json(`src/i18n/translations/${lang}.json`);
-    for (const key of ['privacy.location.link', 'consortium.share.locationNote']) assert.match(words[key], TOWN[lang], `${lang}: ${key} says the town or area's name travels`);
-    const button = words['consortium.location.lookUpName'];
-    for (const key of ['privacy.location.search', 'consortium.location.searchPrivacy']) {
+    for (const key of ['privacy.location.link', 'palette.share.locationNote']) assert.match(words[key], TOWN[lang], `${lang}: ${key} says the town or area's name travels`);
+    const button = words['palette.location.lookUpName'];
+    for (const key of ['privacy.location.search', 'palette.location.searchPrivacy']) {
       assert.ok(words[key].includes(button), `${lang}: ${key} names "${button}"`);
-      assert.ok(words[key].includes('Nominatim') || key === 'consortium.location.searchPrivacy', `${lang}: ${key} names Nominatim`);
+      assert.ok(words[key].includes('Nominatim') || key === 'palette.location.searchPrivacy', `${lang}: ${key} names Nominatim`);
     }
   }
 });

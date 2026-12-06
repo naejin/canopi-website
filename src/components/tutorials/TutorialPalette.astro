@@ -7,7 +7,7 @@ import DonateDialog from '../DonateDialog.astro';
 import PageData from '../PageData.astro';
 import SupportInset from './SupportInset.astro';
 import { guideLocales, guidePath, guidesPath, gt, type GuideLang } from '../../i18n/guides';
-import { consortiumPath } from '../../i18n/utils';
+import { palettePath } from '../../i18n/utils';
 
 interface Props {
   lang: GuideLang;
@@ -53,7 +53,7 @@ const structuredData = {
         <div class="payoff-strip">
           <span class="payoff-label">{gt('tut1.payoff.label', lang)}</span>
           <p class="payoff-text" set:html={gt('tut1.payoff.text', lang)} />
-          <a class="btn btn-primary" href={consortiumPath(lang)}>{gt('tut1.payoff.cta', lang)}</a>
+          <a class="btn btn-primary" href={palettePath(lang)}>{gt('tut1.payoff.cta', lang)}</a>
         </div>
       </div>
     </section>

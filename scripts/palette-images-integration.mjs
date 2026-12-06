@@ -1,5 +1,5 @@
 // Astro integration that installs the pinned WebP plant photos (src/data/palette-images-release.json)
-// into gitignored public/data/consortium/images/ before `astro build` (or from cache on `astro dev`).
+// into gitignored public/data/palette/images/ before `astro build` (or from cache on `astro dev`).
 import { ensurePaletteImages } from './install-palette-images.mjs';
 
 /** @param {{ ensure?: typeof ensurePaletteImages }} [options] @returns {import('astro').AstroIntegration} */

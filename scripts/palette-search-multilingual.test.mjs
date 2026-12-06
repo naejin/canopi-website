@@ -103,11 +103,11 @@ test('multi-word reversed order, alternates, synonyms, and whyLines work as expe
 
   const filbert = en('filbert');
   assert.equal(filbert[0]?.id, 'corylus-avellana');
-  assert.equal(whyLines(filbert[0])[0]?.key, 'consortium.find.why.alternate');
+  assert.equal(whyLines(filbert[0])[0]?.key, 'palette.find.why.alternate');
 
   const syn = en('Quercus pedunculata');
   assert.equal(syn[0]?.id, 'quercus-robur');
-  assert.equal(whyLines(syn[0])[0]?.key, 'consortium.find.why.synonym');
+  assert.equal(whyLines(syn[0])[0]?.key, 'palette.find.why.synonym');
 
   // Displayed primary name should not emit a redundant why line.
   const direct = en('Hazelnut');

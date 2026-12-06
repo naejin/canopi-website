@@ -14,7 +14,7 @@ const LOCALES = ['en', 'fr', 'es', 'pt', 'it', 'zh', 'de', 'ja', 'ko', 'nl', 'ru
 
 function translatorFor(locale) {
   const raw = JSON.parse(readFileSync(new URL(`../src/i18n/translations/${locale}.json`, import.meta.url), 'utf8'));
-  return (key) => raw[`consortium.${key}`] ?? key;
+  return (key) => raw[`palette.${key}`] ?? key;
 }
 
 test('soilTextureLabel formats all 12 USDA textureIds in all 11 locales with zero underscores', () => {

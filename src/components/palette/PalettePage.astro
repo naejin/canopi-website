@@ -5,7 +5,7 @@
 // Preact island, src/islands/palette/main.ts, mounted from the page script into #ct-root; it reads
 // #ct-data: every consortium.* key of the page language without its prefix, the release id, the
 // installed database (url, sha256, bytes and the raw digest, checked by the island), the climates and the {plant uuid: photo} map, all from
-// src/data/palette-index.json (scripts/install-consortium.mjs; nothing at build time reads SQLite).
+// src/data/palette-index.json (scripts/install-palette.mjs; nothing at build time reads SQLite).
 // Stream S4 owns this file after commit 0; it adds the Start data (`start`) and print.css.
 import Base from '../../layouts/Base.astro';
 import Header from '../Header.astro';
@@ -13,10 +13,10 @@ import Footer from '../Footer.astro';
 import DonateDialog from '../DonateDialog.astro';
 import Glyph from '../Glyph.astro';
 import PageData from '../PageData.astro';
-import { t, localizedUrl, consortiumPath, defaultLocale, type Locale } from '../../i18n/utils';
+import { t, localizedUrl, palettePath, defaultLocale, type Locale } from '../../i18n/utils';
 import en from '../../i18n/translations/en.json';
 import { publishedGuides, slugOf } from '../../lib/guides';
-import { consortiumGuides, explainGuide } from '../../data/palette-guides';
+import { paletteGuides, explainGuide } from '../../data/palette-guides';
 import { climates } from '../../data/climates';
 import { countryZones } from '../../lib/palette/country-zones.ts';
 import index from '../../data/palette-index.json';
@@ -29,22 +29,22 @@ import '../../styles/palette/print.css';
 
 interface Props { lang: Locale; }
 const { lang } = Astro.props;
-const tr = (key: string) => t('consortium.' + key, lang);
+const tr = (key: string) => t('palette.' + key, lang);
 
-const prefix = 'consortium.';
+const prefix = 'palette.';
 const strings: Record<string, string> = {};
 // consortium.block.s1…s4 only mark where each stream appends its keys; they never reach the page.
 // The correction form's correction.* and the climate names (climate.<zone>) are site-wide keys the
 // island asks for under their own names (H13).
 for (const key of Object.keys(en)) {
-  if (key.startsWith(prefix) && !key.startsWith('consortium.block.')) strings[key.slice(prefix.length)] = t(key, lang);
+  if (key.startsWith(prefix) && !key.startsWith('palette.block.')) strings[key.slice(prefix.length)] = t(key, lang);
   else if (key.startsWith('correction.') || /^climate\.[a-z]+$/.test(key)) strings[key] = t(key, lang);
 }
 
 // Guides exist in en and fr; every other locale links the English guide (marked hreflang="en").
 const guideLang = lang === 'fr' ? 'fr' : 'en';
 const guides = await publishedGuides(guideLang);
-const linkedGuides = new Set(Object.values(consortiumGuides).flat());
+const linkedGuides = new Set(Object.values(paletteGuides).flat());
 const food = guides.find((entry) => slugOf(entry) === explainGuide);
 const guide = food ? { url: localizedUrl(`/guides/${explainGuide}/`, guideLang), lang: guideLang } : null;
 const contact = localizedUrl('/contact/', lang);
@@ -85,7 +85,7 @@ const data = {
     // plants"; 0: none of its own).
     zones: climates.map((id) => ({ id, label: t(`climate.${id}`, lang), places: t(`climate.${id}.places`, lang), size: ((index as { names?: Record<string, unknown[]> }).names?.[id[0].toUpperCase() + id.slice(1)] ?? []).length })),
     contact,
-    site: new URL(consortiumPath(lang), 'https://projectcanopi.com').href,
+    site: new URL(palettePath(lang), 'https://projectcanopi.com').href,
   },
 };
 // #ct-climate (P5 commit 0): the canopi-climate base path and tile names per layer, for the location
@@ -99,12 +99,12 @@ setStrings(strings, lang);
 // copy-m2: the number of climates is the installed index's, read at build time. The Beta line sits in
 // the foot (pf-c): the v14 head carries the steps, the title and the lede only.
 ---
-<Base title={`${tr('title')} · Canopi`} description={tr('description')} lang={lang} path={consortiumPath(defaultLocale)}>
+<Base title={`${tr('title')} · Canopi`} description={tr('description')} lang={lang} path={palettePath(defaultLocale)}>
   {/* Design check A2: the database (≤ 1 MB gzipped) starts downloading with the page; crossorigin
       so the island's same-origin fetch() reuses it. The island's chunks get modulepreload links
       after the build (astro.config.mjs). */}
   <link slot="head" rel="preload" href={db.url} as="fetch" crossorigin="anonymous" />
-  <Header lang={lang} path={consortiumPath(defaultLocale)} current="consortium" />
+  <Header lang={lang} path={palettePath(defaultLocale)} current="palette" />
   <main id="main" class="ct">
     <div class="wrap ct-wrap">
       <div class="tool-head" id="ct-head">

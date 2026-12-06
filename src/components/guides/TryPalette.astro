@@ -1,12 +1,12 @@
 ---
 // A way from a guide into the consortium tool ("Plant palette", beta) with the guide's plant kept and its
-// climate set: consortiumPath(lang)?plant=<canonical_name>&climate=<id> (/palette/, /fr/palette/ in French; the consortium page reads
+// climate set: palettePath(lang)?plant=<canonical_name>&climate=<id> (/palette/, /fr/palette/ in French; the consortium page reads
 // the preset). plant: the canonical name in src/data/palette-index.json; name: the guide's own
 // name for it, in the guide's language. Inside a <ForClimate> block, climate is that block's zone, and
 // the link is the last thing in the block; in a guide for every climate, leave it out and each beta
 // climate that has the plant gets a link, so no climate is assumed. try-palette.ts builds the links
 // and fails the build when the plant is not in the list of the climate it links to.
-import { consortiumPath, t } from '../../i18n/utils';
+import { palettePath, t } from '../../i18n/utils';
 import { gt, guideLangOf } from '../../i18n/guides';
 import { presetClimates, presetLinks } from './try-palette';
 import index from '../../data/palette-index.json';
@@ -18,14 +18,14 @@ const lang = guideLangOf(Astro.currentLocale);
 // workerd, without node:fs, so the index comes in through Vite; nothing at build time reads SQLite).
 const files = presetClimates(index);
 // The text names the climate the link opens ("Corn · Temperate"), one link per climate.
-const presets = presetLinks(consortiumPath(lang), plant, climate, files);
+const presets = presetLinks(palettePath(lang), plant, climate, files);
 const links = presets.map((link) => ({
   href: link.href,
-  text: gt('consortium.link', lang, { plant: name, climate: t(`climate.${link.climate}`, lang) }),
+  text: gt('palette.link', lang, { plant: name, climate: t(`climate.${link.climate}`, lang) }),
 }));
 const id = `try-consortium-${plant.toLowerCase().replace(/[^a-z]+/g, '-')}-${presets.map((link) => link.climate).join('-')}`;
 ---
 <p class="guide-next-inline">
-  <span class="guide-label" id={id}>{gt('consortium.label', lang)}</span>
+  <span class="guide-label" id={id}>{gt('palette.label', lang)}</span>
   {links.map((link) => <a href={link.href} aria-describedby={id}>{link.text}</a>)}
 </p>

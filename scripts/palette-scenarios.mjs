@@ -1,5 +1,5 @@
 // Golden scenario runner and recorder for the single verdict engine (src/lib/palette/report.ts):
-// runs all 44 real-place cases in scripts/fixtures/consortium-scenarios.json through
+// runs all 44 real-place cases in scripts/fixtures/palette-scenarios.json through
 // resolveEffectiveSite + evaluatePlantVerdict + computeReport on the installed consortium release.
 //
 //   node --experimental-strip-types scripts/palette-scenarios.mjs --outputs
@@ -11,7 +11,7 @@ import { gunzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = new URL('../', import.meta.url);
-export const FILE = new URL('scripts/fixtures/consortium-scenarios.json', ROOT);
+export const FILE = new URL('scripts/fixtures/palette-scenarios.json', ROOT);
 export const consortiumIndex = JSON.parse(readFileSync(new URL('src/data/palette-index.json', ROOT), 'utf8'));
 export const releaseFile = new URL(`public${consortiumIndex.files[0].url}`, ROOT);
 

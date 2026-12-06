@@ -1,5 +1,5 @@
 ---
-import { t, consortiumPath, type Locale } from '../i18n/utils';
+import { t, palettePath, type Locale } from '../i18n/utils';
 import { CANOPI_RELEASES_URL, CANOPI_VERSION } from '../data/release';
 import { WEB_URL } from '../data/site';
 
@@ -21,7 +21,7 @@ const editionsParts = t('hero.meta.editions', lang, { version: CANOPI_VERSION })
     <h1 id="hero-title" class="hero-title hero-stagger" style="--i:1">{t('hero.title', lang)}</h1>
     <p class="hero-lede hero-stagger" style="--i:2">{t('hero.lede', lang)}</p>
     <div class="hero-actions hero-stagger" style="--i:3">
-      <a class="btn btn-primary" href={consortiumPath(lang)}>{t('hero.cta.palette', lang)}</a>
+      <a class="btn btn-primary" href={palettePath(lang)}>{t('hero.cta.palette', lang)}</a>
       <a class="btn btn-outline" href={CANOPI_RELEASES_URL} data-open-downloads>{t('hero.cta.getCanopi', lang)}</a>
     </div>
     <p class="hero-meta hero-stagger" style="--i:4">

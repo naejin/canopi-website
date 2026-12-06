@@ -12,7 +12,7 @@ import PageData from '../PageData.astro';
 import ClimatePicker from '../ClimatePicker.astro';
 import { publishedGuides, slugOf } from '../../lib/guides';
 import { gt, guideLocales, guidePath, guidesPath, topicForDomain, type GuideLang } from '../../i18n/guides';
-import { consortiumPath, localizedUrl, t } from '../../i18n/utils';
+import { palettePath, localizedUrl, t } from '../../i18n/utils';
 
 interface Props {
   lang: GuideLang;
@@ -61,7 +61,7 @@ const structuredData = {
         <p>{description}</p>
         <div class="guides-utility">
           <a class="quiet-link" href={localizedUrl('/bibliography/', lang)}>{gt('section.books', lang)}</a>
-          <a class="quiet-link" href={consortiumPath(lang)}>{t('learn.consortium.link', lang)}</a>
+          <a class="quiet-link" href={palettePath(lang)}>{t('learn.palette.link', lang)}</a>
         </div>
         {climateGuides && <div class="guides-utility"><ClimatePicker lang={lang} /></div>}
         <div class="topic-tabs" role="group" aria-label={gt('tab.aria', lang)}>

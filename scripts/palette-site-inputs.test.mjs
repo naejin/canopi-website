@@ -7,7 +7,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 
 const core = { ...(await import('../src/lib/palette/index.ts')) };
 // The places of the scenario file: all 9 slots as the climate grid reader answers them.
-const { places } = JSON.parse(readFileSync(new URL('fixtures/consortium-scenarios.json', import.meta.url), 'utf8'));
+const { places } = JSON.parse(readFileSync(new URL('fixtures/palette-scenarios.json', import.meta.url), 'utf8'));
 const lookupOf = (name) => ({ lat: places[name].lat, lon: places[name].lon, climate: { cellLat: 0, cellLon: 0, distanceCells: 0, periods: places[name].periods }, soil: { phH2o: 6.4, texture: null, filled: false, fillDistanceCells: 0, distanceCells: 0 }, regions: { wgsrpdL3: null, isoA2: null } });
 
 test('no edits: the map as it is, every slot the same object, map sources', () => {

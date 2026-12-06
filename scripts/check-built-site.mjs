@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { builtTarget, splitHref, subdirectories } from './built-links.mjs';
-import { tryListProblem, verifyInstall, INDEX_PATH } from './install-consortium.mjs';
+import { tryListProblem, verifyInstall, INDEX_PATH } from './install-palette.mjs';
 import { verifyClimateInstall, readRelease, INDEX_PATH as CLIMATE_INDEX_PATH } from './install-climate.mjs';
 import { consortiumGridProblem } from './palette-grid-check.mjs';
-import { consortiumPath } from '../src/i18n/palette-path.js';
+import { palettePath } from '../src/i18n/palette-path.js';
 import { parseTryReferences, TRY_CITATION, TRY_DOI } from '../src/lib/try-references.js';
 import { parseSourceCredits, shownCredits } from '../src/lib/source-credits.js';
 import { createHash } from 'node:crypto';
@@ -294,7 +294,7 @@ function checkHeader(html, lang, path, from, alternates = locales) {
   const { panel, inline } = headerOf(html, from);
   const books = localized('/bibliography/', lang);
   for (const [part, where] of [[inline, 'inline'], [panel, 'menu']]) {
-    assert.ok(linkTo(part, consortiumPath(lang)), `${from}: ${where} Plant Palette link`);
+    assert.ok(linkTo(part, palettePath(lang)), `${from}: ${where} Plant Palette link`);
     assert.ok(linkTo(part, guidesFor(lang)), `${from}: ${where} Field Guides link`);
     assert.ok(/data-open-downloads/.test(part), `${from}: ${where} Download trigger`);
     assert.ok(/<button[^>]*data-open-donate/.test(part), `${from}: ${where} Donate button`);
@@ -327,11 +327,11 @@ for (const lang of locales) {
   }
   assert.ok(!home.includes('data-finder-map') && !existsSync(join(root, 'vendor')), `${lang}: the design map is gone`);
   assert.ok(linkTo(home, guidesFor(lang)), `${lang}: home links to the guides index`);
-  assert.ok(linkTo(home, consortiumPath(lang)), `${lang}: home links to ${consortiumPath(lang)}`);
+  assert.ok(linkTo(home, palettePath(lang)), `${lang}: home links to ${palettePath(lang)}`);
   assert.ok(linkTo(home, guideFor('plant-palette', lang)), `${lang}: home links to Tutorial 01`);
   assert.ok(linkTo(home, guideFor('canopi-app', lang)), `${lang}: home links to Tutorial 02`);
   const footer = home.match(/<footer\b[\s\S]*?<\/footer>/)?.[0] ?? '';
-  assert.ok(linkTo(footer, consortiumPath(lang)), `${lang}: the footer links to the consortium tool`);
+  assert.ok(linkTo(footer, palettePath(lang)), `${lang}: the footer links to the consortium tool`);
   assert.ok(linkTo(footer, localized('/contact/', lang)), `${lang}: the footer links to /contact/`);
   const contactHtml = readFileSync(join(root, dir, 'contact', 'index.html'), 'utf8');
   checkHeader(contactHtml, lang, '/contact/', `${lang} contact`);
@@ -343,7 +343,7 @@ for (const lang of locales) {
     assert.ok(!currentLink(part, guidesFor(lang)), `${lang} bibliography: Guides is not current`);
   }
   assert.ok(linkTo(mainOf(bibliography), guidesFor(lang)), `${lang} bibliography: links to the guides`);
-  assert.ok(linkTo(mainOf(bibliography), consortiumPath(lang)), `${lang} bibliography: mentions the consortium tool`);
+  assert.ok(linkTo(mainOf(bibliography), palettePath(lang)), `${lang} bibliography: mentions the consortium tool`);
 }
 for (const lang of guideLocales) {
   const index = readFileSync(join(guidesDir(lang), 'index.html'), 'utf8');
@@ -367,13 +367,13 @@ for (const lang of guideLocales) {
     for (const asset of assetLinks(tutHtml)) assert.ok(existsSync(join(root, asset)), `Missing asset on tutorial ${tut}: ${asset}`);
   }
   assert.ok(linkTo(mainOf(index), localized('/bibliography/', lang)), `${lang} guides index: links to the bibliography`);
-  assert.ok(linkTo(mainOf(index), consortiumPath(lang)), `${lang} guides index: mentions the consortium tool`);
+  assert.ok(linkTo(mainOf(index), palettePath(lang)), `${lang} guides index: mentions the consortium tool`);
   // Guide presets open the tool with a plant placed in the climate they name.
   let presets = 0;
   for (const [html, , from] of pages) {
     for (const [, href] of mainOf(html).matchAll(/<a\b[^>]*\shref="([^"]*\?[^"]*plant=[^"]*)"/g)) {
       const { path: hrefPath, query } = splitHref(href);
-      assert.equal(hrefPath, consortiumPath(lang), `${from}: preset link goes to the tool`);
+      assert.equal(hrefPath, palettePath(lang), `${from}: preset link goes to the tool`);
       const params = new URLSearchParams(query), climate = params.get('climate');
       assert.ok(consortiumNames.has(climate), `${from}: preset climate ${climate} is a beta climate`);
       assert.ok(consortiumNames.get(climate).has(params.get('plant')), `${from}: ${params.get('plant')} is placed in ${climate}`);
@@ -400,13 +400,13 @@ assert.ok(consortiumGuideSlugs.size > 10, 'palette-guides.ts lists guide slugs')
 }
 // The consortium tool ("Plant palette"): one page per locale (/palette/ in every language, French included; PP-B commit 0b), its alternates, and the installed plant data.
 for (const lang of locales) {
-  const path = consortiumPath(lang);
+  const path = palettePath(lang);
   const html = readFileSync(join(root, path, 'index.html'), 'utf8');
   const words = JSON.parse(readFileSync(`src/i18n/translations/${lang}.json`, 'utf8'));
-  const title = words['consortium.title'];
+  const title = words['palette.title'];
   assert.ok(html.includes(`lang="${lang}"`), `${path}: lang`);
   // The data release under the tool, and the same id and database handed to the island (#ct-data).
-  const releaseLine = words['consortium.release'].replace('{id}', consortiumIndex.release_id);
+  const releaseLine = words['palette.release'].replace('{id}', consortiumIndex.release_id);
   assert.ok(html.includes(`<p class="tool-release">${releaseLine}</p>`), `${path}: the release line names ${consortiumIndex.release_id}`);
   assert.ok(html.includes(`<title>${title}`), `${path}: title ${title}`);
   assert.ok(html.includes('id="ct-root"') && html.includes('id="ct-data"'), `${path}: tool`);
@@ -443,10 +443,10 @@ for (const lang of locales) {
   assert.ok(html.includes(`<p class="tool-lede">`) && html.includes('aria-busy="true"'), `${path}: lede and loading line`);
   assert.ok(currentLink(html.match(/<header\b[\s\S]*?<\/header>/)?.[0] ?? '', path), `${path}: the header marks the tool as the current page`);
   const alternates = [...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)].map((m) => `${m[1]} ${m[2]}`).sort();
-  assert.deepEqual(alternates, [...locales.map((l) => `${l} https://projectcanopi.com${consortiumPath(l)}`), `x-default https://projectcanopi.com${consortiumPath('en')}`].sort(), `${path}: hreflang`);
+  assert.deepEqual(alternates, [...locales.map((l) => `${l} https://projectcanopi.com${palettePath(l)}`), `x-default https://projectcanopi.com${palettePath('en')}`].sort(), `${path}: hreflang`);
   // prepush m3: its own links (the language menu, the noscript guide link, the contact anchor) lead to
   // built pages and ids; a language link to a redirect (/fr/consortium/) fails here.
-  checkHeader(html, lang, consortiumPath('en'), path);
+  checkHeader(html, lang, palettePath('en'), path);
   checkLinks(html, path);
   for (const asset of assetLinks(html)) assert.ok(existsSync(join(root, asset)), `${path}: missing asset ${asset}`);
 }
@@ -461,7 +461,7 @@ for (const lang of locales) {
     const old = l === 'en' ? 'consortium' : join(l, 'consortium');
     assert.ok(!existsSync(join(root, old, 'index.html')), `/${old}/: no built page at the old address`);
     assert.ok(!sitemap.includes(`https://projectcanopi.com/${old}/<`), `/${old}/: not in the sitemap`);
-    assert.ok(sitemap.includes(`<loc>https://projectcanopi.com${consortiumPath(l)}</loc>`), `${consortiumPath(l)}: in the sitemap`);
+    assert.ok(sitemap.includes(`<loc>https://projectcanopi.com${palettePath(l)}</loc>`), `${palettePath(l)}: in the sitemap`);
   }
 }
 // Owner, 2026-10-29: French has the same path as the others (now /fr/palette/); /fr/guilde/ was never published, so nothing builds it
@@ -482,12 +482,12 @@ assert.ok(!existsSync(join(root, 'fr', 'guilde')), 'no /fr/guilde/: French is /f
 // format 4, each database byte for byte by its sha256, gzip, the size limits, every photo of the index
 // present and nothing else; a real canopi_db_sha256 (never the fixture's zeros); no v1 file left.
 assert.notEqual(consortiumIndex.canopi_db_sha256, '0'.repeat(64), 'consortium: a real install, never the fixture');
-const consortiumInstall = verifyInstall(join(root, 'data', 'consortium'), consortiumIndex);
+const consortiumInstall = verifyInstall(join(root, 'data', 'palette'), consortiumIndex);
 assert.ok(consortiumInstall.databases > 0 && consortiumInstall.images > 0, 'consortium: database and photos');
 assert.equal(consortiumIndex.gallery, undefined, 'consortium: palette-index.json does not inline gallery entries');
 const galleryEntries = consortiumIndex.gallery_file?.entries ?? 0;
 assert.ok(galleryEntries > 0 && consortiumInstall.gallery === galleryEntries, 'consortium: vendored plant_gallery role photos in static gallery_file asset');
-for (const gone of ['manifest.json', 'labels.json', 'SHA256SUMS', 'tropical.json', 'temperate.json', 'mediterranean.json', 'palette-index.json']) assert.ok(!existsSync(join(root, 'data', 'consortium', gone)), `consortium: ${gone} is not served`);
+for (const gone of ['manifest.json', 'labels.json', 'SHA256SUMS', 'tropical.json', 'temperate.json', 'mediterranean.json', 'palette-index.json']) assert.ok(!existsSync(join(root, 'data', 'palette', gone)), `consortium: ${gone} is not served`);
 
 // Review B5 follow-up: a browser test run writes a marker file into dist/client and removes it when
 // it stops; one left behind (a killed run) must never be deployed.
@@ -579,7 +579,7 @@ for (const [kind, { chunks }] of Object.entries(ROLE_ENTRIES)) {
 }
 const report = { firstRun: 0, firstRunList: [], costs: {}, maplibre: 0, preloads: [] };
 for (const lang of locales) {
-  const path = `${consortiumPath(lang)}index.html`;
+  const path = `${palettePath(lang)}index.html`;
   const html = readFileSync(join(root, path), 'utf8');
   const graph = moduleGraph(root, html);
   const gzOne = (p) => gzipSync(graph.get(p).code, { level: 9 }).length;
@@ -686,7 +686,7 @@ console.log(`Static assets: ${assetFiles} files in ${root} (limit ${MAX_ASSET_FI
   const tileNames = Object.fromEntries(Object.keys(climateIndex.layers).map((l) => [l, { tiles: Object.keys(climateIndex.layers[l].tiles).sort() }]));
   const expectedPageClimate = { base: climateIndex.base, layers: tileNames, ...(climateIndex.analogues ? { analogues: true } : {}) };
   for (const lang of locales) {
-    const path = consortiumPath(lang);
+    const path = palettePath(lang);
     const raw = readFileSync(join(root, path, 'index.html'), 'utf8').match(/<script type="application\/json" id="ct-climate">([\s\S]*?)<\/script>/)?.[1];
     assert.ok(raw, `${path}: #ct-climate is missing`);
     assert.deepEqual(JSON.parse(raw), expectedPageClimate, `${path}: #ct-climate names the installed tiles`);
@@ -713,7 +713,7 @@ console.log(`Static assets: ${assetFiles} files in ${root} (limit ${MAX_ASSET_FI
       assert.ok(page.includes(`hreflang="${other}" href="https://projectcanopi.com${localized('/privacy/', other)}"`), `${path}: alternate ${other}`);
     }
     assert.ok(sitemap.includes(`<loc>https://projectcanopi.com${path}</loc>`), `${path}: in the sitemap`);
-    for (const from of [localized('/', lang), localized('/data-sources/', lang), consortiumPath(lang), path]) {
+    for (const from of [localized('/', lang), localized('/data-sources/', lang), palettePath(lang), path]) {
       const footer = readFileSync(join(root, from, 'index.html'), 'utf8').match(/<footer\b[\s\S]*?<\/footer>/)?.[0] ?? '';
       assert.ok(linkTo(footer, path), `${from}: the footer links to ${path}`);
     }

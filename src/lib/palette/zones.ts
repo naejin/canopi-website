@@ -2,7 +2,7 @@
 // order"): the export's ids in canopi-data order (climates.ord), and the site's lowercase ids
 // ('tropical', src/data/climates.ts) mapped from them here only. The correction endpoint
 // (src/lib/correction.mjs CLIMATES) and the site list (src/data/climates.ts) read this file; the
-// installer (scripts/install-consortium.mjs, plain node) keeps a copy that
+// installer (scripts/install-palette.mjs, plain node) keeps a copy that
 // scripts/palette-zones.test.mjs checks equal.
 
 // The export's climate zones in canopi-data order (climates.ord). The site names them in lowercase

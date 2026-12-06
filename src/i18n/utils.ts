@@ -55,4 +55,4 @@ export function pageUrl(path: PagePath, lang: Locale): string {
 }
 
 // The Plant Palette tool: /palette/ in English, /<lang>/palette/ in other locales (shared with scripts/check-built-site.mjs).
-export { consortiumPath } from './palette-path.js';
+export { palettePath } from './palette-path.js';

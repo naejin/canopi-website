@@ -2,7 +2,7 @@
 type: Module
 title: Consortium site inputs
 description: The core module that owns every site input the Plant palette engine reads, merged from the climate grid and soil map with the grower's edits as shifts, plus the palette goals read beside them.
-generated: { by: antigravity/deepcoder, at: 2026-12-03T12:52:36Z }
+generated: { by: antigravity/gemini-3-pro, at: 2026-12-06T22:39:36Z }
 verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-19T12:21:16Z }
   - { by: antigravity/gemini, at: 2026-11-23T12:36:37Z }
@@ -37,13 +37,13 @@ sources:
   - id: consortium-scenarios-mjs
     resource: ../../scripts/palette-scenarios.mjs
     title: scripts/palette-scenarios.mjs
-    digest: sha256:2f8a8cc68f1a48cd
-    last_modified: 2026-11-26T22:28:02Z
+    digest: sha256:779ea9f7a8e4532a
+    last_modified: 2026-12-06T22:27:34Z
   - id: consortium-scenarios-json
-    resource: ../../scripts/fixtures/consortium-scenarios.json
-    title: scripts/fixtures/consortium-scenarios.json
+    resource: ../../scripts/fixtures/palette-scenarios.json
+    title: scripts/fixtures/palette-scenarios.json
     digest: sha256:72f9a88e3483b6e7
-    last_modified: 2026-12-06T19:50:57Z
+    last_modified: 2026-12-06T22:23:43Z
   - id: state-ts
     resource: ../../src/lib/palette/state.ts
     title: src/lib/palette/state.ts
@@ -83,4 +83,4 @@ Owner decision 2026-11-18: one module owns every engine site input; the scenario
 - `holes.ts` `laneCounts(ctx, goals)`: per job and light level, the plant count per time step; jobs below the goal (but above 0) are "thin" year spans; nothing caps a lane.
 
 ## Scenario file
-- `scripts/fixtures/consortium-scenarios.json` (44 cases on 13 places, incl. a 200-plant Seville palette and the `seville-board` / `mendoza-board` places carrying the v14 boards' values; each case with edits also records the `change` output of core `site-change.ts` `siteChange`), recorded by `node scripts/palette-scenarios.mjs --record`, run by `scripts/palette-scenarios.test.mjs` (skipped when the installed release differs). Members per case: `palette()` round-robin over light level in id order (a string sort since PP-C 0b; before, `a.id - b.id` on UUIDs was NaN and kept the pool's order), so a release that moves placements changes the picks; a case's `also` names plants added after the palette, so it keeps the plant that shows its rule (the Lyon cases hold Alnus cordata, near its cold limit there, so "2 °C colder" changes a verdict). Recorded for `r-255553893fa4f4b4` (0c: the 13 moved placements changed the picks of 10 cases).
+- `scripts/fixtures/palette-scenarios.json` (44 cases on 13 places, incl. a 200-plant Seville palette and the `seville-board` / `mendoza-board` places carrying the v14 boards' values; each case with edits also records the `change` output of core `site-change.ts` `siteChange`), recorded by `node scripts/palette-scenarios.mjs --record`, run by `scripts/palette-scenarios.test.mjs` (skipped when the installed release differs). Members per case: `palette()` round-robin over light level in id order (a string sort since PP-C 0b; before, `a.id - b.id` on UUIDs was NaN and kept the pool's order), so a release that moves placements changes the picks; a case's `also` names plants added after the palette, so it keeps the plant that shows its rule (the Lyon cases hold Alnus cordata, near its cold limit there, so "2 °C colder" changes a verdict). Recorded for `r-255553893fa4f4b4` (0c: the 13 moved placements changed the picks of 10 cases).

@@ -1,15 +1,15 @@
 // Installs a canopi-data consortium export (format 4: gzipped SQLite, canopi-data
-// docs/consortium-export-v2.md) into public/data/consortium/, where the consortium page fetches the
+// docs/consortium-export-v2.md) into public/data/palette/, where the consortium page fetches the
 // database whole and opens it with SQLite-WASM. Run by hand; the output is committed.
 //
-//   node scripts/install-consortium.mjs <export-dir> [--fixture [--no-images]] [--out <dir>]
+//   node scripts/install-palette.mjs <export-dir> [--fixture [--no-images]] [--out <dir>]
 //   (env: CANOPI_DATA_DIR, the canopi-data checkout that verifies; CANOPI_DATA_DB, its database)
 //
 // A real install (no --fixture) needs canopi-data beside this repository and uv: after the checks
 // below, and before any photo, it runs `uv run canopi release verify <export-dir>` from there, on the
 // original directory, as the receipt stands beside it. Exit 0 may install; anything else refuses and
 // shows the message. --fixture (tests only) skips it and is refused for this checkout's own
-// public/data/consortium/ and anything in it (symlinks followed).
+// public/data/palette/ and anything in it (symlinks followed).
 //
 // Checks, in order, and refuses on the first failure (nothing is written then):
 // - SHA256SUMS: every listed file exists and matches; every other file of the directory is listed.
@@ -38,7 +38,7 @@
 //   entry, and parsed as the site's build parses them.
 //
 // What it writes:
-// - <out>/ (default public/data/consortium/): each database byte for byte under its own name (the
+// - <out>/ (default public/data/palette/): each database byte for byte under its own name (the
 //   name changes with the content, so public/_headers caches it forever), the names file
 //   under its digest-bearing name, images/<uuid>.<digest>.<ext> and the INSTALLED_BY mark. Nothing else: no manifest, no sums (the index holds the digests).
 // - The index, src/data/palette-index.json (design check A4): release id, the database files with
@@ -67,13 +67,13 @@ import { CREDIT_FILE, parseSourceCredits } from '../src/lib/source-credits.js';
 import { DATA_TABLES_BY_SCHEMA, DDL_BY_SCHEMA, LATEST_SCHEMA, MIN_SCHEMA_MINOR, REQUIRED_ADDITIONS, SCHEMAS, VOCABULARIES_4, VOCABULARIES_42 } from './palette-schema.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-export const DEFAULT_OUT = join(ROOT, 'public', 'data', 'consortium');
+export const DEFAULT_OUT = join(ROOT, 'public', 'data', 'palette');
 export const DATA_DIR = join(ROOT, 'src', 'data');
 export const INDEX_FILE = 'palette-index.json';
 export const INDEX_PATH = join(DATA_DIR, INDEX_FILE);
 // Where an install writes src/data/: only a real one into the site.
 export const dataDirFor = (out, fixture) => (!fixture && resolve(out) === DEFAULT_OUT ? DATA_DIR : null);
-export const PUBLIC_BASE = '/data/consortium/';
+export const PUBLIC_BASE = '/data/palette/';
 export const IMAGE_BASE = `${PUBLIC_BASE}images/`;
 // canopi-data beside this checkout; CANOPI_DATA_DIR overrides it (a git worktree sits elsewhere), and
 // CANOPI_DATA_DB names its database when that checkout has no data/ of its own (releaseVerifyProblem).
@@ -152,7 +152,7 @@ export function thumbnailUrl(url, width = THUMB_WIDTH) {
 // Written into every install, so --out replaces only a directory this script made. The text is
 // the one format 3 installs wrote, so the v1 install is replaced in place.
 const INSTALL_MARK = 'INSTALLED_BY';
-const INSTALL_MARK_TEXT = 'scripts/install-consortium.mjs (canopi-website)\n';
+const INSTALL_MARK_TEXT = 'scripts/install-palette.mjs (canopi-website)\n';
 
 // Paths compared where they lead (symlinks, case on macOS), a path as far as it exists.
 const real = (p) => { let tail = ''; while (!existsSync(p)) { tail = join(basename(p), tail); p = dirname(p); } return join(realpathSync.native(p), tail).replace(/[\\/]$/, ''); };
@@ -684,7 +684,7 @@ export function buildGalleryArtifact(releaseId, galleryInput = new Map()) {
   };
 }
 
-// Validates the shape of a parsed gallery JSON map ({ uuid: { role: "/data/consortium/images/..." } }).
+// Validates the shape of a parsed gallery JSON map ({ uuid: { role: "/data/palette/images/..." } }).
 export function galleryMapProblem(gallery) {
   if (!isObject(gallery)) return 'the gallery map is not an object.';
   for (const [id, roles] of Object.entries(gallery)) {
@@ -767,7 +767,7 @@ export function indexProblem(index) {
 }
 
 // Checks an installed directory as the site serves it (scripts/check-built-site.mjs runs it on
-// dist/client/data/consortium/, the tests on public/data/consortium/) against its index: the mark,
+// dist/client/data/palette/, the tests on public/data/palette/) against its index: the mark,
 // each database byte for byte by its sha256, the gzip magic (its gzip size over the budget is only
 // reported), the 25 MiB limit on each database and photo, every photo of the index
 // present, and nothing else in the directory. Throws on the first problem; returns the counts.
@@ -1070,7 +1070,7 @@ async function fetchGalleryImages(
 }
 
 // Backfills/syncs local plant_gallery role photos for an already-installed consortium export
-// (public/data/consortium/ + src/data/palette-index.json), reusing all verified hero images and any
+// (public/data/palette/ + src/data/palette-index.json), reusing all verified hero images and any
 // previously-vendored gallery images, checkpointing index updates periodically, and running
 // verifyInstall() before returning.
 export async function syncGalleryPhotos({
@@ -1303,7 +1303,7 @@ export function parseArgs(argv) {
     if (opts.exportDir) refuse('--sync-gallery operates on an installed directory and takes no export directory.');
     return opts;
   }
-  if (!opts.exportDir) refuse('usage: node scripts/install-consortium.mjs <export-dir> [--fixture [--no-images]] [--out <dir>] | --sync-gallery [--out <dir>] [--index <path>] [--delay <ms>]');
+  if (!opts.exportDir) refuse('usage: node scripts/install-palette.mjs <export-dir> [--fixture [--no-images]] [--out <dir>] | --sync-gallery [--out <dir>] [--index <path>] [--delay <ms>]');
   if (!opts.images && !opts.fixture) refuse('--no-images is allowed only with --fixture: a real install copies its photos into the site.');
   return opts;
 }

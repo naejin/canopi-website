@@ -42,10 +42,10 @@ const listOf = (items: string[]): string => {
 };
 
 // One Line's own words (no `also`). Keys come whole (consortium.<group>.<name>); strings.ts takes them
-// without the "consortium." prefix. The line, palette and details groups are written as templates here
+// without the "palette." prefix. The line, palette and details groups are written as templates here
 // (one segment after the group; the invasive areas two), so the unused-key check sees their keys.
 function words(l: Line): string {
-  const k = l.key.slice('consortium.'.length);
+  const k = l.key.slice('palette.'.length);
   const [group, ...rest] = k.split('.'), name = rest.join('.');
   const n = l.count, vars = varsOf(l);
   if (group === 'line') return n === undefined ? T(`line.${name}`, vars) : P(`line.${name}`, n, vars);

@@ -1,4 +1,4 @@
-// The consortium export installer, format 4 (scripts/install-consortium.mjs): the invented fixture
+// The consortium export installer, format 4 (scripts/install-palette.mjs): the invented fixture
 // (scripts/fixtures/consortium-v2/) installs into a temporary directory (never public/), and each
 // broken export, built by the fixture's own writer, is refused before anything is written. Photos come
 // through a stub fetch; nothing here uses the network, canopi-data or uv (`canopi release verify` is a
@@ -15,11 +15,11 @@ import { gzipSync } from 'node:zlib';
 import {
   installConsortium, syncGalleryPhotos, verifyInstall, thumbnailUrl, databaseName, namesFileName, galleryFileName, galleryMapProblem, indexProblem, releaseVerifyProblem, stagingDirFor,
   DEFAULT_OUT, DATA_DIR, INDEX_PATH, STAGING_DIR, USER_AGENT, CANOPI_DATA_DIR, MAX_GZIP_BYTES,
-} from './install-consortium.mjs';
+} from './install-palette.mjs';
 import { writeFixtureExport, FIXTURE_RELEASE, FIXTURE_TRY, FIXTURE_CREDITS, FIXTURE_GRID_SHA256, FIXTURE_ADDITIONS, UNDECLARED_EXTRA, DECLARED_COLUMN } from './fixtures/consortium-v2/make-fixture.mjs';
 
 const committed = fileURLToPath(new URL('fixtures/consortium-v2/export/', import.meta.url));
-const script = fileURLToPath(new URL('install-consortium.mjs', import.meta.url));
+const script = fileURLToPath(new URL('install-palette.mjs', import.meta.url));
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const quiet = () => {};
 const JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4]);
@@ -75,7 +75,7 @@ test('the fixture installs with --fixture --no-images --out: the database byte f
   assert.equal(indexProblem(index), null);
   assert.equal(index.release_id, FIXTURE_RELEASE);
   assert.deepEqual(index.climates, ['Tropical', 'Mediterranean', 'Temperate']);
-  assert.deepEqual(index.files, [{ file: db, url: `/data/consortium/${db}`, climate_zones: ['Tropical', 'Mediterranean', 'Temperate'], sha256: manifest.files[0].sha256, bytes: manifest.files[0].bytes, raw_sha256: manifest.files[0].raw_sha256, raw_bytes: manifest.files[0].raw_bytes }]);
+  assert.deepEqual(index.files, [{ file: db, url: `/data/palette/${db}`, climate_zones: ['Tropical', 'Mediterranean', 'Temperate'], sha256: manifest.files[0].sha256, bytes: manifest.files[0].bytes, raw_sha256: manifest.files[0].raw_sha256, raw_bytes: manifest.files[0].raw_bytes }]);
   assert.ok(index.names.Temperate.includes('Castanea sativa') && index.names.Mediterranean.includes('Castanea sativa'));
   assert.ok(!index.names.Temperate.includes('Inga edulis'));
   assert.deepEqual(index.names.Temperate, [...index.names.Temperate].sort(), 'names sorted');
@@ -94,14 +94,14 @@ test('the fixture installs with --fixture --no-images --out: the database byte f
   assert.equal(index.schema_minor, 7);
   assert.deepEqual(index.schema_additions, FIXTURE_ADDITIONS);
   const n = manifest.names;
-  assert.deepEqual(index.search_names, { file: n.file, url: `/data/consortium/${n.file}`, sha256: n.sha256, bytes: n.bytes, raw_sha256: n.raw_sha256, raw_bytes: n.raw_bytes });
+  assert.deepEqual(index.search_names, { file: n.file, url: `/data/palette/${n.file}`, sha256: n.sha256, bytes: n.bytes, raw_sha256: n.raw_sha256, raw_bytes: n.raw_bytes });
   assert.ok(!readdirSync(w.root).includes('.consortium-install'), 'no staging left');
 });
 
 test('a previous install (format 3 included) is replaced whole; a foreign folder is refused untouched', async (t) => {
   const w = workspace(t);
   mkdirSync(join(w.out, 'images'), { recursive: true });
-  writeFileSync(join(w.out, 'INSTALLED_BY'), 'scripts/install-consortium.mjs (canopi-website)\n');
+  writeFileSync(join(w.out, 'INSTALLED_BY'), 'scripts/install-palette.mjs (canopi-website)\n');
   for (const name of ['manifest.json', 'labels.json', 'temperate.json', 'SHA256SUMS', 'images/old.jpg']) writeFileSync(join(w.out, name), '{}');
   await install(w);
   assert.ok(!existsSync(join(w.out, 'temperate.json')) && !existsSync(join(w.out, 'labels.json')) && !existsSync(join(w.out, 'SHA256SUMS')) && !existsSync(join(w.out, 'images')));
@@ -294,7 +294,7 @@ test('photos: thumbnails with the User-Agent, named by plant and digest, mapped 
   assert.ok(calls.some((c) => c.url.includes('/thumb/a/ab/Castanea_sativa_fixture.jpg/500px-')));
   assert.ok(calls.some((c) => c.url.endsWith('/photos/123456/medium.png')));
   const name = `00000000-f1c7-4000-8000-000000000001.${sha(JPEG).slice(0, 12)}.jpg`;
-  assert.equal(index.images['00000000-f1c7-4000-8000-000000000001'], `/data/consortium/images/${name}`);
+  assert.equal(index.images['00000000-f1c7-4000-8000-000000000001'], `/data/palette/images/${name}`);
   assert.deepEqual(readFileSync(join(w.out, 'images', name)), JPEG);
   assert.deepEqual(verifyInstall(w.out, index), { databases: 1, images: 6, names: 1 });
 });
@@ -439,7 +439,7 @@ test('verifyInstall: a stray file, a changed database, a missing photo and a bro
   const huge = Buffer.concat([gzipSync('x'), randomBytes(25 * 1024 * 1024)]);
   writeFileSync(join(w.out, index.files[0].file), huge);
   assert.throws(() => verifyInstall(w.out, { ...index, files: [{ ...index.files[0], sha256: createHash('sha256').update(huge).digest('hex') }] }, { log: () => {} }), /over 25 MiB, which Cloudflare refuses/);
-  assert.throws(() => verifyInstall(w.out, { ...index, images: { x: '/data/consortium/images/a.jpg' } }), /not a plant UUID/);
+  assert.throws(() => verifyInstall(w.out, { ...index, images: { x: '/data/palette/images/a.jpg' } }), /not a plant UUID/);
   assert.throws(() => verifyInstall(w.out, { ...index, release_id: 'r-1' }), /release_id "r-1"/);
   assert.throws(() => verifyInstall(w.out, { ...index, climate_grid_manifest_sha256: undefined }), /climate_grid_manifest_sha256/);
   // Schema 4: the names file must be there, as the index says.
@@ -451,7 +451,7 @@ test('verifyInstall: a stray file, a changed database, a missing photo and a bro
   assert.throws(() => verifyInstall(w.out, index), /names\..*\.tsv\.gz is missing/);
 });
 
-test('verifyInstall: the committed public/data/consortium/ matches the committed index', () => {
+test('verifyInstall: the committed public/data/palette/ matches the committed index', () => {
   const index = JSON.parse(readFileSync(INDEX_PATH, 'utf8'));
   const counts = verifyInstall(DEFAULT_OUT, index);
   assert.ok(counts.databases === 1 && counts.images > 150, JSON.stringify(counts));
@@ -575,8 +575,8 @@ test('schema 4.10 plant_gallery vendoring: reuses hero file, downloads distinct 
   assert.equal(idx.gallery_file.entries, 3);
   const galleryMap = JSON.parse(readFileSync(join(out1, idx.gallery_file.file), 'utf8'));
   assert.equal(galleryMap[plant1Id].overall, idx.images[plant1Id], 'overall reuses hero local path');
-  assert.match(galleryMap[plant1Id].leaf, new RegExp(`^/data/consortium/images/${plant1Id}\\.leaf\\.[0-9a-f]{12}\\.jpg$`));
-  assert.match(galleryMap[plant1Id].flower, new RegExp(`^/data/consortium/images/${plant1Id}\\.flower\\.[0-9a-f]{12}\\.jpg$`));
+  assert.match(galleryMap[plant1Id].leaf, new RegExp(`^/data/palette/images/${plant1Id}\\.leaf\\.[0-9a-f]{12}\\.jpg$`));
+  assert.match(galleryMap[plant1Id].flower, new RegExp(`^/data/palette/images/${plant1Id}\\.flower\\.[0-9a-f]{12}\\.jpg$`));
   assert.ok(calls.some((c) => c.url.includes('/500px-FixtureLeaf.jpg')), 'Wikimedia gallery photo fetches 500px thumb');
   assert.ok(calls.some((c) => c.url.includes('/photos/777/medium.jpg')), 'iNaturalist gallery photo fetches medium thumb');
   const verified1 = verifyInstall(out1, idx);
@@ -586,8 +586,8 @@ test('schema 4.10 plant_gallery vendoring: reuses hero file, downloads distinct 
   // 2. indexProblem, galleryMapProblem & verifyInstall catch inline gallery, broken entries, and missing files.
   assert.match(indexProblem({ ...idx, gallery: {} }), /inline gallery/);
   assert.match(indexProblem({ ...idx, gallery_file: { ...idx.gallery_file, file: 'gallery.json' } }), /not a digest-bearing gallery file/);
-  assert.match(galleryMapProblem({ 'not-a-uuid': { leaf: '/data/consortium/images/a.jpg' } }), /not a plant UUID/);
-  assert.match(galleryMapProblem({ [plant1Id]: { bark: '/data/consortium/images/a.jpg' } }), /not a known gallery role/);
+  assert.match(galleryMapProblem({ 'not-a-uuid': { leaf: '/data/palette/images/a.jpg' } }), /not a plant UUID/);
+  assert.match(galleryMapProblem({ [plant1Id]: { bark: '/data/palette/images/a.jpg' } }), /not a known gallery role/);
   assert.match(galleryMapProblem({ [plant1Id]: { leaf: 'https://example.org/a.jpg' } }), /not a local/);
   const leafFile = galleryMap[plant1Id].leaf.split('/').pop();
   rmSync(join(out1, 'images', leafFile));

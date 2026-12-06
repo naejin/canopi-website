@@ -27,7 +27,7 @@ export interface PageData {
   climates: string[]; // site ids, lowercase ('tropical'), in the export's order
   images: Record<string, string>; // plant uuid → self-hosted photo path
   gallery?: Record<string, Record<string, string>>; // optional inline gallery map (tests / fallback)
-  galleryFile?: GalleryFileRef | null; // digest-named static JSON asset under /data/consortium/
+  galleryFile?: GalleryFileRef | null; // digest-named static JSON asset under /data/palette/
   countries?: { checked: string; unchecked: string; zones?: Record<string, string> }; // space-separated ISO codes (store.knownCountries); each country's time zones (store.zonesOfCountry)
   guide: { url: string; lang: string } | null;
   guideTitles?: Record<string, string>; // guide slug → title in the guide's language (en or fr)

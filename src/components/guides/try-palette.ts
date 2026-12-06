@@ -3,7 +3,7 @@
 // Throws, and so fails the build, on a climate that is not a site climate and on a plant outside the
 // list of the climate it links to. No climate means every climate whose list has the plant, in the
 // site's climate order: none is assumed. The lists are src/data/palette-index.json's `names` (the
-// canonical names placed in each climate, written by scripts/install-consortium.mjs; design check A4).
+// canonical names placed in each climate, written by scripts/install-palette.mjs; design check A4).
 import { climates, isClimate } from '../../data/climates.ts';
 
 export interface PresetClimate { climate: string; names: ReadonlySet<string>; }

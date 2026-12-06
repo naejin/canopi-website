@@ -231,14 +231,14 @@ test('strings: every S5c key sits in its block, in all 11 locales, with the same
   const locales = ['en', 'fr', 'es', 'pt', 'it', 'zh', 'de', 'ja', 'ko', 'nl', 'ru'];
   const blockOf = (l) => {
     const keys = Object.keys(JSON.parse(readFileSync(new URL(`../src/i18n/translations/${l}.json`, import.meta.url), 'utf8')));
-    return keys.slice(keys.indexOf('consortium.block.s5c') + 1, keys.indexOf('consortium.block.s5d'));
+    return keys.slice(keys.indexOf('palette.block.s5c') + 1, keys.indexOf('palette.block.s5d'));
   };
   const en = JSON.parse(readFileSync(new URL('../src/i18n/translations/en.json', import.meta.url), 'utf8'));
   const mine = blockOf('en');
   // What the code reads: pool.tsx, PoolSlot and Weigh keys (PP-B b1b: range.pool.count is the borrowed
   // count line; the mark keys, range.disputed and range.unavailable went with the mark providers in PP-C c2; estimate.from{Zone} went in pf-f, the chip reads details.estimateChip).
   const used = ['range.pool.count', 'range.pool.caveat', 'range.pool.aridityNotChecked', 'range.empty.title', 'range.empty.body', 'range.empty.search', 'range.unavailableBorrowed', 'range.needsSite', 'range.needsSite.go', 'range.needsSite.pill', 'estimate.short', 'estimate.borrowed'];
-  assert.deepEqual(mine, used.map((k) => `consortium.${k}`));
+  assert.deepEqual(mine, used.map((k) => `palette.${k}`));
   const holes = (s) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().filter((x, i, a) => a.indexOf(x) === i);
   for (const l of locales) {
     const strings = JSON.parse(readFileSync(new URL(`../src/i18n/translations/${l}.json`, import.meta.url), 'utf8'));
@@ -248,22 +248,22 @@ test('strings: every S5c key sits in its block, in all 11 locales, with the same
       if (/^(one|other):/.test(en[k])) {
         // The forms the locale's existing plural strings use (P falls back to other).
         const forms = (s) => s.split(' | ').map((p) => p.split(':')[0]).sort();
-        assert.deepEqual(forms(strings[k]), forms(strings['consortium.paste.addAll']), `${l} ${k} plural forms`);
+        assert.deepEqual(forms(strings[k]), forms(strings['palette.paste.addAll']), `${l} ${k} plural forms`);
       }
     }
   }
   for (const l of locales) {
     const strings = JSON.parse(readFileSync(new URL(`../src/i18n/translations/${l}.json`, import.meta.url), 'utf8'));
     for (const k of mine) assert.doesNotMatch(strings[k], /\b2\s?°C/, `${l} ${k}: the margin comes from {margin} (RANGE_MARGIN_C)`);
-    assert.match(strings['consortium.range.pool.count'], /\{total\}/, `${l}: the count line names how many plants the nearest lists hold`);
+    assert.match(strings['palette.range.pool.count'], /\{total\}/, `${l}: the count line names how many plants the nearest lists hold`);
   }
   // The sides' words moved to verdict-line (consortium.line.*; PP-C c2), Q05 and Q95 kept.
-  assert.match(en['consortium.line.withinCold'], /mostly recorded down to \{tempBound\}/, 'Q05: "mostly recorded down to"');
-  assert.match(en['consortium.line.pastMild'], /mostly recorded up to \{tempBound\}/, 'Q95: "mostly recorded up to"; within the mild side nothing is said (no chill claim; c2 fix round 2 K5)');
-  assert.match(en['consortium.line.pastHot'], /mostly recorded up to \{tempBound\}/);
-  assert.match(en['consortium.range.pool.caveat'], /cultivation included/);
-  assert.match(en['consortium.range.pool.caveat'], /not been reviewed/);
-  assert.match(en['consortium.range.pool.count'], /^one: # of the \{total\} plants on the nearest lists fits your place today\. \| other: # of the \{total\} plants on the nearest lists fit your place today\.$/, 'the count line\'s words (PP-B b1b)');
+  assert.match(en['palette.line.withinCold'], /mostly recorded down to \{tempBound\}/, 'Q05: "mostly recorded down to"');
+  assert.match(en['palette.line.pastMild'], /mostly recorded up to \{tempBound\}/, 'Q95: "mostly recorded up to"; within the mild side nothing is said (no chill claim; c2 fix round 2 K5)');
+  assert.match(en['palette.line.pastHot'], /mostly recorded up to \{tempBound\}/);
+  assert.match(en['palette.range.pool.caveat'], /cultivation included/);
+  assert.match(en['palette.range.pool.caveat'], /not been reviewed/);
+  assert.match(en['palette.range.pool.count'], /^one: # of the \{total\} plants on the nearest lists fits your place today\. \| other: # of the \{total\} plants on the nearest lists fit your place today\.$/, 'the count line\'s words (PP-B b1b)');
 });
 
 // [Köppen, zone, coldest-month min, warmest-month max, aridity index, coldest- and warmest-month means]
@@ -419,36 +419,36 @@ test('PP-B b1b count line words (b1bc-4, -5, -8b, -10): the list phrase as {list
   for (const l of LOCALES) {
     const d = locale(l);
     for (const k of ['own', 'ownLater']) {
-      assert.match(d[`consortium.place.count.${k}`], /\{list\}/, `${l} ${k}: the list phrase (consortium.list.*)`);
-      assert.doesNotMatch(d[`consortium.place.count.${k}`], /\{climate\}/, `${l} ${k}: no bare climate name after a word for "list"`);
+      assert.match(d[`palette.place.count.${k}`], /\{list\}/, `${l} ${k}: the list phrase (consortium.list.*)`);
+      assert.doesNotMatch(d[`palette.place.count.${k}`], /\{climate\}/, `${l} ${k}: no bare climate name after a word for "list"`);
     }
-    for (const k of ['none', 'noneLater', 'unchecked', 'left']) assert.ok(d[`consortium.place.count.${k}`], `${l}: place.count.${k}`);
-    for (const k of ['borrowedLater', 'ownLater', 'noneLater']) assert.match(d[`consortium.place.count.${k}`], /\{period\}/, `${l} ${k}`);
-    assert.equal(d['consortium.place.count.retry'], undefined, `${l}: Try again is load.retry`);
+    for (const k of ['none', 'noneLater', 'unchecked', 'left']) assert.ok(d[`palette.place.count.${k}`], `${l}: place.count.${k}`);
+    for (const k of ['borrowedLater', 'ownLater', 'noneLater']) assert.match(d[`palette.place.count.${k}`], /\{period\}/, `${l} ${k}`);
+    assert.equal(d['palette.place.count.retry'], undefined, `${l}: Try again is load.retry`);
   }
   const later = { fr: 'sur la période {period}', es: 'en el periodo {period}', pt: 'no período {period}' };
   for (const [l, phrase] of Object.entries(later)) {
-    for (const k of ['borrowedLater', 'ownLater', 'noneLater']) assert.ok(locale(l)[`consortium.place.count.${k}`].includes(phrase), `${l} ${k}: "${phrase}"`);
+    for (const k of ['borrowedLater', 'ownLater', 'noneLater']) assert.ok(locale(l)[`palette.place.count.${k}`].includes(phrase), `${l} ${k}: "${phrase}"`);
   }
-  assert.ok(!locale('fr')['consortium.place.count.own'].includes('de la liste {list}'));
+  assert.ok(!locale('fr')['palette.place.count.own'].includes('de la liste {list}'));
 });
 
 // (b1bc-8a's back-online retry is a behavioural browser case now: consortium-pp-b1.browser.test.mjs, b1bf-8.)
 
 test('PP-B b1b count line words, fix round 2 (b1bf-1, -4, -5): the search sentence makes no exclusion claim; none and unchecked name the list; unchecked blames no period', () => {
   const en = locale('en');
-  assert.doesNotMatch(en['consortium.place.count.left'], /left out|others/i, 'no claim about what Suggest leaves out');
-  assert.match(en['consortium.place.count.left'], /search/i);
-  assert.match(en['consortium.place.count.left'], /warning/i);
+  assert.doesNotMatch(en['palette.place.count.left'], /left out|others/i, 'no claim about what Suggest leaves out');
+  assert.match(en['palette.place.count.left'], /search/i);
+  assert.match(en['palette.place.count.left'], /warning/i);
   for (const l of LOCALES) {
     const d = locale(l);
-    for (const k of ['noneOwn', 'noneOwnLater', 'uncheckedOwn']) assert.match(d[`consortium.place.count.${k}`] ?? '', /\{list\}/, `${l} ${k}: the list phrase`);
-    for (const k of ['unchecked', 'uncheckedOwn']) assert.doesNotMatch(d[`consortium.place.count.${k}`] ?? '', /\{period\}/, `${l} ${k}`);
+    for (const k of ['noneOwn', 'noneOwnLater', 'uncheckedOwn']) assert.match(d[`palette.place.count.${k}`] ?? '', /\{list\}/, `${l} ${k}: the list phrase`);
+    for (const k of ['unchecked', 'uncheckedOwn']) assert.doesNotMatch(d[`palette.place.count.${k}`] ?? '', /\{period\}/, `${l} ${k}`);
   }
-  assert.doesNotMatch(en['consortium.place.count.unchecked'], /period/, 'en unchecked: no "this period" (no range recorded is a cause too)');
-  const ru = locale('ru')['consortium.place.count.unchecked'];
+  assert.doesNotMatch(en['palette.place.count.unchecked'], /period/, 'en unchecked: no "this period" (no range recorded is a cause too)');
+  const ru = locale('ru')['palette.place.count.unchecked'];
   const forms = Object.fromEntries(ru.split(' | ').map((f) => f.split(/: (.*)/s).slice(0, 2)));
   assert.match(forms.one, /# растение/); assert.match(forms.few, /# растения/); assert.match(forms.many, /# растений/);
   assert.match(ru, /Ни об одном из \{total\} растений/);
-  assert.match(locale('nl')['consortium.place.count.unchecked'], /dat die/);
+  assert.match(locale('nl')['palette.place.count.unchecked'], /dat die/);
 });
