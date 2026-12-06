@@ -6,6 +6,7 @@ generated: { by: antigravity/gemini-2.5-pro, at: 2026-12-03T22:18:00Z }
 verified:
   - { by: antigravity/deepcoder, at: 2026-12-03T19:30:28Z }
   - { by: antigravity/gemini-2.5-pro, at: 2026-12-04T10:17:14Z }
+  - { by: antigravity/gemini-3-pro, at: 2026-12-06T21:31:34Z }
 sources:
   - id: report-ts
     resource: ../../src/lib/palette/report.ts
@@ -15,8 +16,8 @@ sources:
   - id: northstararrival-tsx
     resource: ../../src/islands/palette/views/north-star/NorthStarArrival.tsx
     title: src/islands/palette/views/north-star/NorthStarArrival.tsx
-    digest: sha256:15e83206526d8eb2
-    last_modified: 2026-12-03T20:33:24Z
+    digest: sha256:71e84eb04745ccc0
+    last_modified: 2026-12-05T13:57:47Z
   - id: northstarstudio-tsx
     resource: ../../src/islands/palette/views/north-star/NorthStarStudio.tsx
     title: src/islands/palette/views/north-star/NorthStarStudio.tsx
@@ -35,13 +36,13 @@ sources:
   - id: drawers-tsx
     resource: ../../src/islands/palette/views/north-star/Drawers.tsx
     title: src/islands/palette/views/north-star/Drawers.tsx
-    digest: sha256:1460509a13ee82ae
-    last_modified: 2026-12-03T21:35:35Z
+    digest: sha256:eb936fafa0fd25a3
+    last_modified: 2026-12-06T21:21:10Z
   - id: north-star-css
     resource: ../../src/styles/palette/north-star.css
     title: src/styles/palette/north-star.css
-    digest: sha256:6827c826b0cae443
-    last_modified: 2026-12-04T10:13:03Z
+    digest: sha256:62ae4f9824ba0856
+    last_modified: 2026-12-05T13:57:47Z
   - id: print-css
     resource: ../../src/styles/palette/print.css
     title: src/styles/palette/print.css

@@ -7,15 +7,15 @@ generated: { by: antigravity/deepcoder, at: 2026-12-03T12:52:34Z }
 verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-19T18:52:57Z }
   - { by: antigravity/gemini, at: 2026-11-23T18:52:38Z }
-  - { by: antigravity/gemini-3-pro, at: 2026-11-23T22:35:52Z }
   - { by: antigravity/deepcoder, at: 2026-12-03T19:30:28Z }
   - { by: antigravity/gemini-2.5-pro, at: 2026-12-04T10:32:06Z }
+  - { by: antigravity/gemini-3-pro, at: 2026-12-06T21:31:39Z }
 sources:
   - id: consortium
     resource: ../../src/islands/palette
     title: src/islands/palette/
-    digest: sha256:2c16db2f94faee71
-    last_modified: 2026-12-04T10:28:15Z
+    digest: sha256:43eec26c369e6b05
+    last_modified: 2026-12-06T21:21:10Z
   - id: index-ts
     resource: ../../src/lib/palette/index.ts
     title: src/lib/palette/index.ts

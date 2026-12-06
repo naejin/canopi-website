@@ -17,7 +17,30 @@
 // the folded names (about 30,000, a few milliseconds per query at 4x CPU throttle; probe 2026-11-17),
 // with no sorted index. The names file is folded in slices that yield (indexSliced), so no task runs
 // long while it is read.
-import { fold, queryTokens, type Line, type PlantId } from '../../../lib/palette/index.ts';
+import { fold, type Line, type PlantId } from '../../../lib/palette/index.ts';
+
+// Thin multilingual search normalizer on top of canopi-types v1 fold():
+// - French/Latin ligatures œ/æ → oe/ae (NFKD does not decompose them)
+// - Japanese Katakana (ァ–ヶ) → Hiragana (ぁ–け) so りんご matches リンゴ
+const KATAKANA = /[\u30A1-\u30F6]/g;
+export function foldSearch(text: string): string {
+  return fold(
+    text
+      .replace(/[œŒ]/g, 'oe')
+      .replace(/[æÆ]/g, 'ae')
+      .replace(KATAKANA, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60)),
+  );
+}
+
+function searchTokens(text: string): { admission: 'browse' | 'too-short' | 'active-text'; tokens: string[] } {
+  const f = foldSearch(text);
+  const scalars = [...f.replace(/ /g, '')].length;
+  if (!scalars) return { admission: 'browse', tokens: [] };
+  if (scalars < 2) return { admission: 'too-short', tokens: [] };
+  const all = [...new Set(f.split(' '))];
+  const long = all.filter((t) => [...t].length >= 2);
+  return { admission: 'active-text', tokens: long.length ? long : all };
+}
 
 // One plant as the index reads it. names: the core's names by locale (plant_names: English and the
 // page's language); other: names-file vernacular names (lang: its code; one in the page's language is an
@@ -34,7 +57,7 @@ type Tier = 'site' | 'scientific' | 'other';
 type MatchKind = 'exact' | 'prefix' | 'tokens' | 'alternate';
 type NameKind = 'name' | 'alternate' | 'canonical' | 'synonym' | 'accepted' | 'other';
 interface FindWhy { kind: NameKind; text: string; lang?: string; match: MatchKind }
-interface FindHit { id: PlantId; tier: Tier; why: FindWhy }
+export interface FindHit { id: PlantId; tier: Tier; why: FindWhy }
 // A search over the index; langs: the languages of the names-file names it holds (none without it).
 export interface Finder { (query: string): FindHit[]; langs: readonly string[]; close(query: string, words?: boolean): FindHit[]; exact(query: string): FindHit[] }
 
@@ -69,7 +92,7 @@ class Builder {
   }
   has(id: PlantId): number | undefined { return this.at.get(id); }
   add(p: number, kind: NameKind, lang: string, text: string): void {
-    const f = fold(text);
+    const f = foldSearch(text);
     if (!f) return;
     const key = `${TIER_OF[kind]}\u0000${f}`;
     if (this.seen[p].has(key)) return;
@@ -108,9 +131,9 @@ function finder(b: Builder, langs: string[]): Finder {
     [...best].sort((x, y) => x[1][0] - y[1][0] || (canonical[x[0]] < canonical[y[0]] ? -1 : canonical[x[0]] > canonical[y[0]] ? 1 : 0))
       .map(([, [, i, m]]) => hitOf(i, m));
   const find = ((query: string): FindHit[] => {
-    const { admission, tokens } = queryTokens(query);
+    const { admission, tokens } = searchTokens(query);
     if (admission !== 'active-text') return [];
-    const q = fold(query), inside = UNSPACED.test(q);
+    const q = foldSearch(query), inside = UNSPACED.test(q);
     // Every match holds the query's longest token: one native indexOf skips most names.
     const key = inside ? q : tokens.reduce((a, t) => (t.length > a.length ? t : a), '');
     // Each plant's best: [rank, name slot, match].
@@ -148,14 +171,14 @@ function finder(b: Builder, langs: string[]): Finder {
   // words (Find's "Did you mean", K5), a one-word query is also held against each word of a name
   // ("chesnut": European chestnut); Paste reads a line as a whole name.
   find.close = (query: string, words = false): FindHit[] => {
-    const q = fold(query), at: number[] = [], word = words && !/\s/.test(q);
+    const q = foldSearch(query), at: number[] = [], word = words && !/\s/.test(q);
     if ([...q].length < 4) return [];
     const near = (n: string) => Math.abs(n.length - q.length) <= 1 && oneOff(n, q);
     for (let i = 0; i < folded.length; i++) if (near(folded[i]) || (word && folded[i].split(/[\s-]+/).some(near))) at.push(i);
     return byTier(at);
   };
   // The plants with a name that folds to exactly the query (Paste: a pasted line is a whole name).
-  find.exact = (query: string): FindHit[] => byTier(slots.get(fold(query)) ?? []);
+  find.exact = (query: string): FindHit[] => byTier(slots.get(foldSearch(query)) ?? []);
   return find;
 }
 
@@ -171,7 +194,7 @@ export function releaseIndex({ names, plants, lang }: { names: readonly FindEntr
 
 // Its first line: `#canopi-names/1 release_id=… core_raw_sha256=…`.
 interface NamesHeader { release_id: string; core_raw_sha256: string }
-function namesHeader(text: string): NamesHeader | null {
+export function namesHeader(text: string): NamesHeader | null {
   const first = text.slice(0, text.indexOf('\n'));
   const m = /^#canopi-names\/1 (.*)$/.exec(first);
   if (!m) return null;
@@ -180,7 +203,7 @@ function namesHeader(text: string): NamesHeader | null {
 }
 // Whether a names file belongs to the page's database (4.4): its integers are that release's
 // plants.plant, so a file bound to another release or core is dropped, never mapped onto wrong plants.
-const namesFor = (file: NamesHeader | null, page: NamesHeader): boolean =>
+export const namesFor = (file: NamesHeader | null, page: NamesHeader): boolean =>
   !!file && file.release_id === page.release_id && file.core_raw_sha256 === page.core_raw_sha256;
 
 // The names file's kind codes (its `#codes kind=` line: 1 vernacular, 2 scientific_synonym,
@@ -205,7 +228,7 @@ const pause = (): Promise<void> => {
 // plants.plant → id (PlantSource.names); a row of a plant the core does not list is skipped.
 // The text must already be checked to belong to the page's database (namesFor).
 const SLICE = 2000;
-async function indexSliced({ names, lang, file, plantIds }: { names: readonly FindEntry[]; lang: string; file: string; plantIds: ReadonlyMap<number, PlantId> }): Promise<Finder> {
+export async function indexSliced({ names, lang, file, plantIds }: { names: readonly FindEntry[]; lang: string; file: string; plantIds: ReadonlyMap<number, PlantId> }): Promise<Finder> {
   const b = new Builder(lang);
   for (let i = 0; i < names.length; i++) { b.entry(names[i]); if ((i + 1) % SLICE === 0) await pause(); }
   const codes = kindCodes(file), langs = new Set<string>();
@@ -234,7 +257,7 @@ async function indexSliced({ names, lang, file, plantIds }: { names: readonly Fi
 // plants share gets no line (c1r3 T17, not on the boards): each row's scientific name tells them apart.
 // vars.lang is a language code: the view names it in the page's language.
 const WHY_KEY: Partial<Record<NameKind, string>> = { other: 'consortium.find.why.lang', alternate: 'consortium.find.why.alternate', synonym: 'consortium.find.why.synonym', accepted: 'consortium.find.why.accepted' };
-function whyLines(h: FindHit): Line[] {
+export function whyLines(h: FindHit): Line[] {
   const out: Line[] = [], key = WHY_KEY[h.why.kind];
   if (key) out.push({ key, vars: h.why.lang && h.why.kind === 'other' ? { lang: h.why.lang, name: h.why.text } : { name: h.why.text } });
   return out;

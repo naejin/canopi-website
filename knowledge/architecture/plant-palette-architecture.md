@@ -9,7 +9,7 @@ verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-19T13:01:20Z }
   - { by: antigravity/gemini, at: 2026-11-23T18:52:34Z }
   - { by: antigravity/gemini-2.5-pro, at: 2026-12-04T10:32:04Z }
-  - { by: antigravity/gemini-3-pro, at: 2026-12-06T15:38:30Z }
+  - { by: antigravity/gemini-3-pro, at: 2026-12-06T21:31:35Z }
 sources:
   - id: decisions-consortium-v2-architecture
     resource: /decisions/consortium-v2-architecture.md
@@ -51,7 +51,7 @@ sources:
     resource: ../../scripts/check-built-site.mjs
     title: scripts/check-built-site.mjs
     digest: sha256:e0f8382737ad2dbe
-    last_modified: 2026-12-06T15:32:07Z
+    last_modified: 2026-12-06T15:44:54Z
   - id: consortium-boundary-test-mjs
     resource: ../../scripts/palette-boundary.test.mjs
     title: scripts/palette-boundary.test.mjs
@@ -95,8 +95,8 @@ sources:
   - id: search-ts
     resource: ../../src/islands/palette/data/search.ts
     title: src/islands/palette/data/search.ts
-    digest: sha256:d3112cd1caaf286b
-    last_modified: 2026-11-26T21:35:42Z
+    digest: sha256:9dfa6b27584fabae
+    last_modified: 2026-12-06T21:14:43Z
   - id: sqlite-source-ts
     resource: ../../src/islands/palette/data/sqlite-source.ts
     title: src/islands/palette/data/sqlite-source.ts

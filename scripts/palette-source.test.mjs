@@ -235,7 +235,7 @@ test('names and search: folded by normalization v1 (NFKD, lower case, marks off,
   assert.deepEqual(extra('Weißd').map((h) => h.id), ['a']);
   assert.deepEqual(extra('배나').map((h) => h.id), ['b']);
   assert.deepEqual(extra('bœuf').map((h) => h.id), ['e']);
-  assert.deepEqual(extra('boeuf').map((h) => h.id), [], 'v1: œ is its own letter');
+  assert.deepEqual(extra('boeuf').map((h) => h.id), ['e'], 'search folds œ → oe for French UX while fold() stays v1');
   const names = await source.names('fr');
   assert.equal(names.length, oracle.prepare('SELECT count(*) n FROM plants').get().n);
   const chestnut = names.find((n) => n.canonical === 'Castanea sativa');

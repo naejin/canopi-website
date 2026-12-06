@@ -31,6 +31,9 @@ import {
   type CanopiPaletteStudioMeta,
 } from '../../../../lib/palette/index.ts';
 import * as store from '../../store.ts';
+import { decodeChecked } from '../../data/bytes.ts';
+import { indexSliced, namesFor, namesHeader, releaseIndex, type Finder } from '../../data/search.ts';
+import { pageData } from '../kit/page.ts';
 import { buildMonthlyV07, buildTier1V07, buildTier2AV07, clearSiteV07Caches, loadSiteAnalogues, siteAnalogue } from '../../state/climate-v07.ts';
 import { pageLang, T } from '../../strings.ts';
 import type { LightKey } from './ns-helpers.ts';
@@ -445,6 +448,7 @@ export const nsCheckedIds = signal<ReadonlySet<PlantId>>(idSetFromSession(initia
 export const nsLayerValues = signal<ReadonlyMap<PlantId, readonly LayerValue[]>>(new Map());
 export const nsCatalogLayerValues = signal<ReadonlyMap<PlantId, readonly LayerValue[]>>(new Map());
 export const nsAllNames = signal<readonly PlantNames[] | null>(null);
+export const nsFinder = signal<Finder | null>(null);
 export const nsAllTaxa = signal<readonly Taxon[] | null>(null);
 const nsPlantZonesById = signal<ReadonlyMap<PlantId, readonly ClimateZone[]>>(new Map());
 export const nsGuestZoneById = computed<ReadonlyMap<PlantId, ClimateZone>>(() => {
@@ -875,13 +879,37 @@ export function startNsWatchers(): void {
   });
 }
 
+let namesFileLoaded = false;
 export async function ensureAllNamesLoaded(): Promise<void> {
-  if (nsAllNames.value !== null) return;
-  const src = store.source.value;
-  if (!src) return;
-  try {
-    nsAllNames.value = await src.names(currentLocale());
-  } catch { /* ignore */ }
+  const lang = currentLocale();
+  if (nsAllNames.value === null) {
+    const src = store.source.value;
+    if (!src) return;
+    try {
+      const loaded = await src.names(lang);
+      nsAllNames.value = loaded;
+      nsFinder.value = releaseIndex({ names: loaded, lang });
+    } catch { return; }
+  }
+  const names = nsAllNames.value;
+  if (!names || namesFileLoaded) return;
+  const page = pageData();
+  const ref = page?.names;
+  const db = page?.db;
+  const releaseId = page?.releaseId;
+  if (!ref || !db || !releaseId) return;
+  namesFileLoaded = true;
+  setTimeout(async () => {
+    try {
+      const res = await fetch(ref.url);
+      if (!res.ok) return;
+      const raw = await decodeChecked(new Uint8Array(await res.arrayBuffer()), ref, 'names file');
+      const text = new TextDecoder().decode(raw);
+      if (!namesFor(namesHeader(text), { release_id: releaseId, core_raw_sha256: db.rawSha256 })) return;
+      const plantIds = new Map<number, PlantId>(names.map((n) => [n.plant, n.id]));
+      nsFinder.value = await indexSliced({ names, lang, file: text, plantIds });
+    } catch { /* core-only finder remains active offline */ }
+  }, 250);
 }
 
 let catalogLayersKey = '';

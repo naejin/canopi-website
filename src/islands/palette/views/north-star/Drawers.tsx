@@ -32,6 +32,7 @@ import {
   vineSupportTree,
 } from '../../../../lib/palette/index.ts';
 import * as store from '../../store.ts';
+import { foldSearch, whyLines, type FindHit } from '../../data/search.ts';
 import { formatNumber } from '../../format.ts';
 import { soilTextureLabel } from '../../rules/soil-labels.ts';
 import { P, T } from '../../strings.ts';
@@ -87,6 +88,7 @@ import {
   nsCatalogLayerValues,
   nsDossierScrollById,
   nsDrawer,
+  nsFinder,
   nsGuestZoneById,
   nsIsMobile,
   nsLastActiveWing,
@@ -719,24 +721,73 @@ function PickerDrawer({ rep, initialJob }: { rep: PaletteReport; initialJob: Job
   }, [pickerTracks]);
   const nowMonth = MONTHS[new Date().getMonth()];
 
-  const q = query.trim().toLowerCase();
-  const searchMatches = useMemo(() => {
-    if (!q) return catalog;
+  const trimmedQuery = query.trim();
+  const q = foldSearch(trimmedQuery);
+  const finder = q ? nsFinder.value : null;
+  const { searchMatches, hitRankById, hitById, isCloseFallback } = useMemo(() => {
+    const rankMap = new Map<PlantId, number>();
+    const hitMap = new Map<PlantId, FindHit>();
+    if (!q) return { searchMatches: catalog, hitRankById: rankMap, hitById: hitMap, isCloseFallback: false };
+    if (finder) {
+      let hits = finder(trimmedQuery);
+      let close = false;
+      if (hits.length === 0) {
+        const closeHits = finder.close(trimmedQuery, true);
+        if (closeHits.length > 0) {
+          hits = closeHits;
+          close = true;
+        }
+      }
+      if (hits.length > 0) {
+        hits.forEach((h, i) => {
+          rankMap.set(h.id, i);
+          hitMap.set(h.id, h);
+        });
+        return {
+          searchMatches: catalog.filter((t) => rankMap.has(t.id)),
+          hitRankById: rankMap,
+          hitById: hitMap,
+          isCloseFallback: close,
+        };
+      }
+      // Single-character queries (e.g. CJK 栗 or 1-letter filter) fall back to folded substring match.
+      if ([...q.replace(/ /g, '')].length === 1) {
+        return {
+          searchMatches: catalog.filter((t) =>
+            foldSearch(t.canonical_name).includes(q) || foldSearch(taxCommonName(t)).includes(q),
+          ),
+          hitRankById: rankMap,
+          hitById: hitMap,
+          isCloseFallback: false,
+        };
+      }
+      return { searchMatches: [], hitRankById: rankMap, hitById: hitMap, isCloseFallback: false };
+    }
+    const tokens = q.split(' ').filter(Boolean);
+    const matchesFolded = (text: string) => {
+      const f = foldSearch(text);
+      return tokens.every((tok) => f.includes(tok));
+    };
     const matchedIds = new Set<PlantId>();
     if (allNames) {
       for (const n of allNames) {
         const vals = Object.values(n.names).filter((nm): nm is string => typeof nm === 'string');
-        if (n.canonical.toLowerCase().includes(q) || vals.some((nm) => nm.toLowerCase().includes(q))) {
+        if (matchesFolded(n.canonical) || vals.some(matchesFolded)) {
           matchedIds.add(n.id);
         }
       }
     }
-    return catalog.filter((t) =>
-      matchedIds.has(t.id)
-      || t.canonical_name.toLowerCase().includes(q)
-      || taxCommonName(t).toLowerCase().includes(q),
-    );
-  }, [catalog, allNames, q]);
+    return {
+      searchMatches: catalog.filter((t) =>
+        matchedIds.has(t.id)
+        || matchesFolded(t.canonical_name)
+        || matchesFolded(taxCommonName(t)),
+      ),
+      hitRankById: rankMap,
+      hitById: hitMap,
+      isCloseFallback: false,
+    };
+  }, [catalog, allNames, finder, trimmedQuery, q]);
 
   const matchesFilters = (t: Taxon, st: PickerFilterState): boolean => {
     if (st.job !== 'all' && !jobsOf(t).includes(st.job)) return false;
@@ -825,6 +876,17 @@ function PickerDrawer({ rep, initialJob }: { rep: PaletteReport; initialJob: Job
     const rank = { fits: 0, check: 1, unknown: 2, at_risk: 3 };
     const effectiveSort = sortBy === 'recommended' && rep.taxa.length === 0 ? 'gaps' : sortBy;
     return out.sort((a, b) => {
+      if (q && hitRankById.size > 0) {
+        const ra = hitRankById.get(a.id) ?? Number.MAX_SAFE_INTEGER;
+        const rb = hitRankById.get(b.id) ?? Number.MAX_SAFE_INTEGER;
+        if (ra !== rb) return ra - rb;
+        const va = verdictsActive.get(a.id)?.level ?? 'unknown';
+        const vb = verdictsActive.get(b.id)?.level ?? 'unknown';
+        if (rank[va] !== rank[vb]) return rank[va] - rank[vb];
+        const sa = recommendations.get(a.id)?.score ?? 0;
+        const sb = recommendations.get(b.id)?.score ?? 0;
+        if (sa !== sb) return sb - sa;
+      }
       const ia = inPalette.has(a.id) ? 1 : 0, ib = inPalette.has(b.id) ? 1 : 0;
       if (ia !== ib) return ia - ib;
       if (effectiveSort === 'recommended') {
@@ -848,7 +910,7 @@ function PickerDrawer({ rep, initialJob }: { rep: PaletteReport; initialJob: Job
       const vb = verdictsActive.get(b.id)?.level ?? 'unknown';
       return (rank[va] - rank[vb]) || taxCommonName(a).localeCompare(taxCommonName(b));
     });
-  }, [searchMatches, f, sortBy, rep.taxa.length, inPalette, neededJobs, recommendations, verdictsActive, verdictsToday, verdicts2050, rep.eff.roomLimitM, rep.eff.soilPh]);
+  }, [searchMatches, hitRankById, q, f, sortBy, rep.taxa.length, inPalette, neededJobs, recommendations, verdictsActive, verdictsToday, verdicts2050, rep.eff.roomLimitM, rep.eff.soilPh]);
 
   const toggleBool = (key: keyof PickerFilterState) => {
     setF((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -1084,6 +1146,9 @@ function PickerDrawer({ rep, initialJob }: { rep: PaletteReport; initialJob: Job
       )}
 
       <div class="picker-list" onMouseLeave={() => { nsPickerPreview.value = null; }}>
+        {isCloseFallback && filtered.length > 0 && (
+          <p class="small muted" style={{ margin: '0 0 8px' }}>{T('ns.picker.noMatches')}</p>
+        )}
         {filtered.length === 0 ? (
           <div class="metric-box">
             <p class="small">{T('ns.picker.noMatches')}</p>
@@ -1099,6 +1164,20 @@ function PickerDrawer({ rep, initialJob }: { rep: PaletteReport; initialJob: Job
             const pTrack = pickerTracks.get(p.id) ?? rep.growingYear.tracks.get(p.id);
             const recEval = recommendations.get(p.id);
             const recLine = !added && recEval ? formatRationale(recEval.reasons) : null;
+            const hit = hitById.get(p.id);
+            const matchWhy = (() => {
+              if (!hit) return null;
+              const line = whyLines(hit)[0];
+              if (!line) return null;
+              const vars = { ...line.vars };
+              if (typeof vars.lang === 'string') {
+                try {
+                  const dn = new Intl.DisplayNames([currentLocale()], { type: 'language' });
+                  vars.lang = dn.of(vars.lang) ?? vars.lang;
+                } catch { /* keep code */ }
+              }
+              return T(line.key, vars);
+            })();
             const startPreview = () => {
               nsPickerPreview.value = {
                 id: p.id,
@@ -1141,6 +1220,7 @@ function PickerDrawer({ rep, initialJob }: { rep: PaletteReport; initialJob: Job
                       <strong>{taxCommonName(p)}</strong>{' '}
                       <span class="plant-bot">{p.canonical_name}</span>
                     </div>
+                    {matchWhy && <div class="small muted picker-match-why">{matchWhy}</div>}
                     {recLine && <div class="small muted picker-rationale">{recLine}</div>}
                     <div class="plant-badges" style={{ marginTop: '4px' }}>
                       {v && <span class={`badge ${verdictBadgeClass(v.level)}`}>{verdictSymbolLabel(v.level)}</span>}

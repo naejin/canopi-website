@@ -7,6 +7,7 @@ verified:
   - { by: claude-code/claude-opus-5-5, at: 2026-11-19T12:21:16Z }
   - { by: antigravity/gemini, at: 2026-11-23T12:36:36Z }
   - { by: antigravity/gemini-2.5-pro, at: 2026-12-04T10:17:12Z }
+  - { by: antigravity/gemini-3-pro, at: 2026-12-06T21:31:39Z }
 sources:
   - id: consortium-schema-mjs
     resource: ../../scripts/palette-schema.mjs
@@ -16,13 +17,13 @@ sources:
   - id: install-consortium-mjs
     resource: ../../scripts/install-consortium.mjs
     title: scripts/install-consortium.mjs
-    digest: sha256:a21ce56e4d36f7cb
-    last_modified: 2026-12-03T11:38:39Z
+    digest: sha256:25b54c8250172e59
+    last_modified: 2026-12-05T11:21:55Z
   - id: sqlite-source-ts
     resource: ../../src/islands/palette/data/sqlite-source.ts
     title: src/islands/palette/data/sqlite-source.ts
     digest: sha256:dc246d5c351135f7
-    last_modified: 2026-12-04T10:28:15Z
+    last_modified: 2026-12-04T10:41:42Z
   - id: source-ts
     resource: ../../src/lib/palette/source.ts
     title: src/lib/palette/source.ts
@@ -46,8 +47,8 @@ sources:
   - id: consortium-source-test-mjs
     resource: ../../scripts/palette-source.test.mjs
     title: scripts/palette-source.test.mjs
-    digest: sha256:d68c1a0fbf6065d5
-    last_modified: 2026-12-04T10:30:11Z
+    digest: sha256:67800af536c44d5f
+    last_modified: 2026-12-06T21:19:05Z
 enforced_by:
   - scripts/install-consortium.test.mjs
   - scripts/palette-source.test.mjs
