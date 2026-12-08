@@ -638,7 +638,7 @@ test('schema 4.10 plant_gallery vendoring: reuses hero file, downloads distinct 
 // its range_verdicts.json shipped in the installed release (r-61c991c93df2effd).
 test('the stamped range-verdict vectors match the installed consortium release', () => {
   const bytes = readFileSync(new URL('vectors/range-verdicts.json', import.meta.url));
-  assert.equal(createHash('sha256').update(bytes).digest('hex'), '40a1aa7593b83dfb0632cf063699804ba5894c8baf0a411f948ac1e8e523a850', 'the copy is canopi-data\'s file, unedited');
+  assert.equal(createHash('sha256').update(bytes).digest('hex'), 'ca0bba25c36049aaac4c2f264da2296bf1e56325f24749f45049973f39c17c84', 'the copy is canopi-data\'s file, unedited');
   const vectors = JSON.parse(bytes.toString('utf8'));
   const index = JSON.parse(readFileSync(new URL('../src/data/palette-index.json', import.meta.url), 'utf8'));
   assert.equal(vectors.schema, 'canopi-range-verdicts/1');

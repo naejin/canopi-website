@@ -11,9 +11,9 @@
   "applies_to": "real rows"
  },
  "source": {
-  "release_id": "r-738770089e0b2db0",
-  "export_file": "consortium-v4.r-738770089e0b2db0.4edd0804e166.sqlite.gz",
-  "export_raw_sha256": "4edd0804e166aebda014b31e75f7be5d11240081d78d8b7ffa3570db7bfa0eff",
+  "release_id": "r-1fbd0eb3f066a88b",
+  "export_file": "consortium-v4.r-1fbd0eb3f066a88b.d24f432cd2cc.sqlite.gz",
+  "export_raw_sha256": "d24f432cd2cc732f1a0c200c4134da6c5db6424a7140ea3a27ff4b18200365e1",
   "sites_from": "scripts/ranges_scenarios.py SITES + HELD_OUT_SITES",
   "pairs_from": "scripts/ranges_scenarios.py EXPECT, HELD_OUT, WARMTH, HELD_OUT_SUMMER, SHOW",
   "generator": "uv run python scripts/range_vectors.py",
@@ -95,33 +95,75 @@
     }
    }
   },
-  "Acer campestre": {
+  "Acacia koa": {
    "synthetic": false,
    "is_annual": false,
    "grown_as_annual": false,
    "range_source": "gbif_occurrences",
    "climate": {
     "tmax_warm": {
-     "low": 17.8,
-     "high": 34.3,
-     "weak": false
+     "low": 20.1,
+     "high": 28.4,
+     "weak": true
     },
     "tmean_warm": {
-     "low": 15.0,
-     "high": 25.4,
-     "weak": false
+     "low": 16.7,
+     "high": 25.8,
+     "weak": true
     },
     "tmean_year": {
-     "low": 8.0,
-     "high": 16.0,
-     "weak": false
+     "low": 14.9,
+     "high": 24.1,
+     "weak": true
     },
     "tmin_cold": {
-     "low": -10.5,
-     "high": 5.1,
+     "low": 10.5,
+     "high": 21.0,
      "weak": true
     }
    }
+  },
+  "Acanthosicyos horridus": {
+   "synthetic": false,
+   "is_annual": false,
+   "grown_as_annual": false,
+   "range_source": "ecocrop",
+   "climate": {}
+  },
+  "Actinidia kolomikta": {
+   "synthetic": false,
+   "is_annual": null,
+   "grown_as_annual": false,
+   "range_source": "gbif_occurrences",
+   "climate": {
+    "tmax_warm": {
+     "low": 17.0,
+     "high": 31.6,
+     "weak": false
+    },
+    "tmean_warm": {
+     "low": 15.5,
+     "high": 27.3,
+     "weak": false
+    },
+    "tmean_year": {
+     "low": -1.3,
+     "high": 16.5,
+     "weak": false
+    },
+    "tmin_cold": {
+     "low": -26.9,
+     "high": 3.8,
+     "weak": false
+    }
+   }
+  },
+  "Aesculus": {
+   "synthetic": false,
+   "is_annual": null,
+   "grown_as_annual": false,
+   "range_source": null,
+   "climate": {}
   },
   "Allium cepa": {
    "synthetic": false,
@@ -1103,6 +1145,34 @@
     }
    }
   },
+  "Pinus patula": {
+   "synthetic": false,
+   "is_annual": false,
+   "grown_as_annual": false,
+   "range_source": "gbif_occurrences",
+   "climate": {
+    "tmax_warm": {
+     "low": 17.8,
+     "high": 35.9,
+     "weak": false
+    },
+    "tmean_warm": {
+     "low": 13.3,
+     "high": 26.3,
+     "weak": false
+    },
+    "tmean_year": {
+     "low": 12.2,
+     "high": 23.4,
+     "weak": false
+    },
+    "tmin_cold": {
+     "low": 1.8,
+     "high": 18.0,
+     "weak": false
+    }
+   }
+  },
   "Plinia cauliflora": {
    "synthetic": false,
    "is_annual": false,
@@ -1283,17 +1353,17 @@
      "weak": false
     },
     "tmean_warm": {
-     "low": 15.5,
+     "low": 15.1,
      "high": 28.6,
      "weak": false
     },
     "tmean_year": {
-     "low": 9.6,
+     "low": 9.3,
      "high": 24.7,
      "weak": false
     },
     "tmin_cold": {
-     "low": -3.1,
+     "low": -3.6,
      "high": 19.4,
      "weak": false
     }
@@ -4830,22 +4900,74 @@
    "cool_season": false
   },
   {
-   "site": "Rovaniemi (boreal)",
-   "plant": "Acer campestre",
+   "site": "Seville",
+   "plant": "Acacia koa",
    "covers": [
     "cold.beyond",
-    "mild.inside",
-    "cool.beyond",
-    "hot.perennial_inside",
-    "weak.cold"
+    "cool.inside",
+    "hot.perennial_beyond",
+    "weak.cold",
+    "weak.cool"
    ],
    "verdict": "outside",
    "sides": {
     "cold": "beyond",
-    "mild": "inside",
-    "cool": "beyond",
+    "mild": null,
+    "cool": "inside",
+    "summer": null,
+    "hot": "beyond"
+   },
+   "cool_season": false
+  },
+  {
+   "site": "Nairobi",
+   "plant": "Acanthosicyos horridus",
+   "covers": [
+    "unknown.no_rule_rows"
+   ],
+   "verdict": "unknown",
+   "sides": {
+    "cold": null,
+    "mild": null,
+    "cool": null,
+    "summer": null,
+    "hot": null
+   },
+   "cool_season": false
+  },
+  {
+   "site": "Nairobi",
+   "plant": "Actinidia kolomikta",
+   "covers": [
+    "cold.inside",
+    "mild.beyond",
+    "annual.is_annual_null",
+    "cool.inside",
+    "hot.perennial_inside"
+   ],
+   "verdict": "outside",
+   "sides": {
+    "cold": "inside",
+    "mild": "beyond",
+    "cool": "inside",
     "summer": null,
     "hot": "inside"
+   },
+   "cool_season": false
+  },
+  {
+   "site": "Nairobi",
+   "plant": "Aesculus",
+   "covers": [
+    "unknown.no_climate"
+   ],
+   "verdict": "unknown",
+   "sides": {
+    "cold": null,
+    "mild": null,
+    "cool": null,
+    "summer": null,
+    "hot": null
    },
    "cool_season": false
   },
@@ -4865,6 +4987,26 @@
     "mild": null,
     "cool": null,
     "summer": "inside",
+    "hot": "inside"
+   },
+   "cool_season": false
+  },
+  {
+   "site": "Nairobi",
+   "plant": "Pinus patula",
+   "covers": [
+    "cold.inside",
+    "mild.ceiling_tie",
+    "cool.inside",
+    "hot.perennial_inside",
+    "agg.all_inside"
+   ],
+   "verdict": "inside",
+   "sides": {
+    "cold": "inside",
+    "mild": null,
+    "cool": "inside",
+    "summer": null,
     "hot": "inside"
    },
    "cool_season": false

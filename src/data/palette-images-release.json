@@ -1,10 +1,10 @@
 {
-  "tag": "palette-images-r-ee9d075d247a8cff",
-  "release_id": "r-ee9d075d247a8cff",
-  "file": "canopi-palette-images-r-ee9d075d247a8cff.tar",
-  "url": "https://github.com/naejin/canopi-website/releases/download/palette-images-r-ee9d075d247a8cff/canopi-palette-images-r-ee9d075d247a8cff.tar",
-  "bytes": 249947648,
-  "sha256": "1c9561b21cdc76f8618a5a9f62ddddf14abc4d526795a30dbead8ce52d7d8008",
-  "manifest_sha256": "5189cbd90fb337679276d2604d4b4e8533b53799997331a1eb316a85e2b43abc",
-  "count": 4610
+  "tag": "palette-images-r-1fbd0eb3f066a88b",
+  "release_id": "r-1fbd0eb3f066a88b",
+  "file": "canopi-palette-images-r-1fbd0eb3f066a88b.tar",
+  "url": "https://github.com/naejin/canopi-website/releases/download/palette-images-r-1fbd0eb3f066a88b/canopi-palette-images-r-1fbd0eb3f066a88b.tar",
+  "bytes": 311211520,
+  "sha256": "a04de1d23a11a8f777a8695c74117dae1c1149782f0037af878595ec5fd7f3c0",
+  "manifest_sha256": "c5927055ca72ac6affd40dcabf2ef3df5288a7ac1c0dd3dbf20a383a226a4995",
+  "count": 5788
 }
